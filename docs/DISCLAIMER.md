@@ -148,7 +148,7 @@ Game Telemetry 口令是敏感凭据。请：
 - [COMPLIANCE.md](COMPLIANCE.md)：允许的能力、明确不做的事项、本地数据清单和停用方式；
 - [LIMITATIONS.md](LIMITATIONS.md)：字段范围、可信度、失败模式和已知技术限制；
 - [INSTALL.md](INSTALL.md)：安装、配置、检查和卸载步骤；
-- [README.md](../README.md)：项目概览与入口说明；
+- [README.zh-CN.md](../README.zh-CN.md)（中文）/ [README.md](../README.md)（English）：项目概览与入口说明；
 - [NOTICE.md](../NOTICE.md)：许可、第三方来源和商标声明。
 
 如文档与实际代码不一致，请不要据此推断“更宽松”的行为：暂停使用并先以最新代码审查结果、适用规则和安全判断为准。
