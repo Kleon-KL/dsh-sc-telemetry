@@ -1,0 +1,46 @@
+{
+  "name": "@local/dsh-sc-telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local, read-only Star Citizen telemetry for DeepSeek Harness: live snapshot tools and a sidebar panel. No game input, no uploads.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "NOTICE.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

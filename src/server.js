@@ -1,0 +1,95 @@
+/** Loopback HTTP endpoints consumed by the DSH sidebar panel.
+ * Data endpoints are read-only (GET/HEAD). The only write is POST /credential, which stores a
+ * passphrase the user typed into the panel using DSH's own credential service; it never starts
+ * recording, never touches game state and never returns the secret. No CORS. */
+
+export const API_PREFIX = '/api/sc-telemetry';
+export const MAX_CREDENTIAL_BODY_BYTES = 8192;
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+
+function json(res, status, body, extraHeaders) {
+  const text = JSON.stringify(body);
+  res.writeHead(status, { ...JSON_HEADERS, ...(extraHeaders ?? {}) });
+  res.end(text);
+}
+
+function sameOrigin(req) {
+  const origin = req.headers?.origin;
+  if (!origin) return true;
+  try { const o = new URL(origin); return o.host === req.headers?.host; } catch { return false; }
+}
+
+/** Read a small JSON body. Resolves null for missing/invalid/oversized payloads. */
+function readJsonBody(req, limit = MAX_CREDENTIAL_BODY_BYTES) {
+  return new Promise((resolve) => {
+    let size = 0; let done = false; const chunks = [];
+    const finish = (value) => { if (!done) { done = true; resolve(value); } };
+    try {
+      req.on('data', (chunk) => {
+        if (done) return;
+        size += chunk.length;
+        if (size > limit) { finish(null); return; }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (done) return;
+        try { finish(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { finish(null); }
+      });
+      req.on('error', () => finish(null));
+      req.on('aborted', () => finish(null));
+    } catch { finish(null); }
+  });
+}
+
+/** The webserver prefix match normally passes the full URL; accept a stripped pathname too. */
+function localPath(url) {
+  return url.pathname === API_PREFIX || url.pathname.startsWith(API_PREFIX + '/') ? url.pathname : API_PREFIX + url.pathname;
+}
+
+const BAD_INPUT = new Map([['empty', 400], ['too-long', 400], ['bad-format', 400], ['credentials-unavailable', 503], ['save-failed', 500], ['remove-failed', 500]]);
+
+export function createTelemetryApi(service, { now = () => Date.now(), passphrase = null } = {}) {
+  return async function handler(req, res) {
+    try {
+      const url = new URL(req.url ?? '/', 'http://dsh.local');
+      const path = localPath(url);
+      const method = String(req.method ?? 'GET').toUpperCase();
+      // Same-origin guard for browser callers; non-browser local callers without Origin are allowed.
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, code: 'cross-origin', error: 'cross-origin requests are not allowed' });
+
+      if (path === API_PREFIX + '/credential') {
+        if (method !== 'POST') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'POST only' }, { allow: 'POST' });
+        if (!passphrase) return json(res, 501, { ok: false, code: 'unsupported', error: 'credential management is not available' });
+        const type = String(req.headers?.['content-type'] ?? '').toLowerCase();
+        if (!type.startsWith('application/json')) return json(res, 415, { ok: false, code: 'unsupported-media-type', error: 'application/json required' });
+        const body = await readJsonBody(req);
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, 400, { ok: false, code: 'bad-json', error: 'invalid JSON body' });
+        if (body.action === 'save') {
+          const result = await passphrase.save(body.passphrase, { remember: body.remember !== false });
+          if (!result.ok) return json(res, BAD_INPUT.get(result.code) ?? 400, { ok: false, code: result.code });
+          return json(res, 200, { ok: true, saved: true, remembered: result.remembered === true, info: result.info });
+        }
+        if (body.action === 'clear') {
+          const result = await passphrase.clear();
+          if (!result.ok) return json(res, BAD_INPUT.get(result.code) ?? 500, { ok: false, code: result.code });
+          return json(res, 200, { ok: true, saved: false, cleared: result.cleared === true, info: result.info });
+        }
+        return json(res, 400, { ok: false, code: 'bad-action', error: 'action must be save or clear' });
+      }
+
+      if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'read-only endpoint: GET only' });
+      if (path === API_PREFIX + '/snapshot') {
+        service.ensureStarted();
+        const snapshot = service.snapshot({ now: now() });
+        return json(res, 200, { ok: true, snapshot, status: service.status(now()), alerts: service.alerts(), ...(passphrase ? { passphrase: passphrase.info() } : {}) });
+      }
+      if (path === API_PREFIX + '/history') {
+        return json(res, 200, { ok: true, points: service.historyPoints(now()), windowMinutes: Math.round(service.history.windowMs / 60000) });
+      }
+      return json(res, 404, { ok: false, code: 'not-found', error: 'not found' });
+    } catch (error) {
+      return json(res, 500, { ok: false, code: 'internal', error: 'internal error' });
+    }
+  };
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Star Citizen telemetry gauge">
+  <path d="M8.7 23.4A12.6 12.6 0 1 1 27.3 23.4" fill="none" stroke="#2e6f8e" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M18 9.6L23.2 21.2L18 18.9L12.8 21.2Z" fill="#2e6f8e"/>
+  <circle cx="18" cy="25.4" r="1.9" fill="#d78a2c"/>
+  <path d="M11.3 10.2L13.1 12.3M24.7 10.2L22.9 12.3" fill="none" stroke="#2e6f8e" stroke-width="1.7" stroke-linecap="round"/>
+</svg>

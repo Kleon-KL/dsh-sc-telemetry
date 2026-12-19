@@ -1,0 +1,12 @@
+# Inserts the local Star Citizen telemetry plugin. No passphrase belongs in this file.
+- insert:
+    - id: dsh-sc-telemetry
+      name: '@local/dsh-sc-telemetry'
+      config:
+        port: 2942
+        historyMinutes: 15
+        alerts:
+          fuelLowPct: 15
+          shieldLowPct: 25
+          highG: 8
+          altitudeLowM: 300

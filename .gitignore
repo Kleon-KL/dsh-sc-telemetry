@@ -1,0 +1,9 @@
+node_modules/
+npm-debug.log*
+*.log
+*.jsonl.gz
+.env
+.env.*
+.credentials.yaml
+.DS_Store
+Thumbs.db
