@@ -3,6 +3,7 @@
 
 export const SCHEMA = 1;
 export const STALE_AFTER_MS = 3000;
+export const SEAT_RAW = Symbol.for('dsh-sc-telemetry.seatRaw');
 const ABSENT_ALTITUDE = 1e30;
 
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -51,7 +52,7 @@ export function normalizeFrame(frame, opts = {}) {
     const bodyTemperatureC = finite(vi.bodyTemperature?.current) ? vi.bodyTemperature.current : null;
     if (bodyTemperatureC != null) unverified.push('bodyTemperature');
     const intoxicationLevel = Number.isInteger(vi.intoxicationLevel) ? vi.intoxicationLevel : null;
-    if (intoxicationLevel != null) unverified.push('intoxication');
+    if (intoxicationLevel != null && intoxicationLevel > 0) unverified.push('intoxication');
     const ambientRadiationRate = finOrNull(en.ambientRadiationRate);
     if (ambientRadiationRate != null) unverified.push('radiation');
     pilot = {
@@ -66,6 +67,7 @@ export function normalizeFrame(frame, opts = {}) {
       intoxicationLevel,
       locomotion: enumVal(st.locomotion),
       crewRole: enumVal(st.crewRole),
+      operatorMode: enumVal(st.operatorMode),
       seatName: stripEntityId(st.seatName) || null,
       environment: {
         externalTemperatureC: finOrNull(en.externalTemperature),
@@ -73,6 +75,11 @@ export function normalizeFrame(frame, opts = {}) {
         breathableAtmosphere: typeof en.breathableAtmosphere === 'boolean' ? en.breathableAtmosphere : null,
       },
     };
+    Object.defineProperty(pilot, SEAT_RAW, {
+      value: typeof st.seatName === 'string' && st.seatName ? st.seatName : null,
+      enumerable: false,
+      configurable: false,
+    });
   }
 
   let ship = null;
@@ -138,6 +145,7 @@ export function normalizeFrame(frame, opts = {}) {
         gSafeDisabledByBoost: fset.ifcsGSafeDisabledByBoost === true,
       };
     }
+    const qt = v.quantumTravel ?? null;
     if (v.lightsEnabled === true) unverified.push('lights');
     ship = {
       name: (typeof v.name === 'string' && v.name.trim()) || null,
@@ -145,6 +153,19 @@ export function normalizeFrame(frame, opts = {}) {
       manufacturer: (typeof v.manufacturer === 'string' && v.manufacturer) || null,
       type: enumVal(v.type),
       masterMode: v.masterMode ? { mode: enumVal(v.masterMode.mode), spooled: v.masterMode.spooled === true } : null,
+      quantumTravel: qt ? {
+        state: enumVal(qt.state),
+        spoolRatio: ratio(qt.spoolRatio),
+        calibrationRatio: ratio(qt.calibrationRatio),
+        destination: qt.destination && (qt.destination.displayName || qt.destination.id)
+          ? {
+            id: (typeof qt.destination.id === 'string' && qt.destination.id) || null,
+            displayName: (typeof qt.destination.displayName === 'string' && qt.destination.displayName) || null,
+          }
+          : null,
+        etaSeconds: nonNeg(qt.etaSeconds, 1e9),
+        remainingDistanceM: nonNeg(qt.remainingDistanceM, 1e16),
+      } : null,
       landed: typeof fs?.isLanded === 'boolean' ? fs.isLanded : null,
       gear: enumVal(fs?.gear),
       vtol: enumVal(fs?.vtol),
@@ -176,8 +197,48 @@ export function normalizeFrame(frame, opts = {}) {
     weapons = {
       presetName: typeof w.presetName === 'string' && w.presetName ? w.presetName : null,
       presetIndex: Number.isInteger(w.presetIndex) ? w.presetIndex : null,
-      weapons: Array.isArray(w.weapons) ? w.weapons.map((x) => ({ name: x.name || null, isPowered: x.isPowered === true, readyToFire: x.readyToFire === true })) : [],
+      weapons: Array.isArray(w.weapons) ? w.weapons.map((x) => ({ name: x.name || null, isPowered: x.isPowered === true, readyToFire: x.readyToFire === true, containedInPreset: x.containedInPreset === true })) : [],
       countermeasures: cm,
+    };
+  }
+
+  const g = raw.game ?? null;
+  let game = null;
+  if (g) {
+    const d = g.debug ?? null;
+    let debug = null;
+    if (d) {
+      const uniMs = Number.isSafeInteger(d.universeTimeUnixMs) && d.universeTimeUnixMs > 0 ? d.universeTimeUnixMs : null;
+      debug = {
+        fps: nonNeg(d.fps, 1e4),
+        frameTimeMs: nonNeg(d.frameTimeMs, 1e6),
+        mainThreadMs: nonNeg(d.mainThreadMs, 1e6),
+        renderThreadMs: nonNeg(d.renderThreadMs, 1e6),
+        gpuMs: nonNeg(d.gpuMs, 1e6),
+        vram: d.vram ? { usedMb: nonNeg(d.vram.usedMb, 1e7), budgetMb: nonNeg(d.vram.budgetMb, 1e7) } : null,
+        network: d.network ? {
+          pingMs: nonNeg(d.network.pingMs, 1e6),
+          packetLossPercent: pct100(d.network.packetLossPercent),
+          bitsPerSecondIn: nonNeg(d.network.bitsPerSecondIn, 1e12),
+          bitsPerSecondOut: nonNeg(d.network.bitsPerSecondOut, 1e12),
+        } : null,
+        server: d.server ? {
+          fps: nonNeg(d.server.fps, 1e4),
+          minFrameTimeMs: nonNeg(d.server.minFrameTimeMs, 1e6),
+          maxFrameTimeMs: nonNeg(d.server.maxFrameTimeMs, 1e6),
+          hitchCount: nonNeg(d.server.hitchCount, 1e9),
+        } : null,
+        universeTimeUnixMs: uniMs,
+        universeTimeIso: uniMs == null ? null : new Date(uniMs).toISOString(),
+        shardId: typeof d.shardId === 'string' && d.shardId ? d.shardId : null,
+        shardName: typeof d.shardName === 'string' && d.shardName ? d.shardName : null,
+      };
+    }
+    game = {
+      state: enumVal(g.state),
+      menuOpen: typeof g.menuOpen === 'boolean' ? g.menuOpen : null,
+      gameMode: typeof g.gameMode === 'string' && g.gameMode.trim() ? g.gameMode.trim() : null,
+      debug,
     };
   }
 
@@ -190,21 +251,28 @@ export function normalizeFrame(frame, opts = {}) {
     pilot,
     ship,
     weapons,
+    game,
     account: auec == null ? null : { auec },
     unverified,
   };
 }
 
-/** Snapshot safe for recordings, panels and tools: no per-account balance exists at all. */
+/** Snapshot safe for recordings, panels and tools: no per-account balance and no debug/shard info. */
 export function publicSnapshot(snapshot) {
   if (!snapshot) return null;
-  return { schema: snapshot.schema, asOf: snapshot.asOf, stale: snapshot.stale === true, pilot: snapshot.pilot, ship: snapshot.ship, weapons: snapshot.weapons, unverified: snapshot.unverified ?? [] };
+  const game = snapshot.game ? {
+    state: snapshot.game.state ?? null,
+    menuOpen: typeof snapshot.game.menuOpen === 'boolean' ? snapshot.game.menuOpen : null,
+    gameMode: snapshot.game.gameMode ?? null,
+  } : null;
+  return { schema: snapshot.schema, asOf: snapshot.asOf, stale: snapshot.stale === true, pilot: snapshot.pilot, ship: snapshot.ship, weapons: snapshot.weapons, game, unverified: snapshot.unverified ?? [] };
 }
 
-/** Identity used to detect a seat / ship change. */
+/** Identity used to detect a seat / ship instance change (uses raw seat entity id when available). */
 export function ownerKey(snapshot) {
   if (!snapshot?.ship) return null;
-  return (snapshot.ship.className ?? snapshot.ship.name ?? 'ship') + '|' + (snapshot.pilot?.seatName ?? '');
+  const rawSeat = snapshot.pilot?.[SEAT_RAW] ?? snapshot.pilot?.seatName ?? '';
+  return (snapshot.ship.className ?? snapshot.ship.name ?? 'ship') + '|' + rawSeat;
 }
 
 export const ANNUNCIATOR_KEYS = ['pwr', 'wpn', 'thr', 'shld', 'cool', 'qdrv', 'radr', 'prox', 'hit', 'misl'];

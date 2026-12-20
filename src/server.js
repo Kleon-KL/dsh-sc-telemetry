@@ -20,7 +20,7 @@ function sameOrigin(req) {
   try { const o = new URL(origin); return o.host === req.headers?.host; } catch { return false; }
 }
 
-/** Read a small JSON body. Resolves null for missing/invalid/oversized payloads. */
+/** Read a small JSON body. Destroys oversized streams and returns a structured result. */
 function readJsonBody(req, limit = MAX_CREDENTIAL_BODY_BYTES) {
   return new Promise((resolve) => {
     let size = 0; let done = false; const chunks = [];
@@ -29,16 +29,21 @@ function readJsonBody(req, limit = MAX_CREDENTIAL_BODY_BYTES) {
       req.on('data', (chunk) => {
         if (done) return;
         size += chunk.length;
-        if (size > limit) { finish(null); return; }
+        if (size > limit) {
+          try { req.destroy?.(); } catch { /* noop */ }
+          finish({ ok: false, code: 'too-large' });
+          return;
+        }
         chunks.push(chunk);
       });
       req.on('end', () => {
         if (done) return;
-        try { finish(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { finish(null); }
+        try { finish({ ok: true, value: JSON.parse(Buffer.concat(chunks).toString('utf8')) }); }
+        catch { finish({ ok: false, code: 'bad-json' }); }
       });
-      req.on('error', () => finish(null));
-      req.on('aborted', () => finish(null));
-    } catch { finish(null); }
+      req.on('error', () => finish({ ok: false, code: 'bad-json' }));
+      req.on('aborted', () => finish({ ok: false, code: 'bad-json' }));
+    } catch { finish({ ok: false, code: 'bad-json' }); }
   });
 }
 
@@ -63,7 +68,12 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
         if (!passphrase) return json(res, 501, { ok: false, code: 'unsupported', error: 'credential management is not available' });
         const type = String(req.headers?.['content-type'] ?? '').toLowerCase();
         if (!type.startsWith('application/json')) return json(res, 415, { ok: false, code: 'unsupported-media-type', error: 'application/json required' });
-        const body = await readJsonBody(req);
+        const parsed = await readJsonBody(req);
+        if (!parsed.ok) {
+          if (parsed.code === 'too-large') return json(res, 413, { ok: false, code: 'too-large', error: 'request body too large' });
+          return json(res, 400, { ok: false, code: 'bad-json', error: 'invalid JSON body' });
+        }
+        const body = parsed.value;
         if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, 400, { ok: false, code: 'bad-json', error: 'invalid JSON body' });
         if (body.action === 'save') {
           const result = await passphrase.save(body.passphrase, { remember: body.remember !== false });
@@ -81,7 +91,8 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
       if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'read-only endpoint: GET only' });
       if (path === API_PREFIX + '/snapshot') {
         service.ensureStarted();
-        const snapshot = service.snapshot({ now: now() });
+        const includeDebug = url.searchParams.get('debug') === '1';
+        const snapshot = service.snapshot({ now: now(), includeDebug });
         return json(res, 200, { ok: true, snapshot, status: service.status(now()), alerts: service.alerts(), ...(passphrase ? { passphrase: passphrase.info() } : {}) });
       }
       if (path === API_PREFIX + '/history') {

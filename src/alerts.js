@@ -1,15 +1,12 @@
 /** Alert rules with entry debounce, clear hysteresis and owner/stale resets. Pure except own state. */
 
+import { ownerKey } from './normalize.js';
+
 export const DEFAULT_THRESHOLDS = Object.freeze({ fuelLowPct: 15, shieldLowPct: 25, highG: 8, altitudeLowM: 300 });
 export const ALERT_HOLD_MS = 500;
 export const SEVERITY = Object.freeze({ fuelLow: 'warn', shieldLow: 'warn', highG: 'warn', shieldHit: 'crit', lowAltitudeNoGear: 'crit' });
 const RECENT_LIMIT = 20;
 
-function ownerOf(snapshot) {
-  if (!snapshot?.ship) return null;
-  // Same identity as normalize.ownerKey (snapshots carry no instance id).
-  return (snapshot.ship.className ?? snapshot.ship.name ?? 'ship') + '|' + (snapshot.pilot?.seatName ?? '');
-}
 const isWarning = (s) => typeof s === 'string' && s !== '' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(s);
 const isGearDown = (g) => g === 'DEPLOYED' || g === 'DEPLOYING';
 
@@ -51,7 +48,7 @@ export class AlertTracker {
       this.owner = null;
       return this._result(transitions);
     }
-    const owner = ownerOf(snapshot);
+    const owner = ownerKey(snapshot);
     if (owner === null) { this._clearAll(now, transitions, 'no-ship'); this.owner = null; return this._result(transitions); }
     if (this.owner !== owner) {
       if (this.owner !== null) this._clearAll(now, transitions, 'owner-changed');

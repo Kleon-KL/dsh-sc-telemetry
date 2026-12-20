@@ -6,8 +6,8 @@ window.__ModuleLoader__.load({
     const NS = "dsh-sc-telemetry";
     const PAGE_KEY = "dsh-sc-telemetry-panel";
     const API = "/api/sc-telemetry";
-    const CSS = ".sct-page{display:flex;flex-direction:column;gap:14px;width:100%;max-width:1180px;margin:0 auto;padding:max(18px,var(--dsh-frame-top-clearance,0px)) 24px 32px;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5}\n.sct-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.sct-title{margin:0;font-size:20px;font-weight:650;letter-spacing:.01em}\n.sct-subtitle{color:var(--dsw-alias-label-tertiary);font-size:12px;margin-top:2px}\n.sct-headerRight{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n.sct-statusDot{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);font-size:12px;color:var(--dsw-alias-label-secondary)}\n.sct-dot{width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-label-tertiary)}\n.sct-status-live .sct-dot{background:var(--dsw-alias-state-success-primary)}\n.sct-status-waiting .sct-dot,.sct-status-connecting .sct-dot,.sct-status-idle .sct-dot{background:var(--dsw-alias-state-warn-primary)}\n.sct-status-stale .sct-dot,.sct-status-error .sct-dot,.sct-status-unauthorized .sct-dot,.sct-status-incompatible .sct-dot{background:var(--dsw-alias-state-error-primary)}\n.sct-age{font-size:12px;color:var(--dsw-alias-label-tertiary)}\n.sct-btn{cursor:pointer;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);border-radius:8px;padding:4px 12px;font-size:12px;font-family:inherit}\n.sct-btn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}\n.sct-btn:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}\n.sct-banner{border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-state-warn-primary);background:var(--dsw-alias-bg-layer-1);border-radius:10px;padding:10px 14px}\n.sct-banner-unauthorized,.sct-banner-incompatible,.sct-banner-error,.sct-banner-stale{border-left-color:var(--dsw-alias-state-error-primary)}\n.sct-content{display:flex;flex-direction:column;gap:14px}\n.sct-dimmed{opacity:.62}\n.sct-stack{display:flex;flex-direction:column;gap:12px}\n.sct-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:2px 2px 4px}\n.sct-heroName{font-size:18px;font-weight:650}\n.sct-heroSub{color:var(--dsw-alias-label-tertiary);font-size:12px;margin-top:2px}\n.sct-heroChips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}\n.sct-pill,.sct-chip,.sct-face{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:7px;padding:2px 8px;font-size:12px;color:var(--dsw-alias-label-secondary)}\n.sct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}\n.sct-gridTight{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}\n.sct-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;padding:12px 14px;min-width:0}\n.sct-cardHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}\n.sct-cardTitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);margin-bottom:8px}\n.sct-label{font-size:12px;color:var(--dsw-alias-label-tertiary)}\n.sct-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:2px}\n.sct-value{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sct-stat.sct-tone-warn .sct-value{color:var(--dsw-alias-state-warn-primary)}\n.sct-stat.sct-tone-crit .sct-value{color:var(--dsw-alias-state-error-primary)}\n.sct-meter{height:4px;border-radius:2px;background:var(--dsw-alias-bg-layer-2);margin-top:8px;overflow:hidden}\n.sct-meterFill{display:block;height:100%;border-radius:2px;background:var(--dsw-alias-state-business-primary)}\n.sct-meterFill.sct-tone-warn{background:var(--dsw-alias-state-warn-primary)}\n.sct-meterFill.sct-tone-crit{background:var(--dsw-alias-state-error-primary)}\n.sct-badge{font-size:10px;border-radius:4px;padding:0 5px;border:1px dashed var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary);line-height:16px}\n.sct-chips{display:flex;flex-wrap:wrap;gap:6px}\n.sct-chipOn{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}\n.sct-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}\n.sct-lights{display:flex;gap:6px;flex-wrap:wrap}\n.sct-light{border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--dsw-alias-label-tertiary)}\n.sct-lightOn{border-color:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}\n.sct-note{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:6px}\n.sct-empty{text-align:center;border:1px dashed var(--dsw-alias-border-l2);border-radius:12px;padding:28px 16px;color:var(--dsw-alias-label-tertiary);font-size:13px;background:var(--dsw-alias-bg-layer-1)}\n.sct-muted{color:var(--dsw-alias-label-tertiary);font-size:12px}\n.sct-alertBar{display:flex;flex-direction:column;gap:6px}\n.sct-alert{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--dsw-alias-border-l1);border-left:3px solid var(--dsw-alias-state-warn-primary);border-radius:8px;padding:7px 12px;background:var(--dsw-alias-bg-layer-1);font-size:12px}\n.sct-alert-crit{border-left-color:var(--dsw-alias-state-error-primary)}\n.sct-alert span{color:var(--dsw-alias-label-tertiary)}\n.sct-alertNone,.sct-alertNoneInline{font-size:12px;color:var(--dsw-alias-label-tertiary)}\n.sct-alertNone{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}\n.sct-alertNone strong{color:var(--dsw-alias-state-success-primary);font-weight:500}\n.sct-alertRecent{font-size:11px;color:var(--dsw-alias-label-tertiary)}\n.sct-section{display:flex;flex-direction:column;gap:8px}\n.sct-h2{margin:0;font-size:13px;font-weight:600;color:var(--dsw-alias-label-secondary);letter-spacing:.01em}\n.sct-h2row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}\n.sct-trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}\n.sct-trend{display:flex;flex-direction:column;gap:4px}\n.sct-spark{width:100%;height:46px;display:block;color:var(--dsw-alias-state-business-primary)}\n.sct-trendEmpty{padding:12px 0}\n.sct-place{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;grid-column:1/-1}\n.sct-details{border-top:1px solid var(--dsw-alias-border-l1);padding-top:6px}\n.sct-details summary{cursor:pointer;color:var(--dsw-alias-label-tertiary);font-size:12px;padding:4px 0}\n.sct-detailBody{display:flex;flex-direction:column;gap:4px;padding:6px 0}\n.sct-detailRow{display:flex;justify-content:space-between;gap:12px;font-size:12px;max-width:420px}\n.sct-footer{border-top:1px solid var(--dsw-alias-border-l1);padding-top:10px;color:var(--dsw-alias-label-tertiary);font-size:11px;display:flex;flex-direction:column;gap:4px}\n.sct-footerNote{opacity:.85}\n@media (max-width:640px){.sct-page{padding-left:14px;padding-right:14px}.sct-value{font-size:18px}}\n.sct-cred{display:flex;flex-direction:column;gap:8px}.sct-credState{font-size:12px}.sct-credRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sct-input{flex:1 1 240px;min-width:140px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:8px;padding:5px 10px;font-size:12px;font-family:inherit}.sct-input:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:1px}.sct-btnPrimary{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-label-primary)}.sct-btn[disabled],.sct-input[disabled]{opacity:.55;cursor:default}.sct-credRemember{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--dsw-alias-label-secondary)}.sct-credErr{color:var(--dsw-alias-state-error-primary)}.sct-credOk{color:var(--dsw-alias-state-success-primary)}\n";
-    const DICT = {"zh":{"nav":"SC 遥测","title":"星际公民 · 实时遥测","subtitle":"只读 · 本机 127.0.0.1 · 不上传 · 不含任何游戏动作或宏","refresh":"刷新","loading":"正在读取本地遥测…","updated":"更新于 {age} 前 · {fps} 帧/秒","unverified":"未验证","status.live":"实时","status.connecting":"连接中","status.idle":"尚未开始","status.waiting":"等待游戏","status.stale":"数据已过期","status.unauthorized":"口令被拒","status.incompatible":"接口不兼容","status.error":"无法连接插件接口","alerts.none":"当前没有活动告警","alerts.thresholds":"阈值见插件配置；仅基于已确认可靠的字段。","alerts.since":"始于 {time}","alerts.recent":"最近解除 {count} 条：","alerts.fuelLow":"氢燃料偏低 · {v}","alerts.shieldLow":"护盾偏低 · {v}","alerts.highG":"G 值偏高 · {v} g","alerts.shieldHit":"受击警告灯非正常状态 · {v}","alerts.lowAltitudeNoGear":"低空下降且起落架未收起 · 雷达高度 {alt} m，垂直速度 {vs} m/s","ship.noShip":"当前没有舰船数据：可能在徒步、地面载具里、菜单中，或刚坐下尚在加载（约需数秒）。","ship.unnamed":"未命名舰船","ship.masterMode":"主模式","ship.spooled":"已蓄力","ship.landed":"着陆中","ship.airborne":"飞行中","ship.unknown":"着陆状态 —","ship.gear":"起落架","ship.noFaces":"没有护盾面数据","ship.face":"面 {n}","ship.power":"供电","ship.lights":"警告灯","ship.ifcs":"IFCS 飞行辅助","gauge.speed":"速度","gauge.altitude":"高度","gauge.radarAltitude":"雷达高度","gauge.verticalSpeed":"垂直速度","gauge.g":"G 值","gauge.peak":"峰值","gauge.hydrogen":"氢燃料","gauge.quantum":"量子燃料","gauge.shield":"护盾","gauge.hull":"船体","gauge.boost":"加力余量","gauge.boostOn":"启用中","gauge.boostOff":"未启用","power.powerplants":"发电","power.engines":"引擎","power.weapons":"武器","power.coolers":"冷却","power.lifeSupport":"维生","power.gravityGenerators":"重力","power.sensors":"传感器","power.shieldGenerators":"护盾发生器","power.shieldEmitters":"护盾发射器","on":"开","off":"关","empty":"暂无数据","lights.ok":"正常","lights.note":"带 * 的警告灯字段（PWR/COOL/MISL）存在但未验证；其余为实测可靠灯。","ifcs.coupled":"耦合","ifcs.esp":"ESP","ifcs.gravityCompensation":"重力补偿","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"巡航","ifcs.speedLimiter":"限速","ifcs.proximityAssist":"近距辅助","ifcs.proximityAssistLanding":"落地近距辅助","ifcs.stability":"稳定","ifcs.core":"核心","ifcs.windCompensation":"风补偿","ifcs.commandBehaviour":"指令响应","ifcs.active":"启用中","ifcs.standby":"已启用未生效","pilot.title":"角色状态","pilot.noPilot":"当前没有角色数据。","pilot.health":"生命","pilot.heartRate":"心率","pilot.gravity":"重力","pilot.pressure":"气压","pilot.pressureNote":"原始标度","pilot.oxygen":"氧气","pilot.hunger":"饱食","pilot.thirst":"水分","pilot.higherIsBetter":"越高越充足","pilot.bodyTemperature":"体温","pilot.externalTemperature":"舱外温度","pilot.place":"位置 / 座位","trend.title":"最近 {minutes} 分钟趋势（本机内存，不落盘）","trend.error":"趋势暂不可用","trend.speed":"速度","trend.altitude":"高度","trend.shield":"护盾","trend.hydrogen":"氢燃料","trend.g":"G 值","trend.needMore":"至少需要 2 个采样点","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"连接与本地数据详情","details.target":"遥测端口","details.passphrase":"口令","details.recording":"录制","details.decodeErrors":"解码错误","details.passphraseSet":"已配置（不显示值）","details.passphraseMissing":"未配置","details.recordingOn":"本地录制中","details.recordingOff":"未开启","footer":"非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。只读取游戏本机遥测，不发送任何游戏输入，数据全部留在本机。","footerNote":"不提供：上传、云端、队友/军团遥测汇总或转播、自动操作与宏。遥测数据与历史只读，除在口令表单里保存本机口令外不写入任何东西；不可触发游戏动作。遥测为未公开接口，可能随游戏更新失效；请遵守游戏条款。","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"隐身","enum.RETRACTED":"收起","enum.DEPLOYING":"展开中","enum.DEPLOYED":"已展开","enum.RETRACTING":"收起中","enum.ON_FOOT":"步行","enum.EVA":"EVA","enum.SEATED":"就座","enum.PILOT":"驾驶员","enum.GUNNER":"炮手","enum.CREW":"船员","enum.SPACESHIP":"飞船","enum.GROUND":"地面载具","enum.GRAVLEV":"悬浮载具","enum.BOAT":"船只","enum.NOMINAL":"正常","enum.OFF":"关","enum.MINOR_FLASHING":"轻闪","enum.MINOR_ON":"轻亮","enum.MAJOR_FLASHING":"重闪","enum.MAJOR_ON":"重亮","enum.OPENED":"开","enum.CLOSED":"关","enum.UNLOCKED":"未锁","enum.LOCKED":"锁","enum.DECOY":"诱饵","enum.NOISE":"噪声","gauge.gPeak":"峰值 {v} g","credential.title":"游戏遥测口令","credential.current":"当前来源：","credential.placeholder":"从游戏设置复制当前遥测口令","credential.inputLabel":"星际公民遥测口令","credential.save":"保存口令","credential.saving":"正在保存…","credential.clear":"清除已存口令","credential.remember":"保存到 DSH 凭据（仅本机，由 DSH 管理 .credentials.yaml）","credential.hint":"在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry 复制当前口令。只保存在本机：DSH 凭据由 DSH 管理，插件不写配置、日志或录制；页面不会回显口令。","credential.noStore":"当前 Host 未提供可写的 DSH 凭据服务，只能改用环境变量 SC_TELEMETRY_PASSPHRASE 后重启 DSH。","credential.savedStored":"已保存到 DSH 凭据，插件已立即重新连接。","credential.savedMemory":"已仅保存在本次运行的内存中；重启 DSH 后需要重新填写。","credential.cleared":"已清除已存口令，插件已停止使用该口令。","credential.nothingToClear":"没有可清除的已存口令。","source.env":"环境变量","source.memory":"仅本次运行（内存）","source.credentials":"DSH 凭据","source.none":"未配置","credential.err.empty":"口令不能为空。","credential.err.too-long":"口令过长。","credential.err.bad-format":"口令只能包含可见 ASCII 字符，不能有空格。","credential.err.network":"无法连接本机插件接口，请稍后重试。","credential.err.unknown":"保存失败，请稍后重试。","credential.err.save-failed":"DSH 凭据写入失败（请看 DSH 日志）；口令没有保存。","credential.err.remove-failed":"清除 DSH 凭据失败。","credential.err.credentials-unavailable":"当前 Host 没有可写的 DSH 凭据服务。","credential.err.bad-json":"请求格式不正确。","credential.err.bad-action":"不支持的操作。","credential.err.unsupported-media-type":"请求类型必须是 application/json。","credential.err.unsupported":"该 Host 不支持在面板中保存口令。","credential.err.method-not-allowed":"不支持的请求方法。","credential.err.not-found":"接口不存在。","credential.err.internal":"插件内部错误。","credential.err.cross-origin":"已拒绝：请求不是来自本机 DSH 页面。"},"en":{"nav":"SC telemetry","title":"Star Citizen · live telemetry","subtitle":"Read-only · local 127.0.0.1 · no upload · no game actions or macros","refresh":"Refresh","loading":"Reading local telemetry…","updated":"Updated {age} ago · {fps} fps","unverified":"unverified","status.live":"Live","status.connecting":"Connecting","status.idle":"Idle","status.waiting":"Waiting for game","status.stale":"Stale data","status.unauthorized":"Passphrase rejected","status.incompatible":"Incompatible interface","status.error":"Plugin interface unavailable","alerts.none":"No active alerts","alerts.thresholds":"Thresholds are in the plugin config; only documented, reliable fields are used.","alerts.since":"since {time}","alerts.recent":"Recently cleared ({count}):","alerts.fuelLow":"Low hydrogen · {v}","alerts.shieldLow":"Low shields · {v}","alerts.highG":"High G · {v} g","alerts.shieldHit":"Hit warning light is non-normal · {v}","alerts.lowAltitudeNoGear":"Low altitude descent with gear not deployed · radar alt {alt} m, vertical speed {vs} m/s","ship.noShip":"No ship data right now: you may be on foot, in a ground vehicle, in a menu, or still loading a seat (takes a few seconds).","ship.unnamed":"Unnamed ship","ship.masterMode":"Master mode","ship.spooled":"spooled","ship.landed":"Landed","ship.airborne":"Airborne","ship.unknown":"Landing state —","ship.gear":"Gear","ship.noFaces":"No shield face data","ship.face":"Face {n}","ship.power":"Power","ship.lights":"Warning lights","ship.ifcs":"IFCS flight assists","gauge.speed":"Speed","gauge.altitude":"Altitude","gauge.radarAltitude":"Radar altitude","gauge.verticalSpeed":"Vertical speed","gauge.g":"G force","gauge.peak":"peak","gauge.hydrogen":"Hydrogen fuel","gauge.quantum":"Quantum fuel","gauge.shield":"Shields","gauge.hull":"Hull","gauge.boost":"Boost reserves","gauge.boostOn":"engaged","gauge.boostOff":"idle","power.powerplants":"Powerplants","power.engines":"Engines","power.weapons":"Weapons","power.coolers":"Coolers","power.lifeSupport":"Life support","power.gravityGenerators":"Gravity","power.sensors":"Sensors","power.shieldGenerators":"Shield generators","power.shieldEmitters":"Shield emitters","on":"on","off":"off","empty":"No data","lights.ok":"normal","lights.note":"* PWR / COOL / MISL lights are present but unverified; the other lights were observed working.","ifcs.coupled":"Coupled","ifcs.esp":"ESP","ifcs.gravityCompensation":"Gravity comp.","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"Cruise","ifcs.speedLimiter":"Speed limiter","ifcs.proximityAssist":"Proximity assist","ifcs.proximityAssistLanding":"Landing proximity assist","ifcs.stability":"Stability","ifcs.core":"Core","ifcs.windCompensation":"Wind comp.","ifcs.commandBehaviour":"Command behaviour","ifcs.active":"active","ifcs.standby":"enabled, not active","pilot.title":"Character","pilot.noPilot":"No character data right now.","pilot.health":"Health","pilot.heartRate":"Heart rate","pilot.gravity":"Gravity","pilot.pressure":"Pressure","pilot.pressureNote":"raw scale","pilot.oxygen":"Oxygen","pilot.hunger":"Hunger","pilot.thirst":"Thirst","pilot.higherIsBetter":"higher is fuller","pilot.bodyTemperature":"Body temperature","pilot.externalTemperature":"Outside temperature","pilot.place":"Place / seat","trend.title":"Last {minutes} minutes (in-memory on this PC only)","trend.error":"Trend unavailable","trend.speed":"Speed","trend.altitude":"Altitude","trend.shield":"Shields","trend.hydrogen":"Hydrogen fuel","trend.g":"G force","trend.needMore":"Needs at least 2 samples","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"Connection and local data details","details.target":"Telemetry endpoint","details.passphrase":"Passphrase","details.recording":"Recording","details.decodeErrors":"Decode errors","details.passphraseSet":"configured (value hidden)","details.passphraseMissing":"not configured","details.recordingOn":"recording locally","details.recordingOff":"off","footer":"Unofficial fan plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It only reads the game's local telemetry, sends no game input, and keeps all data on this machine.","footerNote":"Not provided: uploads, cloud sync, squad/fleet telemetry aggregation or relay, automation or macros. Telemetry data and history are read-only; the only thing the panel writes is the locally saved passphrase from its form. It cannot trigger game actions. The telemetry interface is undocumented and may break after a game update; follow the game's terms.","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"Stealth","enum.RETRACTED":"retracted","enum.DEPLOYING":"deploying","enum.DEPLOYED":"deployed","enum.RETRACTING":"retracting","enum.ON_FOOT":"On foot","enum.EVA":"EVA","enum.SEATED":"Seated","enum.PILOT":"Pilot","enum.GUNNER":"Gunner","enum.CREW":"Crew","enum.SPACESHIP":"Spaceship","enum.GROUND":"Ground vehicle","enum.GRAVLEV":"Gravlev","enum.BOAT":"Boat","enum.NOMINAL":"normal","enum.OFF":"off","enum.MINOR_FLASHING":"minor flashing","enum.MINOR_ON":"minor on","enum.MAJOR_FLASHING":"major flashing","enum.MAJOR_ON":"major on","enum.OPENED":"open","enum.CLOSED":"closed","enum.UNLOCKED":"unlocked","enum.LOCKED":"locked","enum.DECOY":"decoy","enum.NOISE":"noise","gauge.gPeak":"peak {v} g","credential.title":"Game telemetry passphrase","credential.current":"Current source: ","credential.placeholder":"Paste the current passphrase from the game settings","credential.inputLabel":"Star Citizen telemetry passphrase","credential.save":"Save passphrase","credential.saving":"Saving…","credential.clear":"Clear stored passphrase","credential.remember":"Save in DSH credentials (local only, managed by DSH in .credentials.yaml)","credential.hint":"In the game open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry and copy the current passphrase. It stays on this PC: DSH manages the stored credential, the plugin never writes it to config, logs or recordings, and this page never shows it again.","credential.noStore":"This Host does not provide a writable DSH credential service. Set SC_TELEMETRY_PASSPHRASE in the environment and restart DSH instead.","credential.savedStored":"Saved in DSH credentials. The plugin reconnected immediately.","credential.savedMemory":"Kept in memory for this run only; you will need to enter it again after DSH restarts.","credential.cleared":"Stored passphrase removed. The plugin no longer uses it.","credential.nothingToClear":"There is no stored passphrase to clear.","source.env":"Environment variable","source.memory":"This run only (memory)","source.credentials":"DSH credentials","source.none":"Not configured","credential.err.empty":"The passphrase cannot be empty.","credential.err.too-long":"The passphrase is too long.","credential.err.bad-format":"The passphrase may contain only visible ASCII characters, with no spaces.","credential.err.network":"Could not reach the local plugin interface. Try again.","credential.err.unknown":"Saving failed. Try again.","credential.err.save-failed":"Writing to DSH credentials failed (see the DSH log); the passphrase was not saved.","credential.err.remove-failed":"Could not remove the DSH credential.","credential.err.credentials-unavailable":"This Host has no writable DSH credential service.","credential.err.bad-json":"Malformed request.","credential.err.bad-action":"Unsupported action.","credential.err.unsupported-media-type":"The request type must be application/json.","credential.err.unsupported":"This Host does not support saving the passphrase from the panel.","credential.err.method-not-allowed":"Method not allowed.","credential.err.not-found":"Endpoint not found.","credential.err.internal":"Internal plugin error.","credential.err.cross-origin":"Rejected: the request did not come from the local DSH page."}};
+    const CSS = ".sct-page{--sct-accent:var(--dsw-alias-state-business-primary,#38bdf8);--sct-ok:var(--dsw-alias-state-success-primary,#22c55e);--sct-warn:var(--dsw-alias-state-warn-primary,#f59e0b);--sct-crit:var(--dsw-alias-state-error-primary,#ef4444);--sct-screen:var(--dsw-alias-bg-layer-1,#0d141c);--sct-screen-alt:var(--dsw-alias-bg-layer-2,#141e29);--sct-ink:var(--dsw-alias-label-primary);--sct-ink-2:var(--dsw-alias-label-secondary);--sct-ink-3:var(--dsw-alias-label-tertiary);--sct-ink-inv:var(--dsw-alias-bg-layer-1,#0b1117);--sct-line:var(--dsw-alias-border-l1,rgba(148,163,184,.25));--sct-line-hi:var(--dsw-alias-border-l2,rgba(148,163,184,.5));display:flex;flex-direction:column;height:100%;max-height:100vh;min-height:0;overflow:hidden;width:100%;max-width:1040px;margin:0 auto;padding:max(12px,var(--dsh-frame-top-clearance,0px)) 14px 12px;box-sizing:border-box;color:var(--sct-ink);font-size:12.5px;line-height:1.4;gap:8px}\n.sct-bezelTop{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;background:var(--sct-screen);border:1px solid var(--sct-line-hi);border-radius:2px}\n.sct-headerLeft{min-width:0}\n.sct-title{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}\n.sct-subtitle{color:var(--sct-ink-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:1px}\n.sct-headerRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.sct-statusDot{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--sct-line-hi);background:var(--sct-screen-alt);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-dot{width:6px;height:6px;background:var(--sct-ink-3)}\n.sct-status-live .sct-dot{background:var(--sct-ok)}\n.sct-status-waiting .sct-dot,.sct-status-connecting .sct-dot,.sct-status-idle .sct-dot{background:var(--sct-warn)}\n.sct-status-stale .sct-dot,.sct-status-error .sct-dot,.sct-status-unauthorized .sct-dot,.sct-status-incompatible .sct-dot{background:var(--sct-crit)}\n.sct-age{font-size:10.5px;color:var(--sct-ink-3);font-variant-numeric:tabular-nums}\n.sct-btn{cursor:pointer;border:1px solid var(--sct-line-hi);background:var(--sct-screen-alt);color:var(--sct-ink-2);border-radius:1px;padding:3px 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:inherit}\n.sct-btn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--sct-ink);border-color:var(--sct-accent)}\n.sct-btn:focus-visible{outline:2px solid var(--sct-accent);outline-offset:1px}\n.sct-btnPrimary{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-btnPrimary:hover{filter:brightness(1.08);background:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-btn[disabled],.sct-input[disabled]{opacity:.45;cursor:default}\n.sct-banner{flex:0 0 auto;border:1px solid var(--sct-line-hi);border-left:3px solid var(--sct-warn);background:var(--sct-screen);padding:6px 10px}\n.sct-banner-unauthorized,.sct-banner-incompatible,.sct-banner-error,.sct-banner-stale{border-left-color:var(--sct-crit)}\n.sct-bannerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.sct-alertBar{flex:0 0 auto;display:flex;flex-direction:column;gap:3px}\n.sct-alert{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--sct-line);border-left:3px solid var(--sct-warn);padding:4px 9px;background:var(--sct-screen);font-size:11.5px}\n.sct-alert-crit{border-left-color:var(--sct-crit)}\n.sct-alert span{color:var(--sct-ink-3)}\n.sct-alertNone,.sct-alertNoneInline{font-size:10.5px;color:var(--sct-ink-3);letter-spacing:.04em}\n.sct-alertNone{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:1px 4px}\n.sct-alertNone strong{color:var(--sct-ok);font-weight:700;text-transform:uppercase}\n.sct-alertRecent{font-size:10px;color:var(--sct-ink-3);padding:0 4px}\n\n/* Unified MFD frame */\n.sct-mfdFrame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:2px solid var(--sct-line-hi);border-radius:2px;background:var(--sct-screen)}\n.sct-mfdScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:10px 12px;scrollbar-width:thin;scrollbar-color:var(--sct-accent) transparent}\n.sct-mfdScreen{background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(127,127,127,.035) 2px 3px)}\n.sct-mfdScroll::-webkit-scrollbar{width:7px}\n.sct-mfdScroll::-webkit-scrollbar-thumb{background:var(--sct-accent);border-radius:0}\n.sct-mfdScroll::-webkit-scrollbar-track{background:rgba(127,127,127,.1)}\n.sct-dimmed{opacity:.58}\n.sct-stack{display:flex;flex-direction:column;gap:10px}\n\n/* Flat MFD section block (no rounded web cards) */\n.sct-mfdBlock{border:1px solid var(--sct-line);background:rgba(127,127,127,.03);padding:8px 10px;min-width:0}\n.sct-qtBlock{border-color:var(--sct-accent);border-left:3px solid var(--sct-accent)}\n.sct-blockHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}\n.sct-blockTitle{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-label{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-3)}\n.sct-sub{font-size:10px;color:var(--sct-ink-3);font-variant-numeric:tabular-nums;letter-spacing:.03em}\n.sct-note{font-size:10.5px;color:var(--sct-ink-3);margin-top:4px}\n.sct-empty{text-align:center;border:1px dashed var(--sct-line-hi);padding:28px 16px;color:var(--sct-ink-3);font-size:12px;letter-spacing:.04em}\n.sct-muted{color:var(--sct-ink-3);font-size:11px}\n\n/* Full-width segmented sub-tabs */\n.sct-subTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:2px solid var(--sct-line-hi);gap:2px}\n.sct-subTab{cursor:pointer;border:1px solid var(--sct-line);border-bottom:none;background:transparent;color:var(--sct-ink-2);padding:7px 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-family:inherit}\n.sct-subTab:hover{color:var(--sct-ink);border-color:var(--sct-line-hi)}\n.sct-subTabActive{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-subTabActive:hover{color:var(--sct-ink-inv)}\n\n/* Dotted rows + read-only rectangular switch */\n.sct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dotted var(--sct-line-hi);min-height:28px;box-sizing:border-box}\n.sct-row:last-child{border-bottom:none}\n.sct-rowLeft{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto}\n.sct-rowBullet{color:var(--sct-warn);font-size:11px;flex:0 0 auto}\n.sct-rowLabel{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink);min-width:0;overflow-wrap:anywhere}\n.sct-rowRight{display:flex;align-items:center;gap:8px;flex:0 0 auto}\n.sct-rowSub{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--sct-ink-3)}\n.sct-rowBar{width:84px;max-width:26vw}\n.sct-rowVal{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sct-ink);min-width:44px;text-align:right}\n.sct-val-warn{color:var(--sct-warn)}\n.sct-val-crit{color:var(--sct-crit)}\n.sct-sw{position:relative;display:inline-flex;align-items:center;width:38px;height:16px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);padding:2px;box-sizing:border-box}\n.sct-swThumb{display:block;width:14px;height:10px;background:var(--sct-ink-3);opacity:.5;margin-left:0}\n.sct-swOn{border-color:var(--sct-accent)}\n.sct-swOn .sct-swThumb{background:var(--sct-accent);opacity:1;margin-left:auto}\n.sct-swStandby{border-color:var(--sct-warn)}\n.sct-swStandby .sct-swThumb{background:var(--sct-warn);opacity:.85;margin-left:9px}\n.sct-tag{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--sct-line-hi);padding:0 4px;color:var(--sct-ink-3);line-height:14px;flex:0 0 auto}\n.sct-tagUnv{border-style:dashed}\n.sct-tagAccent{border-color:var(--sct-accent);color:var(--sct-accent)}\n.sct-segBar{height:5px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);overflow:hidden}\n.sct-segFill{display:block;height:100%;background:var(--sct-accent)}\n.sct-segFill.sct-tone-warn{background:var(--sct-warn)}\n.sct-segFill.sct-tone-crit{background:var(--sct-crit)}\n\n/* Ship identity strip */\n.sct-idStrip{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 2px 6px;border-bottom:1px solid var(--sct-line-hi)}\n.sct-idName{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}\n.sct-idMeta{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-3)}\n\n/* HUD Flight Cluster */\n.sct-hudCluster{display:grid;grid-template-columns:minmax(72px,auto) minmax(140px,1fr) minmax(88px,auto);align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-hudLeft{display:flex;flex-direction:column;gap:6px;align-items:flex-start}\n.sct-hudModes{display:flex;flex-direction:column;gap:2px}\n.sct-modeBadge{display:inline-block;padding:1px 6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--sct-line-hi);color:var(--sct-ink)}\n.sct-modeNav{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-modeScm{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n.sct-modeSub{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-accent)}\n.sct-wpnPips{display:flex;gap:3px;align-items:flex-end}\n.sct-wpnPip{color:var(--sct-ink-3);opacity:.45}\n.sct-wpnPipPwr{color:var(--sct-accent);opacity:.85}\n.sct-wpnPipReady{color:var(--sct-ok);opacity:1}\n.sct-velWrap{display:flex;align-items:center;gap:6px;min-width:0;color:var(--sct-accent)}\n.sct-velSvg{width:100%;height:34px;display:block}\n.sct-velTag{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--sct-ink-2)}\n.sct-hudRight{display:flex;flex-direction:column;align-items:flex-end;gap:1px}\n.sct-hudBigRow{display:flex;align-items:baseline;gap:5px}\n.sct-hudUnit{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--sct-ink-3)}\n.sct-hudBig{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}\n.sct-hudSubRow{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n\n/* Compact tape row */\n.sct-tapeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:1px;background:var(--sct-line);border:1px solid var(--sct-line)}\n.sct-tapeCell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;background:var(--sct-screen);min-width:0}\n.sct-tapeVal{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}\n\n/* Tapered ramp gauges */\n.sct-ramp{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted var(--sct-line);color:var(--sct-accent)}\n.sct-ramp:last-child{border-bottom:none}\n.sct-ramp-warn{color:var(--sct-warn)}\n.sct-ramp-crit{color:var(--sct-crit)}\n.sct-rampLead{display:flex;align-items:center;gap:8px;min-width:108px;flex:0 0 auto}\n.sct-rampPct{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;min-width:46px;text-align:right}\n.sct-rampMeta{display:flex;flex-direction:column;gap:1px}\n.sct-rampName{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-rampSub{font-size:9px;color:var(--sct-ink-3);text-transform:uppercase}\n.sct-rampSvg{flex:1 1 auto;height:30px;min-width:100px;display:block}\n\n/* QT details */\n.sct-qtDest{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:6px;margin-top:4px;border-top:1px dotted var(--sct-line-hi)}\n.sct-qtDestName{font-size:13px;letter-spacing:.04em}\n.sct-qtStats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--sct-line);border:1px solid var(--sct-line);margin-top:6px}\n\n/* Flush solid-invert indicator blocks */\n.sct-indStrip{display:flex;flex-wrap:wrap;gap:2px}\n.sct-ind{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);color:var(--sct-ink-3);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}\n.sct-indOn{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-indActive{background:var(--sct-ok);border-color:var(--sct-ok);color:var(--sct-ink-inv)}\n.sct-indWarn{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n\n/* Self status shield schematic & stacked numeric boxes */\n.sct-schStage{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;padding:8px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-bigStack{display:flex;flex-direction:column;gap:4px}\n.sct-bigBox{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;border:1.5px solid var(--sct-accent);line-height:1.05}\n.sct-bigBoxSolid{background:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-bigBoxSolid.sct-tone-warn{background:var(--sct-warn);border-color:var(--sct-warn)}\n.sct-bigBoxSolid.sct-tone-crit{background:var(--sct-crit);border-color:var(--sct-crit)}\n.sct-bigBoxOutline{background:transparent;color:var(--sct-ink)}\n.sct-bigBoxOutline.sct-tone-warn{border-color:var(--sct-warn);color:var(--sct-warn)}\n.sct-bigBoxOutline.sct-tone-crit{border-color:var(--sct-crit);color:var(--sct-crit)}\n.sct-bigNum{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}\n.sct-bigLbl{font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}\n.sct-schCanvas{display:flex;justify-content:center;align-items:center;min-width:0}\n.sct-schSvg{width:100%;max-width:280px;height:auto;display:block;color:var(--sct-ink)}\n.sct-schText{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n.sct-schSub{font-size:7.5px;font-weight:700;letter-spacing:.08em;fill:var(--sct-ink-3)}\n\n/* Annunciator matrix */\n.sct-annGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}\n.sct-annTile{display:flex;flex-direction:column;align-items:center;padding:4px 3px;border:1px solid var(--sct-line);background:var(--sct-screen);color:var(--sct-ink-3)}\n.sct-annOn{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n.sct-annKey{font-size:10px;font-weight:700;letter-spacing:.08em}\n.sct-annState{font-size:9px;opacity:.9}\n\n/* Weapons header & countermeasure stack */\n.sct-wpnHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-wpnHeadLeft{display:flex;flex-direction:column;gap:4px}\n.sct-wpnName{text-transform:none;letter-spacing:.02em}\n.sct-cmStack{display:flex;flex-direction:column;align-items:flex-end;gap:2px}\n.sct-cmRow{display:flex;align-items:baseline;gap:6px}\n.sct-cmNum{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}\n.sct-cmLbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-accent);min-width:58px}\n\n/* Trends */\n.sct-trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}\n.sct-trend{display:flex;flex-direction:column;gap:4px}\n.sct-spark{width:100%;height:48px;display:block;color:var(--sct-accent)}\n.sct-trendEmpty{padding:14px 0}\n\n/* Config / Details / Debug */\n.sct-details summary{cursor:pointer;color:var(--sct-ink-2);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 0;list-style:disclosure-closed}\n.sct-details[open] summary{list-style:disclosure-open;margin-bottom:6px}\n.sct-detailBody{display:flex;flex-direction:column;gap:6px}\n.sct-debugBar{display:flex;gap:8px;align-items:center}\n.sct-debugGroup{border:1px solid var(--sct-line);padding:6px 8px;background:var(--sct-screen)}\n.sct-cred{display:flex;flex-direction:column;gap:8px}\n.sct-credState{font-size:11.5px}\n.sct-credRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}\n.sct-input{flex:1 1 200px;min-width:130px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);color:var(--sct-ink);border-radius:1px;padding:5px 9px;font-size:12px;font-family:inherit}\n.sct-input:focus-visible{outline:2px solid var(--sct-accent);outline-offset:1px}\n.sct-credRemember{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sct-ink-2)}\n.sct-credErr{color:var(--sct-crit)}\n.sct-credOk{color:var(--sct-ok)}\n\n.sct-footer{margin-top:auto;border-top:1px dotted var(--sct-line-hi);padding-top:8px;color:var(--sct-ink-3);font-size:10px;display:flex;flex-direction:column;gap:2px}\n.sct-footerNote{opacity:.85}\n\n/* Flush bottom MFD navigation bar [ < ] [ SOLID INVERTED TITLE ] [ > ] */\n.sct-mfdNav{flex:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;border-top:2px solid var(--sct-line-hi);background:var(--sct-screen);height:36px}\n.sct-navArrow{cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;border-right:1px solid var(--sct-line-hi);background:transparent;color:var(--sct-ink-2);padding:0;font-family:inherit}\n.sct-navArrow:last-child{border-right:none;border-left:1px solid var(--sct-line-hi)}\n.sct-navArrow:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--sct-accent)}\n.sct-navArrow:focus-visible{outline:2px solid var(--sct-accent);outline-offset:-2px}\n.sct-mfdTitleBar{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sct-accent);color:var(--sct-ink-inv);padding:0 12px;min-width:0}\n.sct-mfdTitleText{font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sct-mfdTitleCount{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}\n\n@media (max-width:560px){\n  .sct-page{padding:8px 8px 8px}\n  .sct-hudCluster{grid-template-columns:1fr;text-align:left}\n  .sct-hudRight{align-items:flex-start}\n  .sct-schStage{grid-template-columns:1fr}\n  .sct-bigStack{flex-direction:row}\n  .sct-bigBox{flex:1 1 0}\n}\n";
+    const DICT = {"zh":{"nav":"SC 遥测","title":"星际公民 · 实时遥测","subtitle":"只读 · 本机 127.0.0.1 · 不上传 · 不含任何游戏动作或宏","refresh":"刷新","loading":"正在读取本地遥测…","updated":"更新于 {age} 前 · {fps} 帧/秒","unverified":"未验证","status.live":"实时","status.connecting":"连接中","status.idle":"尚未开始","status.waiting":"等待游戏","status.stale":"数据已过期","status.unauthorized":"口令被拒","status.incompatible":"接口不兼容","status.error":"无法连接插件接口","alerts.none":"当前没有活动告警","alerts.thresholds":"阈值见插件配置；仅基于已确认可靠的字段。","alerts.since":"始于 {time}","alerts.recent":"最近解除 {count} 条：","alerts.fuelLow":"氢燃料偏低 · {v}","alerts.shieldLow":"护盾偏低 · {v}","alerts.highG":"G 值偏高 · {v} g","alerts.shieldHit":"受击警告灯非正常状态 · {v}","alerts.lowAltitudeNoGear":"低空下降且起落架未收起 · 雷达高度 {alt} m，垂直速度 {vs} m/s","ship.noShip":"当前没有舰船数据：可能在徒步、地面载具里、菜单中，或刚坐下尚在加载（约需数秒）。","ship.unnamed":"未命名舰船","ship.masterMode":"主模式","ship.spooled":"已蓄力","ship.landed":"着陆中","ship.airborne":"飞行中","ship.unknown":"着陆状态 —","ship.gear":"起落架","ship.noFaces":"没有护盾面数据","ship.face":"面 {n}","ship.power":"供电","ship.lights":"警告灯","ship.extLights":"外部灯光","ship.transformation":"变形","ship.doors":"舱门","ship.ifcs":"IFCS 飞行辅助","gauge.speed":"速度","gauge.heading":"航向","gauge.altitude":"高度","gauge.radarAltitude":"雷达高度","gauge.verticalSpeed":"垂直速度","gauge.g":"G 值","gauge.peak":"峰值","gauge.atmosphericDensity":"大气密度","gauge.hydrogen":"氢燃料","gauge.quantum":"量子燃料","gauge.shield":"护盾","gauge.hull":"船体","gauge.boost":"加力余量","gauge.boostOn":"启用中","gauge.boostOff":"未启用","power.powerplants":"发电","power.engines":"引擎","power.weapons":"武器","power.coolers":"冷却","power.lifeSupport":"维生","power.gravityGenerators":"重力","power.sensors":"传感器","power.shieldGenerators":"护盾发生器","power.shieldEmitters":"护盾发射器","on":"开","off":"关","empty":"暂无数据","lights.ok":"正常","lights.note":"带 * 的警告灯字段（PWR/COOL/MISL）存在但未验证；其余为实测可靠灯。","ifcs.coupled":"耦合","ifcs.esp":"ESP","ifcs.gravityCompensation":"重力补偿","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"巡航","ifcs.speedLimiter":"限速","ifcs.proximityAssist":"近距辅助","ifcs.proximityAssistLanding":"落地近距辅助","ifcs.stability":"稳定","ifcs.core":"核心","ifcs.windCompensation":"风补偿","ifcs.commandBehaviour":"指令响应","ifcs.active":"启用中","ifcs.standby":"已启用未生效","pilot.title":"角色状态","pilot.noPilot":"当前没有角色数据。","pilot.health":"生命","pilot.heartRate":"心率","pilot.gravity":"重力","pilot.pressure":"气压","pilot.pressureNote":"原始标度","pilot.oxygen":"氧气","pilot.hunger":"饱食","pilot.thirst":"水分","pilot.higherIsBetter":"越高越充足","pilot.bodyTemperature":"体温","pilot.externalTemperature":"舱外温度","pilot.place":"位置 / 座位","trend.title":"最近 {minutes} 分钟趋势（本机内存，不落盘）","trend.error":"趋势暂不可用","trend.speed":"速度","trend.altitude":"高度","trend.shield":"护盾","trend.hydrogen":"氢燃料","trend.g":"G 值","trend.needMore":"至少需要 2 个采样点","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"连接与本地数据详情","details.target":"遥测端口","details.passphrase":"口令","details.recording":"录制","details.decodeErrors":"解码错误","details.passphraseSet":"已配置（不显示值）","details.passphraseMissing":"未配置","details.recordingOn":"本地录制中","details.recordingOff":"未开启","footer":"非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。只读取游戏本机遥测，不发送任何游戏输入，数据全部留在本机。","footerNote":"不提供：上传、云端、队友/军团遥测汇总或转播、自动操作与宏。遥测数据与历史只读，除在口令表单里保存本机口令外不写入任何东西；不可触发游戏动作。基于 Star Citizen 5.0 官方 Telemetry SDK schema 只读实现，不使用其动作写接口；位置/任务/角色事件（含死亡）等字段官方提供但本插件尚未读取；请遵守游戏条款。","mfd.flight":"飞行","mfd.systems":"系统","mfd.weapons":"武备","mfd.pilot":"角色","mfd.trends":"趋势","mfd.config":"设置 / 调试","mfd.prev":"上一页","mfd.next":"下一页","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"去配置口令","qt.title":"量子航行（NAV）","qt.state":"状态","qt.spool":"充能进度","qt.calibration":"校准进度","qt.destination":"目标地点","qt.destinationId":"ID","qt.eta":"预计到达","qt.distance":"剩余距离","qt.state.OFF":"关闭","qt.state.IDLE":"待机","qt.state.ALIGNING":"充能校准中","qt.state.TRAVELING":"航行中","qt.state.COOLDOWN":"冷却中","weapons.title":"武备状态（只读）","weapons.noWeapons":"当前没有武器数据（可能不在驾驶/炮塔位）。","weapons.preset":"当前预设","weapons.decoy":"诱饵 (DECOY)","weapons.noise":"噪声 (NOISE)","weapons.powered":"已通电","weapons.unpowered":"未通电","weapons.ready":"可发射","weapons.notReady":"不可发射","weapons.inPreset":"预设内","weapons.emptyList":"游戏当前未上报各武器条目。","weapons.readOnly":"只读显示：不包含开火、切换预设或投放干扰弹等任何动作。","pilot.operatorMode":"操作模式","debug.summary":"游戏会话与调试信息（默认折叠 / 关闭）","debug.toggleOn":"开启显示","debug.toggleOff":"关闭显示","debug.disabledHint":"默认关闭：不会展示会话调试、网络延迟或分片信息。需要本机性能/延迟时可点击上方按钮开启；同时需在游戏内开启 “Game Telemetry Debug Info”。","debug.noGameDebug":"游戏当前未上报调试信息（请在游戏设置中开启 “Game Telemetry Debug Info”，默认关闭）。","debug.session":"游戏会话","debug.pauseMenu":"暂停菜单","debug.state":"会话状态","debug.menuOpen":"暂停菜单已打开","debug.menuClosed":"暂停菜单已关闭","debug.gameMode":"游戏模式","debug.clientPerf":"客户端性能","debug.clientFps":"客户端 FPS","debug.frameTime":"帧时间","debug.threads":"主线程 / 渲染","debug.gpu":"GPU 耗时","debug.vram":"显存已用 / 预算","debug.serverPerf":"服务器与网络","debug.server":"服务器 FPS","debug.serverRange":"最短 / 最长帧","debug.serverHitch":"卡顿计数","debug.network":"延迟 / 丢包","debug.bitrate":"下行 / 上行","debug.universeTime":"宇宙时间","debug.shard":"分片","enum.INACTIVE":"未激活","enum.FLIGHT":"飞行","enum.COMBAT":"战斗","enum.TURRET":"炮塔","enum.MISSILE":"导弹","enum.SCANNING":"扫描","enum.MINING":"采矿","enum.QUANTUM_NAVIGATION":"量子导航","enum.REFUEL":"加油","enum.SALVAGE":"打捞","enum.FRONT_END":"主菜单","enum.LOADING":"加载中","enum.IN_GAME":"游戏中","mfd.sub.selfStatus":"自检护盾","mfd.sub.powerIfcs":"供电 / IFCS","mfd.shieldFace.front":"前","mfd.shieldFace.back":"后","mfd.shieldFace.left":"左","mfd.shieldFace.right":"右","mfd.shieldFace.bubble":"全向","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"系统供电","mfd.ifcsGroup":"IFCS 飞行辅助","mfd.annunciators":"警告灯矩阵","mfd.hullShort":"船体","mfd.shieldShort":"护盾","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"隐身","enum.RETRACTED":"收起","enum.DEPLOYING":"展开中","enum.DEPLOYED":"已展开","enum.RETRACTING":"收起中","enum.ON_FOOT":"步行","enum.EVA":"EVA","enum.SEATED":"就座","enum.PILOT":"驾驶员","enum.GUNNER":"炮手","enum.CREW":"船员","enum.SPACESHIP":"飞船","enum.GROUND":"地面载具","enum.GRAVLEV":"悬浮载具","enum.BOAT":"船只","enum.NOMINAL":"正常","enum.OFF":"关","enum.MINOR_FLASHING":"轻闪","enum.MINOR_ON":"轻亮","enum.MAJOR_FLASHING":"重闪","enum.MAJOR_ON":"重亮","enum.OPENED":"开","enum.CLOSED":"关","enum.UNLOCKED":"未锁","enum.LOCKED":"锁","enum.DECOY":"诱饵","enum.NOISE":"噪声","gauge.gPeak":"峰值 {v} g","credential.title":"游戏遥测口令","credential.current":"当前来源：","credential.placeholder":"从游戏设置复制当前遥测口令","credential.inputLabel":"星际公民遥测口令","credential.save":"保存口令","credential.saving":"正在保存…","credential.clear":"清除已存口令","credential.remember":"保存到 DSH 凭据（仅本机，由 DSH 管理 .credentials.yaml）","credential.hint":"在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry 复制当前口令。只保存在本机：DSH 凭据由 DSH 管理，插件不写配置、日志或录制；页面不会回显口令。","credential.noStore":"当前 Host 未提供可写的 DSH 凭据服务，点击保存将仅保留在本次运行内存中（重启失效），也可改用环境变量 SC_TELEMETRY_PASSPHRASE。","credential.savedStored":"已保存到 DSH 凭据，插件已立即重新连接。","credential.savedMemory":"已仅保存在本次运行的内存中；重启 DSH 后需要重新填写。","credential.cleared":"已清除已存口令，插件已停止使用该口令。","credential.nothingToClear":"没有可清除的已存口令。","source.env":"环境变量","source.memory":"仅本次运行（内存）","source.credentials":"DSH 凭据","source.none":"未配置","credential.err.empty":"口令不能为空。","credential.err.too-long":"口令过长。","credential.err.too-large":"请求体过大。","credential.err.bad-format":"口令只能包含可见 ASCII 字符，不能有空格。","credential.err.network":"无法连接本机插件接口，请稍后重试。","credential.err.unknown":"保存失败，请稍后重试。","credential.err.save-failed":"DSH 凭据写入失败（请看 DSH 日志）；口令没有保存。","credential.err.remove-failed":"清除 DSH 凭据失败。","credential.err.credentials-unavailable":"当前 Host 没有可写的 DSH 凭据服务。","credential.err.bad-json":"请求格式不正确。","credential.err.bad-action":"不支持的操作。","credential.err.unsupported-media-type":"请求类型必须是 application/json。","credential.err.unsupported":"该 Host 不支持在面板中保存口令。","credential.err.method-not-allowed":"不支持的请求方法。","credential.err.not-found":"接口不存在。","credential.err.internal":"插件内部错误。","credential.err.cross-origin":"已拒绝：请求不是来自本机 DSH 页面。"},"en":{"nav":"SC telemetry","title":"Star Citizen · live telemetry","subtitle":"Read-only · local 127.0.0.1 · no upload · no game actions or macros","refresh":"Refresh","loading":"Reading local telemetry…","updated":"Updated {age} ago · {fps} fps","unverified":"unverified","status.live":"Live","status.connecting":"Connecting","status.idle":"Idle","status.waiting":"Waiting for game","status.stale":"Stale data","status.unauthorized":"Passphrase rejected","status.incompatible":"Incompatible interface","status.error":"Plugin interface unavailable","alerts.none":"No active alerts","alerts.thresholds":"Thresholds are in the plugin config; only documented, reliable fields are used.","alerts.since":"since {time}","alerts.recent":"Recently cleared ({count}):","alerts.fuelLow":"Low hydrogen · {v}","alerts.shieldLow":"Low shields · {v}","alerts.highG":"High G · {v} g","alerts.shieldHit":"Hit warning light is non-normal · {v}","alerts.lowAltitudeNoGear":"Low altitude descent with gear not deployed · radar alt {alt} m, vertical speed {vs} m/s","ship.noShip":"No ship data right now: you may be on foot, in a ground vehicle, in a menu, or still loading a seat (takes a few seconds).","ship.unnamed":"Unnamed ship","ship.masterMode":"Master mode","ship.spooled":"spooled","ship.landed":"Landed","ship.airborne":"Airborne","ship.unknown":"Landing state —","ship.gear":"Gear","ship.noFaces":"No shield face data","ship.face":"Face {n}","ship.power":"Power","ship.lights":"Warning lights","ship.extLights":"Exterior lights","ship.transformation":"Transform","ship.doors":"Doors","ship.ifcs":"IFCS flight assists","gauge.speed":"Speed","gauge.heading":"Heading","gauge.altitude":"Altitude","gauge.radarAltitude":"Radar altitude","gauge.verticalSpeed":"Vertical speed","gauge.g":"G force","gauge.peak":"peak","gauge.atmosphericDensity":"Atmos density","gauge.hydrogen":"Hydrogen fuel","gauge.quantum":"Quantum fuel","gauge.shield":"Shields","gauge.hull":"Hull","gauge.boost":"Boost reserves","gauge.boostOn":"engaged","gauge.boostOff":"idle","power.powerplants":"Powerplants","power.engines":"Engines","power.weapons":"Weapons","power.coolers":"Coolers","power.lifeSupport":"Life support","power.gravityGenerators":"Gravity","power.sensors":"Sensors","power.shieldGenerators":"Shield generators","power.shieldEmitters":"Shield emitters","on":"on","off":"off","empty":"No data","lights.ok":"normal","lights.note":"* PWR / COOL / MISL lights are present but unverified; the other lights were observed working.","ifcs.coupled":"Coupled","ifcs.esp":"ESP","ifcs.gravityCompensation":"Gravity comp.","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"Cruise","ifcs.speedLimiter":"Speed limiter","ifcs.proximityAssist":"Proximity assist","ifcs.proximityAssistLanding":"Landing proximity assist","ifcs.stability":"Stability","ifcs.core":"Core","ifcs.windCompensation":"Wind comp.","ifcs.commandBehaviour":"Command behaviour","ifcs.active":"active","ifcs.standby":"enabled, not active","pilot.title":"Character","pilot.noPilot":"No character data right now.","pilot.health":"Health","pilot.heartRate":"Heart rate","pilot.gravity":"Gravity","pilot.pressure":"Pressure","pilot.pressureNote":"raw scale","pilot.oxygen":"Oxygen","pilot.hunger":"Hunger","pilot.thirst":"Thirst","pilot.higherIsBetter":"higher is fuller","pilot.bodyTemperature":"Body temperature","pilot.externalTemperature":"Outside temperature","pilot.place":"Place / seat","trend.title":"Last {minutes} minutes (in-memory on this PC only)","trend.error":"Trend unavailable","trend.speed":"Speed","trend.altitude":"Altitude","trend.shield":"Shields","trend.hydrogen":"Hydrogen fuel","trend.g":"G force","trend.needMore":"Needs at least 2 samples","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"Connection and local data details","details.target":"Telemetry endpoint","details.passphrase":"Passphrase","details.recording":"Recording","details.decodeErrors":"Decode errors","details.passphraseSet":"configured (value hidden)","details.passphraseMissing":"not configured","details.recordingOn":"recording locally","details.recordingOff":"off","footer":"Unofficial fan plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It only reads the game's local telemetry, sends no game input, and keeps all data on this machine.","footerNote":"Not provided: uploads, cloud sync, squad/fleet telemetry aggregation or relay, automation or macros. Telemetry data and history are read-only; the only thing the panel writes is the locally saved passphrase from its form. It cannot trigger game actions. Implements a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema; location, contract, and actor events (including death) exist in the official API but are not yet read by this plugin. Follow the game's terms.","mfd.flight":"FLIGHT","mfd.systems":"SYSTEMS","mfd.weapons":"WEAPONS","mfd.pilot":"PILOT","mfd.trends":"TRENDS","mfd.config":"CONFIG / DBG","mfd.prev":"Previous page","mfd.next":"Next page","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"Configure passphrase","qt.title":"Quantum Travel (NAV)","qt.state":"State","qt.spool":"Spool","qt.calibration":"Calibration","qt.destination":"Destination","qt.destinationId":"ID","qt.eta":"ETA","qt.distance":"Remaining","qt.state.OFF":"Off","qt.state.IDLE":"Idle","qt.state.ALIGNING":"Aligning","qt.state.TRAVELING":"Traveling","qt.state.COOLDOWN":"Cooldown","weapons.title":"Weapons (read-only)","weapons.noWeapons":"No weapon data right now (you may not be in a pilot or turret seat).","weapons.preset":"Active preset","weapons.decoy":"Decoy","weapons.noise":"Noise","weapons.powered":"Powered","weapons.unpowered":"Unpowered","weapons.ready":"Ready","weapons.notReady":"Not ready","weapons.inPreset":"In preset","weapons.emptyList":"No individual weapon entries reported.","weapons.readOnly":"Read-only display: no firing, preset switching, or countermeasure actions.","pilot.operatorMode":"Operator mode","debug.summary":"Game session & debug info (collapsed / off by default)","debug.toggleOn":"Enable view","debug.toggleOff":"Disable view","debug.disabledHint":"Disabled by default: session debug, latency, and shard info are hidden. Click the button above to enable; also enable \"Game Telemetry Debug Info\" inside the game.","debug.noGameDebug":"No debug info reported by the game (enable \"Game Telemetry Debug Info\" in game settings; off by default).","debug.session":"Game session","debug.pauseMenu":"Pause menu","debug.state":"State","debug.menuOpen":"Pause menu open","debug.menuClosed":"Pause menu closed","debug.gameMode":"Game mode","debug.clientPerf":"Client performance","debug.clientFps":"Client FPS","debug.frameTime":"Frame time","debug.threads":"Main / Render","debug.gpu":"GPU time","debug.vram":"VRAM used / budget","debug.serverPerf":"Server & network","debug.server":"Server FPS","debug.serverRange":"Min / Max frame","debug.serverHitch":"Hitches","debug.network":"Ping / Loss","debug.bitrate":"Down / Up","debug.universeTime":"Universe time","debug.shard":"Shard","enum.INACTIVE":"Inactive","enum.FLIGHT":"Flight","enum.COMBAT":"Combat","enum.TURRET":"Turret","enum.MISSILE":"Missile","enum.SCANNING":"Scanning","enum.MINING":"Mining","enum.QUANTUM_NAVIGATION":"QT Nav","enum.REFUEL":"Refuel","enum.SALVAGE":"Salvage","enum.FRONT_END":"Front end","enum.LOADING":"Loading","enum.IN_GAME":"In game","mfd.sub.selfStatus":"SELF STATUS","mfd.sub.powerIfcs":"POWER & IFCS","mfd.shieldFace.front":"FWD","mfd.shieldFace.back":"AFT","mfd.shieldFace.left":"PORT","mfd.shieldFace.right":"STBD","mfd.shieldFace.bubble":"BUBBLE","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"POWER","mfd.ifcsGroup":"IFCS","mfd.annunciators":"ANNUNCIATORS","mfd.hullShort":"HULL","mfd.shieldShort":"SHLD","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"Stealth","enum.RETRACTED":"retracted","enum.DEPLOYING":"deploying","enum.DEPLOYED":"deployed","enum.RETRACTING":"retracting","enum.ON_FOOT":"On foot","enum.EVA":"EVA","enum.SEATED":"Seated","enum.PILOT":"Pilot","enum.GUNNER":"Gunner","enum.CREW":"Crew","enum.SPACESHIP":"Spaceship","enum.GROUND":"Ground vehicle","enum.GRAVLEV":"Gravlev","enum.BOAT":"Boat","enum.NOMINAL":"normal","enum.OFF":"off","enum.MINOR_FLASHING":"minor flashing","enum.MINOR_ON":"minor on","enum.MAJOR_FLASHING":"major flashing","enum.MAJOR_ON":"major on","enum.OPENED":"open","enum.CLOSED":"closed","enum.UNLOCKED":"unlocked","enum.LOCKED":"locked","enum.DECOY":"decoy","enum.NOISE":"noise","gauge.gPeak":"peak {v} g","credential.title":"Game telemetry passphrase","credential.current":"Current source: ","credential.placeholder":"Paste the current passphrase from the game settings","credential.inputLabel":"Star Citizen telemetry passphrase","credential.save":"Save passphrase","credential.saving":"Saving…","credential.clear":"Clear stored passphrase","credential.remember":"Save in DSH credentials (local only, managed by DSH in .credentials.yaml)","credential.hint":"In the game open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry and copy the current passphrase. It stays on this PC: DSH manages the stored credential, the plugin never writes it to config, logs or recordings, and this page never shows it again.","credential.noStore":"This Host does not provide a writable DSH credential service. Saving will keep the passphrase in memory for this run only, or set SC_TELEMETRY_PASSPHRASE in the environment.","credential.savedStored":"Saved in DSH credentials. The plugin reconnected immediately.","credential.savedMemory":"Kept in memory for this run only; you will need to enter it again after DSH restarts.","credential.cleared":"Stored passphrase removed. The plugin no longer uses it.","credential.nothingToClear":"There is no stored passphrase to clear.","source.env":"Environment variable","source.memory":"This run only (memory)","source.credentials":"DSH credentials","source.none":"Not configured","credential.err.empty":"The passphrase cannot be empty.","credential.err.too-long":"The passphrase is too long.","credential.err.too-large":"Request body is too large.","credential.err.bad-format":"The passphrase may contain only visible ASCII characters, with no spaces.","credential.err.network":"Could not reach the local plugin interface. Try again.","credential.err.unknown":"Saving failed. Try again.","credential.err.save-failed":"Writing to DSH credentials failed (see the DSH log); the passphrase was not saved.","credential.err.remove-failed":"Could not remove the DSH credential.","credential.err.credentials-unavailable":"This Host has no writable DSH credential service.","credential.err.bad-json":"Malformed request.","credential.err.bad-action":"Unsupported action.","credential.err.unsupported-media-type":"The request type must be application/json.","credential.err.unsupported":"This Host does not support saving the passphrase from the panel.","credential.err.method-not-allowed":"Method not allowed.","credential.err.not-found":"Endpoint not found.","credential.err.internal":"Internal plugin error.","credential.err.cross-origin":"Rejected: the request did not come from the local DSH page."}};
 /** Locale-neutral view helpers for the DSH sidebar panel. Pure functions. */
 
 const DASH = '—';
@@ -17,6 +17,13 @@ const UNVERIFIED_LIGHTS = ['pwr', 'cool', 'misl'];
 const POWER_KEYS = ['powerplants', 'engines', 'weapons', 'coolers', 'lifeSupport', 'gravityGenerators', 'sensors', 'shieldGenerators', 'shieldEmitters'];
 const IFCS_KEYS = ['coupled', 'esp', 'gravityCompensation', 'gSafe', 'cruiseMode', 'speedLimiter', 'proximityAssist', 'proximityAssistLanding', 'stability', 'core', 'windCompensation', 'commandBehaviour'];
 const TREND_KEYS = ['speed', 'altitude', 'shield', 'hydrogen', 'g'];
+const MFD_PAGES = ['flight', 'systems', 'weapons', 'pilot', 'trends', 'config'];
+
+function stepMfdPage(current, delta) {
+  const idx = MFD_PAGES.indexOf(current);
+  const base = idx >= 0 ? idx : 0;
+  return MFD_PAGES[(base + delta + MFD_PAGES.length) % MFD_PAGES.length];
+}
 
 function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 function round(v, d = 0) { const m = 10 ** d; return Math.round(v * m) / m; }
@@ -27,6 +34,45 @@ function mps(v, d = 1) { return isNum(v) ? num(v, d) + ' m/s' : DASH; }
 function metres(v) {
   if (!isNum(v)) return DASH;
   return Math.abs(v) >= 1000 ? num(v / 1000, 2) + ' km' : num(v, 0) + ' m';
+}
+function compassDir(deg) {
+  if (!isNum(deg)) return '';
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+function headingText(deg) {
+  if (!isNum(deg)) return DASH;
+  const norm = Math.round((((deg % 360) + 360) % 360)) % 360;
+  return String(norm).padStart(3, '0') + '°';
+}
+function distanceText(m) {
+  if (!isNum(m)) return DASH;
+  const a = Math.abs(m);
+  if (a >= 1e9) return num(m / 1e9, 2) + ' Gm';
+  if (a >= 1e6) return num(m / 1e6, 2) + ' Mm';
+  if (a >= 1e3) return num(m / 1e3, 1) + ' km';
+  return num(m, 0) + ' m';
+}
+function etaText(sec) {
+  if (!isNum(sec) || sec < 0) return DASH;
+  const total = Math.round(sec);
+  if (total >= 3600) {
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    return h + 'h ' + m + 'm';
+  }
+  if (total >= 60) {
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + 'm ' + s + 's';
+  }
+  return total + 's';
+}
+function bitrateText(bps) {
+  if (!isNum(bps) || bps < 0) return DASH;
+  if (bps >= 1e6) return num(bps / 1e6, 2) + ' Mbps';
+  if (bps >= 1e3) return num(bps / 1e3, 1) + ' kbps';
+  return num(bps, 0) + ' bps';
 }
 function ageText(ms) {
   if (!isNum(ms)) return DASH;
@@ -51,19 +97,21 @@ function connectionOf(data) {
 }
 
 function shipTitle(ship) {
-  if (!ship) return { name: null, className: null };
+  if (!ship) return { name: null, className: null, manufacturer: null };
   const name = typeof ship.name === 'string' && ship.name.trim() ? ship.name.split(String.fromCharCode(10)).map((s) => s.trim()).filter(Boolean).join(' / ') : null;
-  return { name, className: ship.className || null };
+  return { name, className: ship.className || null, manufacturer: ship.manufacturer || null };
 }
 
 function gaugesOf(snapshot) {
   const s = snapshot?.ship, f = s?.flight;
   const list = [
     { key: 'speed', value: kmh(f?.speedMps), sub: isNum(f?.speedMps) ? num(f.speedMps, 2) + ' m/s' : null, ratio: isNum(f?.speedMps) ? clampRatio(f.speedMps / 1000) : null, tone: '' },
+    { key: 'heading', value: headingText(f?.headingDeg), sub: isNum(f?.headingDeg) ? compassDir(f.headingDeg) : null, ratio: null, tone: '' },
     { key: 'altitude', value: metres(f?.altitudeM), sub: null, ratio: null, tone: '' },
     { key: 'radarAltitude', value: metres(f?.radarAltitudeM), sub: null, ratio: null, tone: '' },
     { key: 'verticalSpeed', value: mps(f?.verticalSpeedMps, 1), sub: null, ratio: isNum(f?.verticalSpeedMps) ? clampRatio(f.verticalSpeedMps / 400 + 0.5) : null, tone: '' },
     { key: 'g', value: num(f?.gCurrent, 2) + ' g', sub: null, subKey: isNum(f?.gMax) ? 'gPeak' : null, subVars: { v: num(f?.gMax, 2) }, ratio: isNum(f?.gCurrent) ? clampRatio(f.gCurrent / 10) : null, tone: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'warn' : '' },
+    { key: 'atmosphericDensity', value: isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) + ' kg/m³' : DASH, sub: null, ratio: null, tone: '', unverified: true },
     { key: 'hydrogen', value: pct(f?.hydrogenPct, 1), sub: null, ratio: isNum(f?.hydrogenPct) ? clampRatio(f.hydrogenPct / 100) : null, tone: isNum(f?.hydrogenPct) && f.hydrogenPct < 15 ? 'warn' : '' },
     { key: 'quantum', value: pct(f?.quantumPct, 1), sub: null, ratio: isNum(f?.quantumPct) ? clampRatio(f.quantumPct / 100) : null, tone: '', unverified: true },
     { key: 'shield', value: pct(isNum(s?.shields?.level) ? s.shields.level * 100 : null, 0), sub: null, ratio: isNum(s?.shields?.level) ? clampRatio(s.shields.level) : null, tone: isNum(s?.shields?.level) && s.shields.level * 100 < 25 ? 'warn' : '' },
@@ -73,6 +121,90 @@ function gaugesOf(snapshot) {
     list.push({ key: 'boost', value: pct(isNum(f.boost.reserves) ? f.boost.reserves * 100 : null, 0), subKey: f.boost.engaged ? 'boostOn' : 'boostOff', ratio: isNum(f.boost.reserves) ? clampRatio(f.boost.reserves) : null, tone: f.boost.critical ? 'crit' : '', unverified: true });
   }
   return list;
+}
+
+function quantumTravelOf(ship) {
+  const mode = ship?.masterMode?.mode ?? null;
+  const qt = ship?.quantumTravel ?? null;
+  const visible = mode === 'NAVIGATION' && !!qt;
+  if (!qt) {
+    return {
+      visible: false, state: null, spoolRatio: null, spoolText: DASH, calibrationRatio: null, calibrationText: DASH,
+      destinationName: null, destinationId: null, etaText: DASH, distanceText: DASH, showDestination: false, showTravelStats: false,
+    };
+  }
+  const state = qt.state ?? null;
+  const spoolRatio = clampRatio(qt.spoolRatio);
+  const calibrationRatio = clampRatio(qt.calibrationRatio);
+  const showDestination = state === 'ALIGNING' || state === 'TRAVELING';
+  const showTravelStats = state === 'TRAVELING';
+  return {
+    visible,
+    state,
+    spoolRatio,
+    spoolText: spoolRatio == null ? DASH : pct(spoolRatio * 100, 0),
+    calibrationRatio,
+    calibrationText: calibrationRatio == null ? DASH : pct(calibrationRatio * 100, 0),
+    destinationName: showDestination ? (qt.destination?.displayName ?? null) : null,
+    destinationId: showDestination ? (qt.destination?.id ?? null) : null,
+    etaText: showTravelStats ? etaText(qt.etaSeconds) : DASH,
+    distanceText: showTravelStats ? distanceText(qt.remainingDistanceM) : DASH,
+    showDestination,
+    showTravelStats,
+  };
+}
+
+function weaponsOf(snapshot) {
+  const w = snapshot?.weapons ?? null;
+  if (!w) {
+    return { present: false, presetName: null, presetIndex: null, weapons: [], decoy: null, noise: null };
+  }
+  return {
+    present: true,
+    presetName: w.presetName || null,
+    presetIndex: isNum(w.presetIndex) ? w.presetIndex : null,
+    weapons: Array.isArray(w.weapons) ? w.weapons.map((x, i) => ({
+      key: String(i),
+      name: x.name || null,
+      isPowered: x.isPowered === true,
+      readyToFire: x.readyToFire === true,
+      containedInPreset: x.containedInPreset === true,
+    })) : [],
+    decoy: isNum(w.countermeasures?.decoy) ? w.countermeasures.decoy : null,
+    noise: isNum(w.countermeasures?.noise) ? w.countermeasures.noise : null,
+  };
+}
+
+function gameViewOf(snapshot) {
+  const g = snapshot?.game ?? null;
+  if (!g) return { present: false, state: null, menuOpen: null, gameMode: null, hasDebug: false, debug: null };
+  const d = g.debug ?? null;
+  return {
+    present: true,
+    state: g.state ?? null,
+    menuOpen: typeof g.menuOpen === 'boolean' ? g.menuOpen : null,
+    gameMode: g.gameMode || null,
+    hasDebug: !!d,
+    debug: d ? {
+      fps: isNum(d.fps) ? num(d.fps, 1) : DASH,
+      frameTimeMs: isNum(d.frameTimeMs) ? num(d.frameTimeMs, 2) + ' ms' : DASH,
+      mainThreadMs: isNum(d.mainThreadMs) ? num(d.mainThreadMs, 2) + ' ms' : DASH,
+      renderThreadMs: isNum(d.renderThreadMs) ? num(d.renderThreadMs, 2) + ' ms' : DASH,
+      gpuMs: isNum(d.gpuMs) ? num(d.gpuMs, 2) + ' ms' : DASH,
+      vram: d.vram ? (num(d.vram.usedMb, 0) + ' / ' + num(d.vram.budgetMb, 0) + ' MiB') : DASH,
+      vramRatio: d.vram && isNum(d.vram.usedMb) && isNum(d.vram.budgetMb) && d.vram.budgetMb > 0 ? clampRatio(d.vram.usedMb / d.vram.budgetMb) : null,
+      serverFps: d.server ? (isNum(d.server.fps) ? num(d.server.fps, 1) + ' fps' : DASH) : DASH,
+      serverFrameRange: d.server ? (num(d.server.minFrameTimeMs, 1) + ' / ' + num(d.server.maxFrameTimeMs, 1) + ' ms') : DASH,
+      serverHitch: d.server ? num(d.server.hitchCount, 0) : DASH,
+      pingMs: d.network ? (isNum(d.network.pingMs) ? num(d.network.pingMs, 1) + ' ms' : DASH) : DASH,
+      packetLoss: d.network ? pct(d.network.packetLossPercent, 2) : DASH,
+      bitrateIn: d.network ? bitrateText(d.network.bitsPerSecondIn) : DASH,
+      bitrateOut: d.network ? bitrateText(d.network.bitsPerSecondOut) : DASH,
+      universeTime: d.universeTimeIso || DASH,
+      shardName: d.shardName || null,
+      shardId: d.shardId || null,
+    } : null,
+  };
 }
 
 function facesOf(ship) {
@@ -91,7 +223,7 @@ function ifcsOf(ship) {
 }
 function lightsOf(ship) {
   const a = ship?.annunciators; if (!a) return [];
-  return ANNUNCIATOR_KEYS.map((k) => ({ key: k, on: warningOn(a[k]), state: a[k] ?? 'UNSPECIFIED', unverified: UNVERIFIED_LIGHTS.includes(k) }));
+  return ANNUNCIATOR_KEYS.map((k) => ({ key: k, label: k.toUpperCase(), on: warningOn(a[k]), state: a[k] ?? 'UNSPECIFIED', unverified: UNVERIFIED_LIGHTS.includes(k) }));
 }
 function pilotCardsOf(snapshot) {
   const p = snapshot?.pilot; if (!p) return [];
@@ -111,6 +243,7 @@ function pilotPlaceOf(pilot) {
   const parts = [];
   if (pilot?.locomotion && pilot.locomotion !== 'UNSPECIFIED') parts.push(pilot.locomotion);
   if (pilot?.crewRole && pilot.crewRole !== 'UNSPECIFIED') parts.push(pilot.crewRole);
+  if (pilot?.operatorMode && pilot.operatorMode !== 'UNSPECIFIED') parts.push(pilot.operatorMode);
   if (pilot?.seatName) parts.push(pilot.seatName);
   return parts;
 }
@@ -156,8 +289,10 @@ function buildShipView(snapshot) {
   return {
     present: !!s, title: shipTitle(s),
     masterMode: s?.masterMode?.mode ?? null, spooled: s?.masterMode?.spooled === true,
-    landed: typeof s?.landed === 'boolean' ? s.landed : null, gear: s?.gear ?? null, vtol: s?.vtol ?? null, type: s?.type ?? null,
+    landed: typeof s?.landed === 'boolean' ? s.landed : null, gear: s?.gear ?? null, vtol: s?.vtol ?? null,
+    transformation: s?.transformation ?? null, doors: s?.doors ?? null, type: s?.type ?? null,
     lightsOn: typeof s?.lightsEnabled === 'boolean' ? s.lightsEnabled : null, spooledMode: s?.masterMode?.spooled === true,
+    quantumTravel: quantumTravelOf(s),
     gauges: gaugesOf(snapshot), faces: facesOf(s), power: powerOf(s), ifcs: ifcsOf(s), lights: lightsOf(s), pilot: pilotCardsOf(snapshot),
   };
 }
@@ -178,6 +313,63 @@ function passphraseSourceKey(info) {
   if (src === 'credentials:env' || src === 'credentials:project-env' || src === 'credentials:user-env') return 'source.env';
   if (src === 'credentials' || src.startsWith('credentials:')) return 'source.credentials';
   return 'source.none';
+}
+
+function rampFillWidth(ratio, maxWidth = 180) {
+  const r = clampRatio(ratio);
+  if (r == null) return 0;
+  const w = isNum(maxWidth) && maxWidth > 0 ? maxWidth : 180;
+  return Math.round(r * w * 10) / 10;
+}
+
+function shieldSchematicOf(ship) {
+  const faces = Array.isArray(ship?.shields?.faces) ? ship.shields.faces : [];
+  const toneOf = (r) => (r == null ? '' : r < 0.25 ? 'crit' : r < 0.5 ? 'warn' : '');
+  const mk = (id, index, raw) => {
+    const r = clampRatio(raw);
+    return { id, index, ratio: r, text: r == null ? DASH : pct(r * 100, 0), tone: toneOf(r) };
+  };
+  let layout = 'none';
+  let mapped = [];
+  if (faces.length >= 4) {
+    layout = 'quad';
+    mapped = [mk('front', 0, faces[0]), mk('back', 1, faces[1]), mk('left', 2, faces[2]), mk('right', 3, faces[3])];
+  } else if (faces.length === 2) {
+    layout = 'dual';
+    mapped = [mk('front', 0, faces[0]), mk('back', 1, faces[1])];
+  } else if (faces.length === 1) {
+    layout = 'bubble';
+    mapped = [mk('bubble', 0, faces[0])];
+  }
+  const lvl = clampRatio(ship?.shields?.level);
+  const hull = clampRatio(ship?.hull);
+  return {
+    layout,
+    faces: mapped,
+    overallRatio: lvl,
+    overallText: lvl == null ? DASH : String(Math.round(lvl * 100)),
+    overallTone: toneOf(lvl),
+    hullRatio: hull,
+    hullText: hull == null ? DASH : String(Math.round(hull * 100)),
+    hullTone: toneOf(hull),
+  };
+}
+
+function flightIndicatorsOf(ship) {
+  if (!ship) return [];
+  const isDep = (v) => v === 'DEPLOYED' || v === 'DEPLOYING';
+  return [
+    { key: 'landed', label: 'LAND', on: ship.landed === true },
+    { key: 'gear', label: 'GEAR', on: isDep(ship.gear) },
+    { key: 'vtol', label: 'VTOL', on: isDep(ship.vtol) },
+    { key: 'xform', label: 'XFORM', on: isDep(ship.transformation) },
+    { key: 'doors', label: 'DOORS', on: ship.doors?.openState === 'OPENED' },
+    { key: 'lock', label: 'LOCK', on: ship.doors?.lockState === 'LOCKED' },
+    { key: 'coupled', label: 'CPLD', on: ship.ifcs?.coupled?.active === true },
+    { key: 'gSafe', label: 'GSAF', on: ship.ifcs?.gSafe?.active === true },
+    { key: 'cruise', label: 'CRZ', on: ship.ifcs?.cruiseMode?.active === true },
+    { key: 'spdLim', label: 'SLIM', on: ship.ifcs?.speedLimiter?.active === true },
+  ];
 }
 
 function statusRowsOf(status) {
@@ -216,21 +408,221 @@ function createClient(React, DICT) {
   }
   const enumText = (v, t) => { if (!v || v === 'UNSPECIFIED') return DASH; const k = 'enum.' + v; const s = t(k); return s === k ? String(v) : DASH === s ? DASH : s; };
 
-  function Meter(props) {
-    if (!isNum(props.ratio)) return null;
-    const width = Math.round(Math.max(0, Math.min(1, props.ratio)) * 100);
-    return h('div', { className: 'sct-meter', role: 'presentation' }, h('span', { className: 'sct-meterFill ' + (props.tone ? 'sct-tone-' + props.tone : ''), style: { width: width + '%' } }));
-  }
+  // ---------------- Shared MFD vector primitives ----------------
 
-  function StatCard(props) {
-    const { t } = props;
-    return h('div', { className: 'sct-card sct-stat' + (props.tone ? ' sct-tone-' + props.tone : '') },
-      h('div', { className: 'sct-cardHead' }, h('span', { className: 'sct-label' }, props.label), props.unverified ? h('span', { className: 'sct-badge sct-badge-unv' }, t('unverified')) : null),
-      h('div', { className: 'sct-value' }, props.value),
-      props.sub ? h('div', { className: 'sct-sub' }, props.sub) : null,
-      h(Meter, { ratio: props.ratio, tone: props.tone }),
+  function ChevronSvg(props) {
+    const d = props.dir === 'left' ? 'M14 5 L7 12 L14 19' : 'M10 5 L17 12 L10 19';
+    return h('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'square', strokeLinejoin: 'miter', 'aria-hidden': true },
+      h('path', { d }),
     );
   }
+
+  function MfdSegBar(props) {
+    if (!isNum(props.ratio)) return null;
+    const width = Math.round(Math.max(0, Math.min(1, props.ratio)) * 100);
+    return h('div', { className: 'sct-segBar', role: 'presentation' },
+      h('span', { className: 'sct-segFill' + (props.tone ? ' sct-tone-' + props.tone : ''), style: { width: width + '%' } }),
+    );
+  }
+
+  function MfdSubTabs(props) {
+    return h('div', { className: 'sct-subTabs', role: 'tablist' },
+      props.tabs.map((tab) =>
+        h('button', {
+          key: tab.key,
+          type: 'button',
+          role: 'tab',
+          'aria-selected': props.active === tab.key,
+          className: 'sct-subTab' + (props.active === tab.key ? ' sct-subTabActive' : ''),
+          onClick: () => props.onSelect(tab.key),
+        }, tab.label),
+      ),
+    );
+  }
+
+  // Dotted row with triangle bullet and read-only rectangular slide indicator (span, not an input control).
+  function MfdToggleRow(props) {
+    return h('div', { className: 'sct-row' },
+      h('div', { className: 'sct-rowLeft' },
+        h('span', { className: 'sct-rowBullet', 'aria-hidden': true }, '▸'),
+        h('span', { className: 'sct-rowLabel' }, props.label),
+        props.badge ? h('span', { className: 'sct-tag' }, props.badge) : null,
+      ),
+      h('div', { className: 'sct-rowRight' },
+        props.sub ? h('span', { className: 'sct-rowSub' }, props.sub) : null,
+        h('span', { className: 'sct-sw' + (props.on ? ' sct-swOn' : '') + (props.standby ? ' sct-swStandby' : ''), 'aria-hidden': true },
+          h('span', { className: 'sct-swThumb' }),
+        ),
+      ),
+    );
+  }
+
+  function MfdDataRow(props) {
+    return h('div', { className: 'sct-row' },
+      h('div', { className: 'sct-rowLeft' },
+        h('span', { className: 'sct-rowBullet', 'aria-hidden': true }, '▸'),
+        h('span', { className: 'sct-rowLabel' }, props.label),
+        props.unverified ? h('span', { className: 'sct-tag sct-tagUnv' }, props.unverified) : null,
+        props.sub ? h('span', { className: 'sct-rowSub' }, props.sub) : null,
+      ),
+      h('div', { className: 'sct-rowRight' },
+        props.ratio != null ? h('div', { className: 'sct-rowBar' }, h(MfdSegBar, { ratio: props.ratio, tone: props.tone })) : null,
+        h('span', { className: 'sct-rowVal' + (props.tone ? ' sct-val-' + props.tone : '') }, props.value),
+      ),
+    );
+  }
+
+  // Tapered wedge ramp gauge with baseline tick marks (low ticks tinted critical) & marker triangle.
+  function TaperedRampGauge(props) {
+    const r = clampRatio(props.ratio);
+    const fillW = rampFillWidth(r, 180);
+    const clipId = 'sct-ramp-' + props.id;
+    const ticks = [];
+    for (let i = 0; i <= 18; i++) {
+      const x = 6 + i * 10;
+      ticks.push(h('line', {
+        key: 't' + i, x1: x, y1: 23, x2: x, y2: i % 6 === 0 ? 29 : 27,
+        stroke: i <= 3 ? 'var(--sct-crit)' : 'currentColor',
+        strokeWidth: i % 6 === 0 ? 1.4 : 1,
+        opacity: i <= 3 ? 0.9 : 0.45,
+      }));
+    }
+    const markerX = r == null ? null : 6 + fillW;
+    return h('div', { className: 'sct-ramp' + (props.tone ? ' sct-ramp-' + props.tone : '') },
+      h('div', { className: 'sct-rampLead' },
+        h('span', { className: 'sct-rampPct' }, props.pctText),
+        h('div', { className: 'sct-rampMeta' },
+          h('span', { className: 'sct-rampName' }, props.label),
+          props.unverified ? h('span', { className: 'sct-tag sct-tagUnv' }, props.unverified) : null,
+          props.sub ? h('span', { className: 'sct-rampSub' }, props.sub) : null,
+        ),
+      ),
+      h('svg', { className: 'sct-rampSvg', viewBox: '0 0 194 31', preserveAspectRatio: 'none', role: 'presentation' },
+        h('defs', null,
+          h('clipPath', { id: clipId }, h('polygon', { points: '6,4 186,20 6,20' })),
+        ),
+        // Outline wedge
+        h('polygon', { points: '6,4 186,20 6,20', fill: 'currentColor', fillOpacity: 0.08, stroke: 'currentColor', strokeOpacity: 0.55, strokeWidth: 1 }),
+        // Filled active wedge clipped to width
+        r != null ? h('rect', { x: 6, y: 2, width: fillW, height: 20, fill: 'currentColor', fillOpacity: 0.92, clipPath: 'url(#' + clipId + ')' }) : null,
+        // Baseline
+        h('line', { x1: 6, y1: 21, x2: 186, y2: 21, stroke: 'currentColor', strokeOpacity: 0.65, strokeWidth: 1 }),
+        // End cap vertical tick
+        h('line', { x1: 186, y1: 4, x2: 186, y2: 21, stroke: 'currentColor', strokeOpacity: 0.65, strokeWidth: 1 }),
+        // Baseline ticks
+        ticks,
+        // Live pointer triangle
+        markerX != null ? h('polygon', { points: (markerX - 3) + ',1 ' + (markerX + 3) + ',1 ' + markerX + ',5', fill: 'var(--sct-warn)' }) : null,
+      ),
+    );
+  }
+
+  // Winged VEL scale with tick marks and live pointer cursor.
+  function VelocityScaleSvg(props) {
+    const spd = isNum(props.speedMps) ? Math.max(0, props.speedMps) : null;
+    const ratio = spd == null ? null : clampRatio(spd / 1200);
+    const ptrX = ratio == null ? null : 10 + ratio * 180;
+    const ticks = [];
+    for (let i = 0; i <= 20; i++) {
+      const x = 10 + i * 9;
+      ticks.push(h('line', {
+        key: 'v' + i, x1: x, y1: 25, x2: x, y2: i % 5 === 0 ? 32 : 30,
+        stroke: (i === 0 || i === 20) ? 'var(--sct-crit)' : 'currentColor',
+        strokeWidth: i % 5 === 0 ? 1.5 : 1,
+        opacity: (i === 0 || i === 20) ? 0.9 : 0.55,
+      }));
+    }
+    return h('div', { className: 'sct-velWrap' },
+      h('svg', { className: 'sct-velSvg', viewBox: '0 0 200 35', preserveAspectRatio: 'xMidYMid meet', role: 'presentation' },
+        h('polygon', { points: '10,8 100,22 10,22', fill: 'currentColor', fillOpacity: 0.24 }),
+        h('polygon', { points: '190,8 100,22 190,22', fill: 'currentColor', fillOpacity: 0.24 }),
+        h('line', { x1: 10, y1: 6, x2: 10, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.75 }),
+        h('line', { x1: 190, y1: 6, x2: 190, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.75 }),
+        h('line', { x1: 10, y1: 23, x2: 190, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.85 }),
+        h('line', { x1: 100, y1: 4, x2: 100, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.8 }),
+        ticks,
+        ptrX != null ? h('g', null,
+          h('line', { x1: ptrX, y1: 5, x2: ptrX, y2: 24, stroke: 'var(--sct-warn)', strokeWidth: 1.8 }),
+          h('polygon', { points: (ptrX - 3.5) + ',2 ' + (ptrX + 3.5) + ',2 ' + ptrX + ',7', fill: 'var(--sct-warn)' }),
+        ) : null,
+      ),
+      h('span', { className: 'sct-velTag' }, props.label),
+    );
+  }
+
+  // Compact vertical weapon pips.
+  function WeaponPipsSvg(props) {
+    const list = Array.isArray(props.weapons) ? props.weapons.slice(0, 6) : [];
+    if (!list.length) return null;
+    return h('div', { className: 'sct-wpnPips', 'aria-hidden': true },
+      list.map((w, i) => {
+        const cls = 'sct-wpnPip' + (w.readyToFire ? ' sct-wpnPipReady' : w.isPowered ? ' sct-wpnPipPwr' : '');
+        return h('svg', { key: 'wp' + i, width: 7, height: 18, viewBox: '0 0 8 20', className: cls },
+          h('path', { d: 'M4 1 L7 6 L7 19 L1 19 L1 6 Z', fill: 'currentColor' }),
+        );
+      }),
+    );
+  }
+
+  // Top-down vector ship silhouette surrounded by curved shield arcs (quad/dual/bubble).
+  function ShieldSchematicSvg(props) {
+    const { schematic, t } = props;
+    const faceMap = {};
+    for (const f of schematic.faces) faceMap[f.id] = f;
+    const colorOf = (f) => (f?.tone === 'crit' ? 'var(--sct-crit)' : f?.tone === 'warn' ? 'var(--sct-warn)' : 'var(--sct-accent)');
+    const opOf = (f) => (f && isNum(f.ratio) ? (0.14 + f.ratio * 0.78).toFixed(2) : '0.12');
+    const arcLabel = (f, x, y, anchor) => f ? h('g', { key: 'lbl-' + f.id },
+      h('text', { x, y, textAnchor: anchor || 'middle', className: 'sct-schText', fill: colorOf(f) }, f.text),
+      h('text', { x, y: y + 10, textAnchor: anchor || 'middle', className: 'sct-schSub' }, t('mfd.shieldFace.' + f.id)),
+    ) : null;
+
+    return h('svg', { className: 'sct-schSvg', viewBox: '0 0 240 194', role: 'img', 'aria-label': t('mfd.sub.selfStatus') },
+      // Subtle targeting crosshair grid
+      h('line', { x1: 120, y1: 12, x2: 120, y2: 182, stroke: 'currentColor', strokeOpacity: 0.1, strokeDasharray: '2 4' }),
+      h('line', { x1: 18, y1: 97, x2: 222, y2: 97, stroke: 'currentColor', strokeOpacity: 0.1, strokeDasharray: '2 4' }),
+
+      // Shield arcs
+      schematic.layout === 'quad' ? h('g', null,
+        h('path', { d: 'M68 42 Q120 14 172 42 L162 56 Q120 35 78 56 Z', fill: colorOf(faceMap.front), fillOpacity: opOf(faceMap.front), stroke: colorOf(faceMap.front), strokeWidth: 1.4 }),
+        h('path', { d: 'M68 152 Q120 180 172 152 L162 138 Q120 159 78 138 Z', fill: colorOf(faceMap.back), fillOpacity: opOf(faceMap.back), stroke: colorOf(faceMap.back), strokeWidth: 1.4 }),
+        h('path', { d: 'M56 54 Q30 97 56 140 L70 130 Q50 97 70 64 Z', fill: colorOf(faceMap.left), fillOpacity: opOf(faceMap.left), stroke: colorOf(faceMap.left), strokeWidth: 1.4 }),
+        h('path', { d: 'M184 54 Q210 97 184 140 L170 130 Q190 97 170 64 Z', fill: colorOf(faceMap.right), fillOpacity: opOf(faceMap.right), stroke: colorOf(faceMap.right), strokeWidth: 1.4 }),
+        arcLabel(faceMap.front, 120, 14),
+        arcLabel(faceMap.back, 120, 178),
+        arcLabel(faceMap.left, 20, 96, 'middle'),
+        arcLabel(faceMap.right, 220, 96, 'middle'),
+      ) : null,
+
+      schematic.layout === 'dual' ? h('g', null,
+        h('path', { d: 'M58 58 Q120 10 182 58 L168 72 Q120 32 72 72 Z', fill: colorOf(faceMap.front), fillOpacity: opOf(faceMap.front), stroke: colorOf(faceMap.front), strokeWidth: 1.4 }),
+        h('path', { d: 'M58 136 Q120 184 182 136 L168 122 Q120 162 72 122 Z', fill: colorOf(faceMap.back), fillOpacity: opOf(faceMap.back), stroke: colorOf(faceMap.back), strokeWidth: 1.4 }),
+        arcLabel(faceMap.front, 120, 16),
+        arcLabel(faceMap.back, 120, 178),
+      ) : null,
+
+      schematic.layout === 'bubble' ? h('g', null,
+        h('ellipse', { cx: 120, cy: 97, rx: 72, ry: 66, fill: colorOf(faceMap.bubble), fillOpacity: opOf(faceMap.bubble), stroke: colorOf(faceMap.bubble), strokeWidth: 1.6 }),
+        arcLabel(faceMap.bubble, 120, 18),
+      ) : null,
+
+      // Top-down delta fighter silhouette (tinted by hull integrity)
+      h('g', { transform: 'translate(120, 97)', className: 'sct-shipSil' },
+        h('path', {
+          d: 'M0 -42 L9 -24 L13 -4 L38 24 L34 32 L14 20 L10 34 L4 34 L3 26 L-3 26 L-4 34 L-10 34 L-14 20 L-34 32 L-38 24 L-13 -4 L-9 -24 Z',
+          fill: schematic.hullTone === 'crit' ? 'var(--sct-crit)' : schematic.hullTone === 'warn' ? 'var(--sct-warn)' : 'var(--sct-accent)',
+          fillOpacity: 0.24,
+          stroke: schematic.hullTone === 'crit' ? 'var(--sct-crit)' : schematic.hullTone === 'warn' ? 'var(--sct-warn)' : 'var(--sct-accent)',
+          strokeWidth: 1.3,
+        }),
+        // Cockpit canopy + wing engines
+        h('ellipse', { cx: 0, cy: -14, rx: 4, ry: 8, fill: 'currentColor', fillOpacity: 0.35 }),
+        h('line', { x1: -10, y1: 6, x2: -10, y2: 24, stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 1.5 }),
+        h('line', { x1: 10, y1: 6, x2: 10, y2: 24, stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 1.5 }),
+      ),
+    );
+  }
+
+  // ---------------- Shared alerts & banners ----------------
 
   function AlertBanner(props) {
     const { t, alerts } = props;
@@ -247,73 +639,336 @@ function createClient(React, DICT) {
     );
   }
 
-  function Chips(props) { return h('div', { className: 'sct-chips' }, props.items.map((it) => h('span', { key: it.key, className: 'sct-chip' + (it.on ? ' sct-chipOn' : '') }, it.label + ' ' + it.text))); }
+  // ---------------- MFD Pages ----------------
 
-  function ShipSection(props) {
-    const { t, snapshot } = props;
-    const v = buildShipView(snapshot);
-    if (!snapshot?.ship) {
-      return h('div', { className: 'sct-empty' }, t('ship.noShip'));
-    }
-    const title = v.title.name ?? t('ship.unnamed');
-    const labelOf = (k) => t('gauge.' + k);
-    return h('div', { className: 'sct-stack' },
-      h('div', { className: 'sct-hero' },
-        h('div', { className: 'sct-heroMain' },
-          h('div', { className: 'sct-heroName' }, title),
-          h('div', { className: 'sct-heroSub' }, [v.title.className, enumText(v.type, t)].filter(Boolean).join(' · ')),
-        ),
-        h('div', { className: 'sct-heroChips' },
-          h('span', { className: 'sct-pill' }, t('ship.masterMode') + ' ' + enumText(v.masterMode, t) + (v.spooled ? ' · ' + t('ship.spooled') : '')),
-          h('span', { className: 'sct-pill' }, v.landed === true ? t('ship.landed') : v.landed === false ? t('ship.airborne') : t('ship.unknown')),
-          h('span', { className: 'sct-pill' }, t('ship.gear') + ' ' + enumText(v.gear, t)),
-          v.vtol ? h('span', { className: 'sct-pill' }, 'VTOL ' + enumText(v.vtol, t)) : null,
-        ),
+  function QuantumModule(props) {
+    const { t, qt } = props;
+    if (!qt || !qt.visible) return null;
+    const stateLabel = qt.state ? t('qt.state.' + qt.state) : DASH;
+    const stateClass = qt.state === 'TRAVELING' ? 'sct-indActive' : (qt.state === 'ALIGNING' || qt.state === 'COOLDOWN') ? 'sct-indWarn' : '';
+    return h('div', { className: 'sct-mfdBlock sct-qtBlock' },
+      h('div', { className: 'sct-blockHead' },
+        h('span', { className: 'sct-blockTitle' }, '▸ ' + t('qt.title')),
+        h('span', { className: 'sct-ind ' + stateClass }, stateLabel),
       ),
-      h('div', { className: 'sct-grid' }, v.gauges.map((g) => h(StatCard, {
-        key: g.key, t, label: labelOf(g.key), value: g.value, tone: g.tone, ratio: g.ratio, unverified: g.unverified,
-        sub: g.subKey ? t('gauge.' + g.subKey, g.subVars) : g.sub,
-      }))),
-      h('div', { className: 'sct-heroChips' }, v.faces.length ? v.faces.map((f) => h('span', { key: f.key, className: 'sct-face' }, t('ship.face', { n: Number(f.key) + 1 }) + ' ' + f.value, h(Meter, { ratio: f.ratio }))) : h('span', { className: 'sct-muted' }, t('ship.noFaces'))),
-      h('div', { className: 'sct-split' },
-        h('div', { className: 'sct-card' },
-          h('div', { className: 'sct-cardTitle' }, t('ship.power')),
-          v.power.length ? h(Chips, { items: v.power.map((p) => ({ key: p.key, on: p.on, label: t('power.' + p.key), text: p.on ? t('on') : t('off') })) }) : h('div', { className: 'sct-muted' }, t('empty')),
-        ),
-        h('div', { className: 'sct-card' },
-          h('div', { className: 'sct-cardTitle' }, t('ship.lights')),
-          v.lights.length ? h('div', { className: 'sct-lights' }, v.lights.map((l) => h('span', { key: l.key, className: 'sct-light' + (l.on ? ' sct-lightOn' : '') },
-            l.label + ' · ' + (l.on ? enumText(l.state, t) : t('lights.ok')) + (l.unverified ? '*' : ''),
-          ))) : h('div', { className: 'sct-muted' }, t('empty')),
-          v.lights.length ? h('div', { className: 'sct-note' }, t('lights.note')) : null,
-        ),
-      ),
-      v.ifcs.length ? h('div', { className: 'sct-card' },
-        h('div', { className: 'sct-cardTitle' }, t('ship.ifcs')),
-        h(Chips, { items: v.ifcs.map((i) => ({ key: i.key, on: i.active, label: t('ifcs.' + i.key), text: i.active ? t('ifcs.active') : i.enabled ? t('ifcs.standby') : t('off') })) }),
+      h(MfdDataRow, { label: t('qt.spool'), value: qt.spoolText, ratio: qt.spoolRatio, tone: qt.state === 'TRAVELING' ? '' : 'warn' }),
+      h(MfdDataRow, { label: t('qt.calibration'), value: qt.calibrationText, ratio: qt.calibrationRatio }),
+      (qt.showDestination && (qt.destinationName || qt.destinationId)) ? h('div', { className: 'sct-qtDest' },
+        h('span', { className: 'sct-label' }, t('qt.destination')),
+        h('strong', { className: 'sct-qtDestName' }, qt.destinationName || qt.destinationId),
+        (qt.destinationId && qt.destinationName) ? h('span', { className: 'sct-sub' }, t('qt.destinationId') + ': ' + qt.destinationId) : null,
+      ) : null,
+      qt.showTravelStats ? h('div', { className: 'sct-qtStats' },
+        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('qt.eta')), h('span', { className: 'sct-tapeVal' }, qt.etaText)),
+        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('qt.distance')), h('span', { className: 'sct-tapeVal' }, qt.distanceText)),
       ) : null,
     );
   }
 
-  function PilotSection(props) {
+  function FlightPage(props) {
     const { t, snapshot } = props;
-    const p = snapshot?.pilot;
-    if (!p) return h('div', { className: 'sct-empty' }, t('pilot.noPilot'));
-    const place = pilotPlaceOf(p).map((x) => enumText(x, t));
-    return h('div', { className: 'sct-grid sct-gridTight' },
-      pilotCardsOf(snapshot).map((c) => h(StatCard, { key: c.key, t, label: t('pilot.' + c.key), value: c.value, ratio: c.ratio, tone: c.tone, unverified: c.unverified, sub: c.subKey ? t('pilot.' + c.subKey) : null })),
-      place.length ? h('div', { className: 'sct-place' }, h('span', { className: 'sct-label' }, t('pilot.place')), h('span', null, place.join(' · '))) : null,
+    if (!snapshot?.ship) return h('div', { className: 'sct-empty' }, t('ship.noShip'));
+    const s = snapshot.ship;
+    const f = s.flight;
+    const titleInfo = shipTitle(s);
+    const masterMode = s.masterMode?.mode ?? null;
+    const spooled = s.masterMode?.spooled === true;
+    const qt = quantumTravelOf(s);
+    const w = weaponsOf(snapshot);
+    const indicators = flightIndicatorsOf(s);
+    const title = titleInfo.name ?? t('ship.unnamed');
+    const meta = [titleInfo.manufacturer, titleInfo.className, enumText(s.type ?? null, t)].filter((x) => x && x !== DASH).join(' · ');
+    const opMode = snapshot.pilot?.operatorMode && snapshot.pilot.operatorMode !== 'UNSPECIFIED' ? enumText(snapshot.pilot.operatorMode, t) : null;
+    const modeClass = masterMode === 'NAVIGATION' ? 'sct-modeNav' : masterMode === 'SCM' ? 'sct-modeScm' : '';
+    const spdVal = isNum(f?.speedMps) ? num(f.speedMps, 0) : DASH;
+    const spdKmh = isNum(f?.speedMps) ? kmh(f.speedMps) : null;
+    const gVal = isNum(f?.gCurrent) ? num(f.gCurrent, 1) + ' G' : DASH;
+    const gPeak = isNum(f?.gMax) ? t('gauge.gPeak', { v: num(f.gMax, 1) }) : null;
+
+    return h('div', { className: 'sct-stack' },
+      // Ship identity strip
+      h('div', { className: 'sct-idStrip' },
+        h('div', { className: 'sct-idName' }, title),
+        h('div', { className: 'sct-idMeta' }, meta || DASH),
+      ),
+
+      // HUD Flight Cluster
+      h('div', { className: 'sct-hudCluster' },
+        h('div', { className: 'sct-hudLeft' },
+          h('div', { className: 'sct-hudModes' },
+            h('span', { className: 'sct-modeBadge ' + modeClass }, enumText(masterMode, t) + (spooled ? '*' : '')),
+            opMode ? h('span', { className: 'sct-modeSub' }, opMode) : null,
+          ),
+          h(WeaponPipsSvg, { weapons: w.weapons }),
+        ),
+        h(VelocityScaleSvg, { speedMps: f?.speedMps, gCurrent: f?.gCurrent, gMax: f?.gMax, label: t('mfd.vel') }),
+        h('div', { className: 'sct-hudRight' },
+          h('div', { className: 'sct-hudBigRow' },
+            h('span', { className: 'sct-hudUnit' }, 'M/S'),
+            h('span', { className: 'sct-hudBig' }, spdVal),
+          ),
+          h('div', { className: 'sct-hudSubRow' },
+            h('span', { className: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'sct-val-warn' : '' }, gVal),
+            gPeak ? h('span', { className: 'sct-sub' }, gPeak) : null,
+          ),
+          spdKmh ? h('div', { className: 'sct-sub' }, spdKmh) : null,
+        ),
+      ),
+
+      // Compact tape row: HDG / ALT / R-ALT / V-SPD / ATMO
+      h('div', { className: 'sct-tapeGrid' },
+        h('div', { className: 'sct-tapeCell' },
+          h('span', { className: 'sct-label' }, t('mfd.hdg')),
+          h('span', { className: 'sct-tapeVal' }, headingText(f?.headingDeg)),
+          isNum(f?.headingDeg) ? h('span', { className: 'sct-sub' }, compassDir(f.headingDeg)) : null,
+        ),
+        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.alt')), h('span', { className: 'sct-tapeVal' }, metres(f?.altitudeM))),
+        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.ralt')), h('span', { className: 'sct-tapeVal' }, metres(f?.radarAltitudeM))),
+        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.vspd')), h('span', { className: 'sct-tapeVal' }, mps(f?.verticalSpeedMps, 1))),
+        h('div', { className: 'sct-tapeCell' },
+          h('span', { className: 'sct-label' }, t('mfd.atmo') + '*'),
+          h('span', { className: 'sct-tapeVal' }, isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) : DASH),
+          h('span', { className: 'sct-sub' }, 'kg/m³'),
+        ),
+      ),
+
+      // Tapered reserve gauges
+      h('div', { className: 'sct-mfdBlock' },
+        h(TaperedRampGauge, {
+          id: 'h2', label: t('mfd.h2'), pctText: pct(f?.hydrogenPct, 0), ratio: isNum(f?.hydrogenPct) ? f.hydrogenPct / 100 : null,
+          tone: isNum(f?.hydrogenPct) && f.hydrogenPct < 15 ? 'warn' : '',
+        }),
+        h(TaperedRampGauge, {
+          id: 'qt', label: t('mfd.qt'), pctText: pct(f?.quantumPct, 0), ratio: isNum(f?.quantumPct) ? f.quantumPct / 100 : null,
+          unverified: t('unverified'),
+        }),
+        f?.boost ? h(TaperedRampGauge, {
+          id: 'aft', label: t('mfd.aft'), pctText: pct(isNum(f.boost.reserves) ? f.boost.reserves * 100 : null, 0),
+          ratio: f.boost.reserves, sub: f.boost.engaged ? t('gauge.boostOn') : t('gauge.boostOff'),
+          tone: f.boost.critical ? 'crit' : '', unverified: t('unverified'),
+        }) : null,
+      ),
+
+      // Quantum Travel (strictly NAV mode only)
+      h(QuantumModule, { t, qt }),
+
+      // Bottom flush indicator strip
+      indicators.length ? h('div', { className: 'sct-indStrip' },
+        indicators.map((ind) => h('span', { key: ind.key, className: 'sct-ind' + (ind.on ? ' sct-indOn' : '') }, ind.label)),
+      ) : null,
     );
   }
 
-  function TrendsSection(props) {
-    const { t, points } = props;
+  function SystemsPage(props) {
+    const { t, snapshot, sysTab, onSysTab } = props;
+    if (!snapshot?.ship) return h('div', { className: 'sct-empty' }, t('ship.noShip'));
+    const s = snapshot.ship;
+    const sch = shieldSchematicOf(s);
+    const power = powerOf(s);
+    const ifcs = ifcsOf(s);
+    const lights = lightsOf(s);
+    const doors = s.doors ?? null;
+    const lightsOn = typeof s.lightsEnabled === 'boolean' ? s.lightsEnabled : null;
+    const transformation = s.transformation ?? null;
+    const doorsText = doors ? [enumText(doors.openState, t), enumText(doors.lockState, t)].join(' / ') : DASH;
+    const extLightsText = lightsOn === true ? t('on') : lightsOn === false ? t('off') : DASH;
+
+    return h('div', { className: 'sct-stack' },
+      h(MfdSubTabs, {
+        active: sysTab,
+        onSelect: onSysTab,
+        tabs: [
+          { key: 'self', label: t('mfd.sub.selfStatus') },
+          { key: 'power', label: t('mfd.sub.powerIfcs') },
+        ],
+      }),
+
+      sysTab === 'self' ? h('div', { className: 'sct-stack' },
+        // Stacked shield/hull numeric boxes + center vector schematic
+        h('div', { className: 'sct-schStage' },
+          h('div', { className: 'sct-bigStack' },
+            h('div', { className: 'sct-bigBox sct-bigBoxSolid' + (sch.overallTone ? ' sct-tone-' + sch.overallTone : '') },
+              h('span', { className: 'sct-bigNum' }, sch.overallText),
+              h('span', { className: 'sct-bigLbl' }, t('mfd.shieldShort')),
+            ),
+            h('div', { className: 'sct-bigBox sct-bigBoxOutline' + (sch.hullTone ? ' sct-tone-' + sch.hullTone : '') },
+              h('span', { className: 'sct-bigNum' }, sch.hullText),
+              h('span', { className: 'sct-bigLbl' }, t('mfd.hullShort')),
+            ),
+          ),
+          h('div', { className: 'sct-schCanvas' },
+            h(ShieldSchematicSvg, { schematic: sch, t }),
+          ),
+        ),
+
+        // Exterior state row
+        h('div', { className: 'sct-indStrip' },
+          h('span', { className: 'sct-ind' + (doors?.openState === 'OPENED' ? ' sct-indOn' : '') }, t('ship.doors') + ' ' + doorsText),
+          h('span', { className: 'sct-ind' + (lightsOn === true ? ' sct-indOn' : '') }, t('ship.extLights') + ' ' + extLightsText),
+          transformation ? h('span', { className: 'sct-ind' + ((transformation === 'DEPLOYED' || transformation === 'DEPLOYING') ? ' sct-indOn' : '') }, t('ship.transformation') + ' ' + enumText(transformation, t)) : null,
+        ),
+
+        // Annunciator matrix
+        h('div', { className: 'sct-mfdBlock' },
+          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.annunciators')),
+          lights.length ? h('div', { className: 'sct-annGrid' },
+            lights.map((l) => h('div', { key: l.key, className: 'sct-annTile' + (l.on ? ' sct-annOn' : '') },
+              h('span', { className: 'sct-annKey' }, String(l.label || l.key || '').toUpperCase() + (l.unverified ? '*' : '')),
+              h('span', { className: 'sct-annState' }, l.on ? enumText(l.state, t) : t('lights.ok')),
+            )),
+          ) : h('div', { className: 'sct-muted' }, t('empty')),
+          lights.length ? h('div', { className: 'sct-note' }, t('lights.note')) : null,
+        ),
+      ) : h('div', { className: 'sct-stack' },
+        // Dotted toggle rows for Power & IFCS
+        h('div', { className: 'sct-mfdBlock' },
+          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.powerGroup')),
+          power.length ? power.map((p) => h(MfdToggleRow, {
+            key: p.key, label: t('power.' + p.key), on: p.on, sub: p.on ? t('on') : t('off'),
+          })) : h('div', { className: 'sct-muted' }, t('empty')),
+        ),
+        ifcs.length ? h('div', { className: 'sct-mfdBlock' },
+          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.ifcsGroup')),
+          ifcs.map((i) => h(MfdToggleRow, {
+            key: i.key, label: t('ifcs.' + i.key), on: i.active, standby: !i.active && i.enabled,
+            sub: i.active ? t('ifcs.active') : i.enabled ? t('ifcs.standby') : t('off'),
+          })),
+        ) : null,
+      ),
+    );
+  }
+
+  function WeaponsPage(props) {
+    const { t, snapshot } = props;
+    const w = weaponsOf(snapshot);
+    if (!w.present) return h('div', { className: 'sct-empty' }, t('weapons.noWeapons'));
+    const presetText = w.presetName || (w.presetIndex != null ? '#' + w.presetIndex : DASH);
+    return h('div', { className: 'sct-stack' },
+      h('div', { className: 'sct-wpnHead' },
+        h('div', { className: 'sct-wpnHeadLeft' },
+          h('span', { className: 'sct-label' }, t('weapons.preset')),
+          h('div', { className: 'sct-idName' }, presetText),
+          h(WeaponPipsSvg, { weapons: w.weapons }),
+        ),
+        // Stacked right-aligned DECOY / NOISE readouts
+        h('div', { className: 'sct-cmStack' },
+          h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmNum' }, w.decoy != null ? String(w.decoy) : DASH), h('span', { className: 'sct-cmLbl' }, t('weapons.decoy'))),
+          h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmNum' }, w.noise != null ? String(w.noise) : DASH), h('span', { className: 'sct-cmLbl' }, t('weapons.noise'))),
+        ),
+      ),
+      h('div', { className: 'sct-mfdBlock' },
+        h('div', { className: 'sct-blockHead' },
+          h('span', { className: 'sct-blockTitle' }, '▸ ' + t('weapons.title')),
+          h('span', { className: 'sct-sub' }, t('weapons.readOnly')),
+        ),
+        w.weapons.length ? w.weapons.map((item) =>
+          h('div', { key: item.key, className: 'sct-row' },
+            h('div', { className: 'sct-rowLeft' },
+              h('span', { className: 'sct-rowBullet', 'aria-hidden': true }, '▸'),
+              h('span', { className: 'sct-rowLabel sct-wpnName' }, item.name || DASH),
+              item.containedInPreset ? h('span', { className: 'sct-tag sct-tagAccent' }, t('weapons.inPreset')) : null,
+            ),
+            h('div', { className: 'sct-rowRight' },
+              h('span', { className: 'sct-ind' + (item.isPowered ? ' sct-indOn' : '') }, item.isPowered ? t('weapons.powered') : t('weapons.unpowered')),
+              h('span', { className: 'sct-ind' + (item.readyToFire ? ' sct-indActive' : '') }, item.readyToFire ? t('weapons.ready') : t('weapons.notReady')),
+            ),
+          ),
+        ) : h('div', { className: 'sct-muted' }, t('weapons.emptyList')),
+      ),
+    );
+  }
+
+  function PilotPage(props) {
+    const { t, snapshot } = props;
+    const p = snapshot?.pilot;
+    if (!p) return h('div', { className: 'sct-empty' }, t('pilot.noPilot'));
+    const place = pilotPlaceOf(p);
+    return h('div', { className: 'sct-stack' },
+      place.length ? h('div', { className: 'sct-indStrip' },
+        p.locomotion && p.locomotion !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indOn' }, enumText(p.locomotion, t)) : null,
+        p.crewRole && p.crewRole !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indOn' }, enumText(p.crewRole, t)) : null,
+        p.operatorMode && p.operatorMode !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indActive' }, t('pilot.operatorMode') + ': ' + enumText(p.operatorMode, t)) : null,
+        p.seatName ? h('span', { className: 'sct-ind' }, p.seatName) : null,
+      ) : null,
+      h('div', { className: 'sct-mfdBlock' },
+        h('div', { className: 'sct-blockTitle' }, '▸ ' + t('pilot.title')),
+        pilotCardsOf(snapshot).map((c) => h(MfdDataRow, {
+          key: c.key,
+          label: t('pilot.' + c.key),
+          value: c.value,
+          ratio: c.ratio,
+          tone: c.tone,
+          sub: c.subKey ? t('pilot.' + c.subKey) : null,
+          unverified: c.unverified ? t('unverified') : null,
+        })),
+      ),
+    );
+  }
+
+  function TrendsPage(props) {
+    const { t, points, minutes, historyError } = props;
     const cards = trendCards(points);
     const unitOf = (k) => t('trend.unit.' + k);
-    return h('div', { className: 'sct-trends' }, cards.map((c) => h('div', { key: c.key, className: 'sct-card sct-trend' },
-      h('div', { className: 'sct-cardHead' }, h('span', { className: 'sct-label' }, t('trend.' + c.key)), h('span', { className: 'sct-sub' }, c.samples >= 2 ? c.fmt(c.min) + ' – ' + c.fmt(c.max) + ' ' + unitOf(c.key) : '')),
-      c.samples >= 2 ? h('svg', { viewBox: '0 0 260 46', preserveAspectRatio: 'none', className: 'sct-spark', role: 'img', 'aria-label': t('trend.' + c.key) }, h('polyline', { points: c.points, fill: 'none', stroke: 'currentColor', strokeWidth: '1.8', vectorEffect: 'non-scaling-stroke' })) : h('div', { className: 'sct-muted sct-trendEmpty' }, t('trend.needMore')),
-    )));
+    return h('div', { className: 'sct-stack' },
+      h('div', { className: 'sct-blockHead' },
+        h('span', { className: 'sct-blockTitle' }, '▸ ' + t('trend.title', { minutes })),
+        historyError ? h('span', { className: 'sct-note' }, t('trend.error')) : null,
+      ),
+      h('div', { className: 'sct-trends' }, cards.map((c) => h('div', { key: c.key, className: 'sct-mfdBlock sct-trend' },
+        h('div', { className: 'sct-blockHead' },
+          h('span', { className: 'sct-label' }, t('trend.' + c.key)),
+          h('span', { className: 'sct-sub' }, c.samples >= 2 ? c.fmt(c.min) + ' – ' + c.fmt(c.max) + ' ' + unitOf(c.key) : ''),
+        ),
+        c.samples >= 2 ? h('svg', { viewBox: '0 0 260 46', preserveAspectRatio: 'none', className: 'sct-spark', role: 'img', 'aria-label': t('trend.' + c.key) },
+          h('line', { x1: 0, y1: 12, x2: 260, y2: 12, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
+          h('line', { x1: 0, y1: 23, x2: 260, y2: 23, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
+          h('line', { x1: 0, y1: 34, x2: 260, y2: 34, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
+          h('polyline', { points: c.points, fill: 'none', stroke: 'currentColor', strokeWidth: '1.8', vectorEffect: 'non-scaling-stroke' }),
+        ) : h('div', { className: 'sct-muted sct-trendEmpty' }, t('trend.needMore')),
+      ))),
+    );
+  }
+
+  function GameDebugSection(props) {
+    const { t, snapshot, debugEnabled, onToggleDebug } = props;
+    const g = gameViewOf(snapshot);
+    const d = g.debug;
+    return h('details', { className: 'sct-mfdBlock sct-details' },
+      h('summary', null, t('debug.summary')),
+      h('div', { className: 'sct-detailBody' },
+        h('div', { className: 'sct-debugBar' },
+          h('button', { type: 'button', className: 'sct-btn' + (debugEnabled ? ' sct-btnPrimary' : ''), onClick: onToggleDebug }, debugEnabled ? t('debug.toggleOff') : t('debug.toggleOn')),
+        ),
+        !debugEnabled ? h('div', { className: 'sct-note' }, t('debug.disabledHint')) : h('div', { className: 'sct-stack' },
+          h('div', { className: 'sct-debugGroup' },
+            h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.session')),
+            h(MfdDataRow, { label: t('debug.state'), value: enumText(g.state, t) }),
+            h(MfdDataRow, { label: t('debug.gameMode'), value: g.gameMode ?? DASH }),
+            h(MfdDataRow, { label: t('debug.pauseMenu'), value: g.menuOpen === true ? t('debug.menuOpen') : g.menuOpen === false ? t('debug.menuClosed') : DASH }),
+          ),
+          !d ? h('div', { className: 'sct-note' }, t('debug.noGameDebug')) : h('div', { className: 'sct-stack' },
+            h('div', { className: 'sct-debugGroup' },
+              h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.clientPerf')),
+              h(MfdDataRow, { label: t('debug.clientFps'), value: d.fps }),
+              h(MfdDataRow, { label: t('debug.frameTime'), value: d.frameTimeMs }),
+              h(MfdDataRow, { label: t('debug.threads'), value: d.mainThreadMs + ' / ' + d.renderThreadMs }),
+              h(MfdDataRow, { label: t('debug.gpu'), value: d.gpuMs }),
+              h(MfdDataRow, { label: t('debug.vram'), value: d.vram, ratio: d.vramRatio }),
+            ),
+            h('div', { className: 'sct-debugGroup' },
+              h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.serverPerf')),
+              h(MfdDataRow, { label: t('debug.server'), value: d.serverFps }),
+              h(MfdDataRow, { label: t('debug.serverRange'), value: d.serverFrameRange }),
+              h(MfdDataRow, { label: t('debug.serverHitch'), value: d.serverHitch }),
+              h(MfdDataRow, { label: t('debug.network'), value: d.pingMs + ' / ' + d.packetLoss }),
+              h(MfdDataRow, { label: t('debug.bitrate'), value: d.bitrateIn + ' / ' + d.bitrateOut }),
+              h(MfdDataRow, { label: t('debug.universeTime'), value: d.universeTime }),
+              (d.shardName || d.shardId) ? h(MfdDataRow, { label: t('debug.shard'), value: [d.shardName, d.shardId].filter(Boolean).join(' · ') }) : null,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   function Panel(props) {
@@ -328,8 +983,13 @@ function createClient(React, DICT) {
     const [remember, setRemember] = useState(true);
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState(null);
+    const [page, setPage] = useState('flight');
+    const [sysTab, setSysTab] = useState('self');
+    const [debugEnabled, setDebugEnabled] = useState(false);
     const busy = useRef(false);
     const tickRef = useRef(0);
+    const debugRef = useRef(false);
+    debugRef.current = debugEnabled;
 
     useEffect(() => {
       let alive = true;
@@ -338,20 +998,21 @@ function createClient(React, DICT) {
         if (busy.current) return;
         busy.current = true;
         try {
-          const r = await fetch(API + '/snapshot', { cache: 'no-store', credentials: 'same-origin' });
+          const r = await fetch(API + '/snapshot' + (debugRef.current ? '?debug=1' : ''), { cache: 'no-store', credentials: 'same-origin' });
           const j = await r.json();
           if (!alive) return;
           if (!r.ok || !j || j.ok !== true) throw new Error('bad response');
           setData(j); setError(null); setFetchedAt(Date.now()); tickRef.current += 1;
-          if (tickRef.current % 8 === 0) {
+          if (tickRef.current === 1 || tickRef.current % 8 === 0) {
             try {
               const hr = await fetch(API + '/history', { cache: 'no-store', credentials: 'same-origin' });
               const hj = await hr.json();
               if (alive && hr.ok && hj?.ok === true) { setPoints(Array.isArray(hj.points) ? hj.points : []); setHistoryError(null); }
+              else if (alive) setHistoryError('history');
             } catch { if (alive) setHistoryError('history'); }
           }
         } catch (e) {
-          if (alive) { setError(String(e?.message ?? e)); setData((prev) => prev ? { ...prev, status: null } : null); }
+          if (alive) { setError(String(e?.message ?? e)); setData((prev) => prev ? { ...prev, status: null, snapshot: null, alerts: { active: [], recent: [] } } : null); }
         } finally { busy.current = false; }
       };
       const start = () => { if (timer == null) { load(); timer = setInterval(load, 500); } };
@@ -368,14 +1029,20 @@ function createClient(React, DICT) {
     const alerts = data?.alerts ?? { active: [], recent: [] };
     const live = conn.live;
     const loading = !data && !error;
-    const showCode = loading ? 'connecting' : conn.code; // no false "cannot reach plugin" flash before the first reply
+    const showCode = loading ? 'connecting' : conn.code;
     const banner = !loading && conn.code !== 'live' ? t('status.' + conn.code) : null;
     const ageMs = isNum(conn.ageMs) && fetchedAt ? conn.ageMs + Math.max(0, Date.now() - fetchedAt) : conn.ageMs;
     const pinfo = data?.passphrase ?? (status ? { configured: status.hasPassphrase === true, source: status.passphraseSource, canSave: false, canClear: false } : null);
     const problem = secret ? passphraseProblem(secret) : null;
     const cannotSave = !!pinfo && pinfo.canSave === false;
+    const canPersist = pinfo?.canSave === true;
+    const effectiveRemember = canPersist && remember !== false;
 
     const retry = useCallback(() => { setNonce((n) => n + 1); }, []);
+    const goPrev = useCallback(() => { setPage((p) => stepMfdPage(p, -1)); }, []);
+    const goNext = useCallback(() => { setPage((p) => stepMfdPage(p, 1)); }, []);
+    const toggleDebug = useCallback(() => { setDebugEnabled((v) => !v); setNonce((n) => n + 1); }, []);
+
     const submit = async (event) => {
       if (event && event.preventDefault) event.preventDefault();
       const bad = passphraseProblem(secret);
@@ -383,7 +1050,7 @@ function createClient(React, DICT) {
       if (saving) return;
       setSaving(true); setNotice(null);
       try {
-        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', passphrase: secret, remember: remember !== false }) });
+        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', passphrase: secret, remember: effectiveRemember }) });
         const j = await r.json();
         if (j && j.ok === true) { setSecret(''); setNotice({ ok: true, key: j.remembered ? 'credential.savedStored' : 'credential.savedMemory' }); setNonce((n) => n + 1); }
         else setNotice({ ok: false, key: 'credential.err.' + ((j && j.code) || 'unknown') });
@@ -402,8 +1069,8 @@ function createClient(React, DICT) {
       finally { setSaving(false); }
     };
 
-    const credentialPanel = h('form', { className: 'sct-card sct-cred', onSubmit: submit, autoComplete: 'off' },
-      h('div', { className: 'sct-cardTitle' }, t('credential.title')),
+    const credentialPanel = h('form', { className: 'sct-mfdBlock sct-cred', onSubmit: submit, autoComplete: 'off' },
+      h('div', { className: 'sct-blockTitle' }, '▸ ' + t('credential.title')),
       h('div', { className: 'sct-credState' },
         h('span', { className: 'sct-label' }, t('credential.current') + ' '),
         h('strong', null, t(passphraseSourceKey(pinfo))),
@@ -411,19 +1078,41 @@ function createClient(React, DICT) {
       cannotSave ? h('div', { className: 'sct-note' }, t('credential.noStore')) : null,
       h('div', { className: 'sct-credRow' },
         h('input', { type: 'password', name: 'sc-telemetry-passphrase', className: 'sct-input', value: secret, onChange: (e) => setSecret(e.target.value), placeholder: t('credential.placeholder'), autoComplete: 'new-password', spellCheck: false, maxLength: 1024, disabled: saving, 'aria-label': t('credential.inputLabel') }),
-        h('button', { type: 'submit', className: 'sct-btn sct-btnPrimary', disabled: saving || !!problem || cannotSave || !secret }, saving ? t('credential.saving') : t('credential.save')),
+        h('button', { type: 'submit', className: 'sct-btn sct-btnPrimary', disabled: saving || !!problem || !secret }, saving ? t('credential.saving') : t('credential.save')),
         (pinfo && pinfo.canClear) ? h('button', { type: 'button', className: 'sct-btn', disabled: saving, onClick: clearPass }, t('credential.clear')) : null,
       ),
-      h('label', { className: 'sct-credRemember' }, h('input', { type: 'checkbox', checked: remember !== false, onChange: (e) => setRemember(e.target.checked !== false), disabled: saving || !(pinfo && pinfo.canSave === true) }), ' ' + t('credential.remember')),
+      h('label', { className: 'sct-credRemember' }, h('input', { type: 'checkbox', checked: effectiveRemember, onChange: (e) => setRemember(e.target.checked !== false), disabled: saving || !canPersist }), ' ' + t('credential.remember')),
       h('div', { className: 'sct-note' }, t('credential.hint')),
       problem ? h('div', { className: 'sct-note sct-credErr' }, t('credential.err.' + problem)) : null,
       notice ? h('div', { className: (notice.ok ? 'sct-note sct-credOk' : 'sct-note sct-credErr'), role: 'status' }, t(notice.key)) : null,
     );
 
+    const pageIndex = Math.max(0, MFD_PAGES.indexOf(page));
+    const pageContent = (() => {
+      if (page === 'config') {
+        return h('div', { className: 'sct-stack' },
+          credentialPanel,
+          h('details', { className: 'sct-mfdBlock sct-details' }, h('summary', null, t('details')),
+            h('div', { className: 'sct-detailBody' }, status ? statusRowsOf(status).map((row) => h(MfdDataRow, { key: row.labelKey, label: t('details.' + row.labelKey), value: row.isKey ? t('details.' + row.value) : row.value })) : h('div', { className: 'sct-muted' }, t('empty'))),
+          ),
+          h(GameDebugSection, { t, snapshot, debugEnabled, onToggleDebug: toggleDebug }),
+        );
+      }
+      if (!data && !error) return h('div', { className: 'sct-empty' }, t('loading'));
+      if (!data && error) return h('div', { className: 'sct-empty' }, t('status.error'));
+      if (data && !status && error) return h('div', { className: 'sct-empty' }, t('status.error'));
+      if (!snapshot && live && page !== 'trends') return h('div', { className: 'sct-empty' }, t('empty'));
+      if (page === 'flight') return h(FlightPage, { t, snapshot });
+      if (page === 'systems') return h(SystemsPage, { t, snapshot, sysTab, onSysTab: setSysTab });
+      if (page === 'weapons') return h(WeaponsPage, { t, snapshot });
+      if (page === 'pilot') return h(PilotPage, { t, snapshot });
+      return h(TrendsPage, { t, points, minutes: data?.status?.historyMinutes ?? 15, historyError });
+    })();
+
     return h('div', { className: 'sct-page' },
       h('style', null, CSS),
-      h('header', { className: 'sct-header' },
-        h('div', null,
+      h('header', { className: 'sct-bezelTop' },
+        h('div', { className: 'sct-headerLeft' },
           h('h1', { className: 'sct-title' }, t('title')),
           h('div', { className: 'sct-subtitle' }, t('subtitle')),
         ),
@@ -433,24 +1122,31 @@ function createClient(React, DICT) {
           h('button', { type: 'button', className: 'sct-btn', onClick: retry }, t('refresh')),
         ),
       ),
-      banner ? h('div', { className: 'sct-banner sct-banner-' + conn.code, role: 'status' }, h('strong', null, banner), status?.reason && (conn.code === 'unauthorized' || conn.code === 'incompatible' || conn.code === 'stale') ? h('div', { className: 'sct-note' }, status.reason) : null) : null,
-      credentialPanel,
-      !data && !error ? h('div', { className: 'sct-empty' }, t('loading')) : null,
-      data ? h('div', { className: 'sct-content' + (live ? '' : ' sct-dimmed') },
-        h(AlertBanner, { t, alerts }),
-        snapshot?.ship ? h(ShipSection, { t, snapshot }) : null,
-        snapshot && !snapshot.ship ? h('div', { className: 'sct-empty' }, t('ship.noShip')) : null,
-        snapshot?.pilot ? h('section', { className: 'sct-section' }, h('h2', { className: 'sct-h2' }, t('pilot.title')), h(PilotSection, { t, snapshot })) : null,
-        !snapshot && live ? h('div', { className: 'sct-empty' }, t('empty')) : null,
-        h('section', { className: 'sct-section' },
-          h('div', { className: 'sct-h2row' }, h('h2', { className: 'sct-h2' }, t('trend.title', { minutes: data?.status?.historyMinutes ?? 15 })), historyError ? h('span', { className: 'sct-note' }, t('trend.error')) : null),
-          h(TrendsSection, { t, points }),
+      banner ? h('div', { className: 'sct-banner sct-banner-' + conn.code, role: 'status' },
+        h('div', { className: 'sct-bannerRow' },
+          h('strong', null, banner),
+          (conn.code === 'unauthorized' && page !== 'config') ? h('button', { type: 'button', className: 'sct-btn sct-btnPrimary', onClick: () => setPage('config') }, t('mfd.openConfig')) : null,
         ),
-        h('details', { className: 'sct-details' }, h('summary', null, t('details')),
-          h('div', { className: 'sct-detailBody' }, status ? statusRowsOf(status).map((row) => h('div', { key: row.labelKey, className: 'sct-detailRow' }, h('span', { className: 'sct-label' }, t('details.' + row.labelKey)), h('span', null, row.isKey ? t('details.' + row.value) : row.value))) : null),
-        ),
+        status?.reason && (conn.code === 'unauthorized' || conn.code === 'incompatible' || conn.code === 'stale') ? h('div', { className: 'sct-note' }, status.reason) : null,
       ) : null,
-      h('footer', { className: 'sct-footer' }, h('div', null, t('footer')), h('div', { className: 'sct-footerNote' }, t('footerNote'))),
+      data ? h(AlertBanner, { t, alerts }) : null,
+
+      // Unified MFD Screen Frame
+      h('div', { className: 'sct-mfdFrame' },
+        h('div', { className: 'sct-mfdScroll sct-mfdScreen' + (page !== 'config' && data && !live ? ' sct-dimmed' : '') },
+          pageContent,
+          h('footer', { className: 'sct-footer' }, h('div', null, t('footer')), h('div', { className: 'sct-footerNote' }, t('footerNote'))),
+        ),
+        // Flush bottom MFD navigation bar: [ < ] [ SOLID INVERTED TITLE ] [ > ]
+        h('nav', { className: 'sct-mfdNav', 'aria-label': t('title') },
+          h('button', { type: 'button', className: 'sct-navArrow', onClick: goPrev, 'aria-label': t('mfd.prev') }, h(ChevronSvg, { dir: 'left' })),
+          h('div', { className: 'sct-mfdTitleBar' },
+            h('span', { className: 'sct-mfdTitleText' }, t('mfd.' + page)),
+            h('span', { className: 'sct-mfdTitleCount' }, t('mfd.pageCounter', { n: pageIndex + 1, total: MFD_PAGES.length })),
+          ),
+          h('button', { type: 'button', className: 'sct-navArrow', onClick: goNext, 'aria-label': t('mfd.next') }, h(ChevronSvg, { dir: 'right' })),
+        ),
+      ),
     );
   }
 

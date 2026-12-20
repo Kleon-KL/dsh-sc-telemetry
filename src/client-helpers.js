@@ -7,6 +7,13 @@ export const UNVERIFIED_LIGHTS = ['pwr', 'cool', 'misl'];
 export const POWER_KEYS = ['powerplants', 'engines', 'weapons', 'coolers', 'lifeSupport', 'gravityGenerators', 'sensors', 'shieldGenerators', 'shieldEmitters'];
 export const IFCS_KEYS = ['coupled', 'esp', 'gravityCompensation', 'gSafe', 'cruiseMode', 'speedLimiter', 'proximityAssist', 'proximityAssistLanding', 'stability', 'core', 'windCompensation', 'commandBehaviour'];
 export const TREND_KEYS = ['speed', 'altitude', 'shield', 'hydrogen', 'g'];
+export const MFD_PAGES = ['flight', 'systems', 'weapons', 'pilot', 'trends', 'config'];
+
+export function stepMfdPage(current, delta) {
+  const idx = MFD_PAGES.indexOf(current);
+  const base = idx >= 0 ? idx : 0;
+  return MFD_PAGES[(base + delta + MFD_PAGES.length) % MFD_PAGES.length];
+}
 
 export function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 export function round(v, d = 0) { const m = 10 ** d; return Math.round(v * m) / m; }
@@ -17,6 +24,45 @@ export function mps(v, d = 1) { return isNum(v) ? num(v, d) + ' m/s' : DASH; }
 export function metres(v) {
   if (!isNum(v)) return DASH;
   return Math.abs(v) >= 1000 ? num(v / 1000, 2) + ' km' : num(v, 0) + ' m';
+}
+export function compassDir(deg) {
+  if (!isNum(deg)) return '';
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+export function headingText(deg) {
+  if (!isNum(deg)) return DASH;
+  const norm = Math.round((((deg % 360) + 360) % 360)) % 360;
+  return String(norm).padStart(3, '0') + '°';
+}
+export function distanceText(m) {
+  if (!isNum(m)) return DASH;
+  const a = Math.abs(m);
+  if (a >= 1e9) return num(m / 1e9, 2) + ' Gm';
+  if (a >= 1e6) return num(m / 1e6, 2) + ' Mm';
+  if (a >= 1e3) return num(m / 1e3, 1) + ' km';
+  return num(m, 0) + ' m';
+}
+export function etaText(sec) {
+  if (!isNum(sec) || sec < 0) return DASH;
+  const total = Math.round(sec);
+  if (total >= 3600) {
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    return h + 'h ' + m + 'm';
+  }
+  if (total >= 60) {
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return m + 'm ' + s + 's';
+  }
+  return total + 's';
+}
+export function bitrateText(bps) {
+  if (!isNum(bps) || bps < 0) return DASH;
+  if (bps >= 1e6) return num(bps / 1e6, 2) + ' Mbps';
+  if (bps >= 1e3) return num(bps / 1e3, 1) + ' kbps';
+  return num(bps, 0) + ' bps';
 }
 export function ageText(ms) {
   if (!isNum(ms)) return DASH;
@@ -41,19 +87,21 @@ export function connectionOf(data) {
 }
 
 export function shipTitle(ship) {
-  if (!ship) return { name: null, className: null };
+  if (!ship) return { name: null, className: null, manufacturer: null };
   const name = typeof ship.name === 'string' && ship.name.trim() ? ship.name.split(String.fromCharCode(10)).map((s) => s.trim()).filter(Boolean).join(' / ') : null;
-  return { name, className: ship.className || null };
+  return { name, className: ship.className || null, manufacturer: ship.manufacturer || null };
 }
 
 export function gaugesOf(snapshot) {
   const s = snapshot?.ship, f = s?.flight;
   const list = [
     { key: 'speed', value: kmh(f?.speedMps), sub: isNum(f?.speedMps) ? num(f.speedMps, 2) + ' m/s' : null, ratio: isNum(f?.speedMps) ? clampRatio(f.speedMps / 1000) : null, tone: '' },
+    { key: 'heading', value: headingText(f?.headingDeg), sub: isNum(f?.headingDeg) ? compassDir(f.headingDeg) : null, ratio: null, tone: '' },
     { key: 'altitude', value: metres(f?.altitudeM), sub: null, ratio: null, tone: '' },
     { key: 'radarAltitude', value: metres(f?.radarAltitudeM), sub: null, ratio: null, tone: '' },
     { key: 'verticalSpeed', value: mps(f?.verticalSpeedMps, 1), sub: null, ratio: isNum(f?.verticalSpeedMps) ? clampRatio(f.verticalSpeedMps / 400 + 0.5) : null, tone: '' },
     { key: 'g', value: num(f?.gCurrent, 2) + ' g', sub: null, subKey: isNum(f?.gMax) ? 'gPeak' : null, subVars: { v: num(f?.gMax, 2) }, ratio: isNum(f?.gCurrent) ? clampRatio(f.gCurrent / 10) : null, tone: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'warn' : '' },
+    { key: 'atmosphericDensity', value: isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) + ' kg/m³' : DASH, sub: null, ratio: null, tone: '', unverified: true },
     { key: 'hydrogen', value: pct(f?.hydrogenPct, 1), sub: null, ratio: isNum(f?.hydrogenPct) ? clampRatio(f.hydrogenPct / 100) : null, tone: isNum(f?.hydrogenPct) && f.hydrogenPct < 15 ? 'warn' : '' },
     { key: 'quantum', value: pct(f?.quantumPct, 1), sub: null, ratio: isNum(f?.quantumPct) ? clampRatio(f.quantumPct / 100) : null, tone: '', unverified: true },
     { key: 'shield', value: pct(isNum(s?.shields?.level) ? s.shields.level * 100 : null, 0), sub: null, ratio: isNum(s?.shields?.level) ? clampRatio(s.shields.level) : null, tone: isNum(s?.shields?.level) && s.shields.level * 100 < 25 ? 'warn' : '' },
@@ -63,6 +111,90 @@ export function gaugesOf(snapshot) {
     list.push({ key: 'boost', value: pct(isNum(f.boost.reserves) ? f.boost.reserves * 100 : null, 0), subKey: f.boost.engaged ? 'boostOn' : 'boostOff', ratio: isNum(f.boost.reserves) ? clampRatio(f.boost.reserves) : null, tone: f.boost.critical ? 'crit' : '', unverified: true });
   }
   return list;
+}
+
+export function quantumTravelOf(ship) {
+  const mode = ship?.masterMode?.mode ?? null;
+  const qt = ship?.quantumTravel ?? null;
+  const visible = mode === 'NAVIGATION' && !!qt;
+  if (!qt) {
+    return {
+      visible: false, state: null, spoolRatio: null, spoolText: DASH, calibrationRatio: null, calibrationText: DASH,
+      destinationName: null, destinationId: null, etaText: DASH, distanceText: DASH, showDestination: false, showTravelStats: false,
+    };
+  }
+  const state = qt.state ?? null;
+  const spoolRatio = clampRatio(qt.spoolRatio);
+  const calibrationRatio = clampRatio(qt.calibrationRatio);
+  const showDestination = state === 'ALIGNING' || state === 'TRAVELING';
+  const showTravelStats = state === 'TRAVELING';
+  return {
+    visible,
+    state,
+    spoolRatio,
+    spoolText: spoolRatio == null ? DASH : pct(spoolRatio * 100, 0),
+    calibrationRatio,
+    calibrationText: calibrationRatio == null ? DASH : pct(calibrationRatio * 100, 0),
+    destinationName: showDestination ? (qt.destination?.displayName ?? null) : null,
+    destinationId: showDestination ? (qt.destination?.id ?? null) : null,
+    etaText: showTravelStats ? etaText(qt.etaSeconds) : DASH,
+    distanceText: showTravelStats ? distanceText(qt.remainingDistanceM) : DASH,
+    showDestination,
+    showTravelStats,
+  };
+}
+
+export function weaponsOf(snapshot) {
+  const w = snapshot?.weapons ?? null;
+  if (!w) {
+    return { present: false, presetName: null, presetIndex: null, weapons: [], decoy: null, noise: null };
+  }
+  return {
+    present: true,
+    presetName: w.presetName || null,
+    presetIndex: isNum(w.presetIndex) ? w.presetIndex : null,
+    weapons: Array.isArray(w.weapons) ? w.weapons.map((x, i) => ({
+      key: String(i),
+      name: x.name || null,
+      isPowered: x.isPowered === true,
+      readyToFire: x.readyToFire === true,
+      containedInPreset: x.containedInPreset === true,
+    })) : [],
+    decoy: isNum(w.countermeasures?.decoy) ? w.countermeasures.decoy : null,
+    noise: isNum(w.countermeasures?.noise) ? w.countermeasures.noise : null,
+  };
+}
+
+export function gameViewOf(snapshot) {
+  const g = snapshot?.game ?? null;
+  if (!g) return { present: false, state: null, menuOpen: null, gameMode: null, hasDebug: false, debug: null };
+  const d = g.debug ?? null;
+  return {
+    present: true,
+    state: g.state ?? null,
+    menuOpen: typeof g.menuOpen === 'boolean' ? g.menuOpen : null,
+    gameMode: g.gameMode || null,
+    hasDebug: !!d,
+    debug: d ? {
+      fps: isNum(d.fps) ? num(d.fps, 1) : DASH,
+      frameTimeMs: isNum(d.frameTimeMs) ? num(d.frameTimeMs, 2) + ' ms' : DASH,
+      mainThreadMs: isNum(d.mainThreadMs) ? num(d.mainThreadMs, 2) + ' ms' : DASH,
+      renderThreadMs: isNum(d.renderThreadMs) ? num(d.renderThreadMs, 2) + ' ms' : DASH,
+      gpuMs: isNum(d.gpuMs) ? num(d.gpuMs, 2) + ' ms' : DASH,
+      vram: d.vram ? (num(d.vram.usedMb, 0) + ' / ' + num(d.vram.budgetMb, 0) + ' MiB') : DASH,
+      vramRatio: d.vram && isNum(d.vram.usedMb) && isNum(d.vram.budgetMb) && d.vram.budgetMb > 0 ? clampRatio(d.vram.usedMb / d.vram.budgetMb) : null,
+      serverFps: d.server ? (isNum(d.server.fps) ? num(d.server.fps, 1) + ' fps' : DASH) : DASH,
+      serverFrameRange: d.server ? (num(d.server.minFrameTimeMs, 1) + ' / ' + num(d.server.maxFrameTimeMs, 1) + ' ms') : DASH,
+      serverHitch: d.server ? num(d.server.hitchCount, 0) : DASH,
+      pingMs: d.network ? (isNum(d.network.pingMs) ? num(d.network.pingMs, 1) + ' ms' : DASH) : DASH,
+      packetLoss: d.network ? pct(d.network.packetLossPercent, 2) : DASH,
+      bitrateIn: d.network ? bitrateText(d.network.bitsPerSecondIn) : DASH,
+      bitrateOut: d.network ? bitrateText(d.network.bitsPerSecondOut) : DASH,
+      universeTime: d.universeTimeIso || DASH,
+      shardName: d.shardName || null,
+      shardId: d.shardId || null,
+    } : null,
+  };
 }
 
 export function facesOf(ship) {
@@ -81,7 +213,7 @@ export function ifcsOf(ship) {
 }
 export function lightsOf(ship) {
   const a = ship?.annunciators; if (!a) return [];
-  return ANNUNCIATOR_KEYS.map((k) => ({ key: k, on: warningOn(a[k]), state: a[k] ?? 'UNSPECIFIED', unverified: UNVERIFIED_LIGHTS.includes(k) }));
+  return ANNUNCIATOR_KEYS.map((k) => ({ key: k, label: k.toUpperCase(), on: warningOn(a[k]), state: a[k] ?? 'UNSPECIFIED', unverified: UNVERIFIED_LIGHTS.includes(k) }));
 }
 export function pilotCardsOf(snapshot) {
   const p = snapshot?.pilot; if (!p) return [];
@@ -101,6 +233,7 @@ export function pilotPlaceOf(pilot) {
   const parts = [];
   if (pilot?.locomotion && pilot.locomotion !== 'UNSPECIFIED') parts.push(pilot.locomotion);
   if (pilot?.crewRole && pilot.crewRole !== 'UNSPECIFIED') parts.push(pilot.crewRole);
+  if (pilot?.operatorMode && pilot.operatorMode !== 'UNSPECIFIED') parts.push(pilot.operatorMode);
   if (pilot?.seatName) parts.push(pilot.seatName);
   return parts;
 }
@@ -146,8 +279,10 @@ export function buildShipView(snapshot) {
   return {
     present: !!s, title: shipTitle(s),
     masterMode: s?.masterMode?.mode ?? null, spooled: s?.masterMode?.spooled === true,
-    landed: typeof s?.landed === 'boolean' ? s.landed : null, gear: s?.gear ?? null, vtol: s?.vtol ?? null, type: s?.type ?? null,
+    landed: typeof s?.landed === 'boolean' ? s.landed : null, gear: s?.gear ?? null, vtol: s?.vtol ?? null,
+    transformation: s?.transformation ?? null, doors: s?.doors ?? null, type: s?.type ?? null,
     lightsOn: typeof s?.lightsEnabled === 'boolean' ? s.lightsEnabled : null, spooledMode: s?.masterMode?.spooled === true,
+    quantumTravel: quantumTravelOf(s),
     gauges: gaugesOf(snapshot), faces: facesOf(s), power: powerOf(s), ifcs: ifcsOf(s), lights: lightsOf(s), pilot: pilotCardsOf(snapshot),
   };
 }
@@ -168,6 +303,63 @@ export function passphraseSourceKey(info) {
   if (src === 'credentials:env' || src === 'credentials:project-env' || src === 'credentials:user-env') return 'source.env';
   if (src === 'credentials' || src.startsWith('credentials:')) return 'source.credentials';
   return 'source.none';
+}
+
+export function rampFillWidth(ratio, maxWidth = 180) {
+  const r = clampRatio(ratio);
+  if (r == null) return 0;
+  const w = isNum(maxWidth) && maxWidth > 0 ? maxWidth : 180;
+  return Math.round(r * w * 10) / 10;
+}
+
+export function shieldSchematicOf(ship) {
+  const faces = Array.isArray(ship?.shields?.faces) ? ship.shields.faces : [];
+  const toneOf = (r) => (r == null ? '' : r < 0.25 ? 'crit' : r < 0.5 ? 'warn' : '');
+  const mk = (id, index, raw) => {
+    const r = clampRatio(raw);
+    return { id, index, ratio: r, text: r == null ? DASH : pct(r * 100, 0), tone: toneOf(r) };
+  };
+  let layout = 'none';
+  let mapped = [];
+  if (faces.length >= 4) {
+    layout = 'quad';
+    mapped = [mk('front', 0, faces[0]), mk('back', 1, faces[1]), mk('left', 2, faces[2]), mk('right', 3, faces[3])];
+  } else if (faces.length === 2) {
+    layout = 'dual';
+    mapped = [mk('front', 0, faces[0]), mk('back', 1, faces[1])];
+  } else if (faces.length === 1) {
+    layout = 'bubble';
+    mapped = [mk('bubble', 0, faces[0])];
+  }
+  const lvl = clampRatio(ship?.shields?.level);
+  const hull = clampRatio(ship?.hull);
+  return {
+    layout,
+    faces: mapped,
+    overallRatio: lvl,
+    overallText: lvl == null ? DASH : String(Math.round(lvl * 100)),
+    overallTone: toneOf(lvl),
+    hullRatio: hull,
+    hullText: hull == null ? DASH : String(Math.round(hull * 100)),
+    hullTone: toneOf(hull),
+  };
+}
+
+export function flightIndicatorsOf(ship) {
+  if (!ship) return [];
+  const isDep = (v) => v === 'DEPLOYED' || v === 'DEPLOYING';
+  return [
+    { key: 'landed', label: 'LAND', on: ship.landed === true },
+    { key: 'gear', label: 'GEAR', on: isDep(ship.gear) },
+    { key: 'vtol', label: 'VTOL', on: isDep(ship.vtol) },
+    { key: 'xform', label: 'XFORM', on: isDep(ship.transformation) },
+    { key: 'doors', label: 'DOORS', on: ship.doors?.openState === 'OPENED' },
+    { key: 'lock', label: 'LOCK', on: ship.doors?.lockState === 'LOCKED' },
+    { key: 'coupled', label: 'CPLD', on: ship.ifcs?.coupled?.active === true },
+    { key: 'gSafe', label: 'GSAF', on: ship.ifcs?.gSafe?.active === true },
+    { key: 'cruise', label: 'CRZ', on: ship.ifcs?.cruiseMode?.active === true },
+    { key: 'spdLim', label: 'SLIM', on: ship.ifcs?.speedLimiter?.active === true },
+  ];
 }
 
 export function statusRowsOf(status) {

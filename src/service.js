@@ -34,14 +34,16 @@ export function normalizeThresholds(raw = {}) {
   return t;
 }
 
-export function scrub(text, secret) {
+export function scrub(text, ...secrets) {
   let s = String(text ?? '');
-  if (secret) s = s.split(secret).join('[redacted]');
+  for (const secret of secrets) {
+    if (typeof secret === 'string' && secret) s = s.split(secret).join('[redacted]');
+  }
   return s.slice(0, 240);
 }
 
-export function describeRpc(code, details, secret) {
-  const d = scrub(details ?? '', secret);
+export function describeRpc(code, details, secret, extraSecret = '') {
+  const d = scrub(details ?? '', secret, extraSecret);
   if (code === GRPC_UNAUTHENTICATED || code === GRPC_PERMISSION_DENIED) {
     return { state: 'unauthorized', reason: 'The game refused the telemetry passphrase. In Star Citizen, open Options → Comms, FOIP, VR & Head Tracking and copy the current Game Telemetry Passphrase. It may have been regenerated.' + (d ? ' (gRPC: ' + d + ')' : '') };
   }
@@ -82,6 +84,7 @@ export class TelemetryService extends EventEmitter {
     this._owner = null;
     this._historyOwner = null; // last non-null owner whose samples are in this.history
     this._raw = null;
+    this._merged = null;
     this.decodeErrors = 0;
     this._consecutiveDecodeErrors = 0;
     this.frames = 0;
@@ -119,10 +122,8 @@ export class TelemetryService extends EventEmitter {
       if (hadLink) this._onStreamStopped('passphrase-cleared');
       return true;
     }
-    // A working stream keeps running. Any other link (connecting, waiting, stale, rejected) may have
-    // been opened with the previous value — e.g. a panel poll that started before the DSH credential
-    // lookup finished — so it is replaced by one that carries the new value.
-    if (this._state === 'live') return changed;
+    // Any non-empty change (including while live) cancels the old call and reconnects with the new
+    // passphrase so the active stream and UI status always match the latest credential.
     this._setState('idle', null);
     this._backoff = this._backoffInitial;
     this._staleMarked = false;
@@ -143,8 +144,9 @@ export class TelemetryService extends EventEmitter {
     if (this._disposed || this._call) return;
     this._reconnectTimer = null;
     this._setState('connecting', null);
+    const callSecret = this.passphrase;
     const metadata = new this.grpc.Metadata();
-    if (this.passphrase) metadata.set('authorization', 'Bearer ' + this.passphrase);
+    if (callSecret) metadata.set('authorization', 'Bearer ' + callSecret);
     let call;
     try {
       if (!this._client || this._client.getChannel().getTarget() !== this.target) {
@@ -153,7 +155,7 @@ export class TelemetryService extends EventEmitter {
       }
       call = this._client.makeServerStreamRequest(METHOD_STREAM, (x) => x, (x) => x, Buffer.alloc(0), metadata);
     } catch (error) {
-      this._setState('waiting', scrub('Could not open the local telemetry stream: ' + (error?.message ?? error), this.passphrase));
+      this._setState('waiting', scrub('Could not open the local telemetry stream: ' + (error?.message ?? error), callSecret, this.passphrase));
       this._scheduleReconnect();
       return;
     }
@@ -164,19 +166,19 @@ export class TelemetryService extends EventEmitter {
     });
     call.on('error', (error) => {
       // Status follows and owns reconnection; record only the first error for diagnostics.
-      this._lastError = scrub(error?.message ?? String(error), this.passphrase);
+      this._lastError = scrub(error?.message ?? String(error), callSecret, this.passphrase);
     });
     call.on('status', (status) => {
       if (this._call !== call) return;
       this._call = null;
-      this._onStreamEnd(status?.code, status?.details);
+      this._onStreamEnd(status?.code, status?.details, callSecret);
     });
   }
 
-  _onStreamEnd(code, details) {
+  _onStreamEnd(code, details, callSecret = '') {
     if (this._disposed || code === GRPC_CANCELLED) return;
-    const verdict = describeRpc(code, details, this.passphrase);
-    this._lastError = scrub(details ?? '', this.passphrase) || null;
+    const verdict = describeRpc(code, details, callSecret, this.passphrase);
+    this._lastError = scrub(details ?? '', callSecret, this.passphrase) || null;
     this._setState(verdict.state, verdict.reason);
     this._onStreamStopped('stream-ended');
     if (verdict.state === 'waiting') this._scheduleReconnect();
@@ -210,6 +212,7 @@ export class TelemetryService extends EventEmitter {
     this._staleMarked = true;
     this._owner = null;
     this._raw = null;
+    this._merged = null;
     this._lastFrameAt = null;
     const transitions = this.tracker.reset(this.clock(), cause);
     this._recordTransitions(transitions);
@@ -229,8 +232,30 @@ export class TelemetryService extends EventEmitter {
       }
       return;
     }
-    if (!decoded.actor && !decoded.vehicle) return; // nothing documented in this message
-    const snapshot = normalizeFrame(decoded, { receivedAt: now });
+    if (!decoded.actor && !decoded.vehicle && !decoded.weapons && !decoded.game) return; // nothing allowlisted in this message
+    const prev = this._merged ?? {};
+    const next = { ...prev };
+    if (decoded.actor) next.actor = decoded.actor;
+    if (decoded.vehicle) next.vehicle = decoded.vehicle;
+    if (decoded.weapons) next.weapons = decoded.weapons;
+    if (decoded.game) next.game = decoded.game;
+    if (decoded.events) next.events = decoded.events;
+    // Explicit scene-change / seat-exit clears so stale ship/actor sub-frames never linger.
+    if (decoded.game && (decoded.game.state === 'FRONT_END' || decoded.game.state === 'LOADING')) {
+      next.actor = undefined;
+      next.vehicle = undefined;
+      next.weapons = undefined;
+    }
+    if (decoded.actor?.state?.locomotion && decoded.actor.state.locomotion !== 'SEATED' && !decoded.vehicle) {
+      next.vehicle = undefined;
+      next.weapons = undefined;
+    }
+    if (Array.isArray(decoded.events?.events) && decoded.events.events.some((e) => e.type === 'ACTOR_LEAVE_SEAT' || e.type === 'ACTOR_DEAD') && !decoded.vehicle) {
+      next.vehicle = undefined;
+      next.weapons = undefined;
+    }
+    this._merged = next;
+    const snapshot = normalizeFrame(next, { receivedAt: now });
     const owner = ownerKey(snapshot);
     if (this._owner !== owner) {
       // A new seat or ship invalidates transient alerts (their clear transitions go to the recording
@@ -268,6 +293,7 @@ export class TelemetryService extends EventEmitter {
     if (this._lastFrameAt != null && !this._staleMarked && now - this._lastFrameAt > this._staleAfter) {
       this._staleMarked = true;
       this._raw = null;
+      this._merged = null;
       this._owner = null;
       const transitions = this.tracker.reset(now, 'stale');
       this._recordTransitions(transitions);
@@ -278,12 +304,13 @@ export class TelemetryService extends EventEmitter {
 
   _isStale(now) { return this._raw == null || this._state !== 'live' || (this._lastFrameAt != null && now - this._lastFrameAt > this._staleAfter); }
 
-  /** Current public snapshot (no balance), or null when nothing fresh is available. */
-  snapshot({ now = this.clock(), includeAccount = false } = {}) {
+  /** Current public snapshot (no balance, no debug/shard by default), or null when nothing fresh is available. */
+  snapshot({ now = this.clock(), includeAccount = false, includeDebug = false } = {}) {
     this.tick(now);
     if (this._raw == null) return null;
     const base = publicSnapshot(this._raw);
     if (includeAccount) base.account = this._raw.account ?? null;
+    if (includeDebug && this._raw.game?.debug) base.game = { ...(base.game ?? {}), debug: this._raw.game.debug };
     return base;
   }
 
@@ -338,6 +365,7 @@ export class TelemetryService extends EventEmitter {
     this.history.clear();
     this._historyOwner = null;
     this._raw = null;
+    this._merged = null;
     this._lastFrameAt = null;
     this._setState('idle', null);
     try { await this.recorder?.dispose(); } catch (e) { this.log('recorder dispose: ' + e.message); }

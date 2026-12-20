@@ -48,7 +48,7 @@ export class History {
 
   snapshot(now) { this.trim(now); return this.points.map((p) => ({ ...p })); }
 
-  /** Check whether a sample was already recorded within intervalMs. */
+  /** Force a sample right now regardless of the 1 s interval (used by recorder tick). */
   lastIsRecent(now, intervalMs = 1000) { return now - this.lastSampleAt < intervalMs; }
   clear() { this.points = []; this.lastSampleAt = -Infinity; }
 }

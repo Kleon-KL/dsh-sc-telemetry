@@ -5,12 +5,12 @@ import {
 } from './format.js';
 
 export const TOOL_NAMES = ['sc_status', 'sc_live', 'sc_alerts', 'sc_record', 'sc_recap'];
-const LIVE_SECTIONS = ['summary', 'pilot', 'ship', 'systems', 'weapons', 'account'];
+const LIVE_SECTIONS = ['summary', 'pilot', 'ship', 'systems', 'weapons', 'debug', 'account'];
 
 const TEXT_OUTPUT = { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: String(value) }] };
 const text = (s) => ({ schema: { type: 'string' }, render: () => [{ type: 'text', text: String(s) }] });
 
-const COMPLIANCE_NOTE = '只读的 Star Citizen 本机遥测（非官方未公开接口）。仅连 127.0.0.1，数据不上传；不触发任何游戏动作，也不读取位置/目标/击杀数据。数据可能过期，问舰况时以返回的帧时间与状态为准。';
+const COMPLIANCE_NOTE = '只读的 Star Citizen 本机遥测（非官方插件；基于官方 5.0 Telemetry SDK schema 的只读实现）。仅连 127.0.0.1，数据不上传；不触发任何游戏动作，尚未读取位置/任务/事件（含角色死亡）等字段。数据可能过期，问舰况时以返回的帧时间与状态为准。';
 
 /** @param {import('./service.js').TelemetryService} service
  *  @param {{ dataDir?: string }} extra */
@@ -35,7 +35,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
           sections: {
             type: 'array',
             items: { type: 'string', enum: LIVE_SECTIONS },
-            description: '可选。要返回的栏目：summary（默认摘要）、pilot（角色）、ship（舰船与飞行仪表）、systems（供电/护盾/警告灯/IFCS）、weapons（武备只读状态）、account（aUEC 余额，仅显式要求时）。省略则返回 summary。',
+            description: '可选。要返回的栏目：summary（默认摘要）、pilot（角色与座位操作模式）、ship（舰船、飞行仪表与 NAV 模式量子航行）、systems（供电/护盾/警告灯/IFCS）、weapons（武备只读状态）、debug（游戏会话与调试信息，默认关）、account（aUEC 余额，仅显式要求时）。省略则返回 summary。',
           },
         },
         additionalProperties: false,
@@ -45,7 +45,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
         service.ensureStarted();
         const sections = Array.isArray(args?.sections) && args.sections.length ? args.sections : ['summary'];
         const status = service.status();
-        const snapshot = service.snapshot({ includeAccount: sections.includes('account') });
+        const snapshot = service.snapshot({ includeAccount: sections.includes('account'), includeDebug: sections.includes('debug') });
         if (!snapshot) {
           return [formatLive(null, status, sections), '提示：当前没有可用的实时快照；以上是连接状态。若提示口令被拒，请让用户在游戏设置里复制当前遥测口令并更新，不要猜测口令。'].join(String.fromCharCode(10));
         }

@@ -12,6 +12,9 @@ const ENUM_ZH = {
   ON_FOOT: '步行', EVA: 'EVA', SEATED: '就座', PILOT: '驾驶员', GUNNER: '炮手', CREW: '船员', SPACESHIP: '飞船', GROUND: '地面载具',
   GRAVLEV: '悬浮载具', BOAT: '船只', NOMINAL: '正常', OFF: '关闭', MINOR_FLASHING: '轻闪', MINOR_ON: '轻亮', MAJOR_FLASHING: '重闪', MAJOR_ON: '重亮',
   OPENED: '开', CLOSED: '关', UNLOCKED: '未锁', LOCKED: '锁', DECOY: '诱饵', NOISE: '噪声',
+  INACTIVE: '未激活', FLIGHT: '飞行', COMBAT: '战斗', TURRET: '炮塔', MISSILE: '导弹', SCANNING: '扫描', MINING: '采矿', QUANTUM_NAVIGATION: '量子导航', REFUEL: '加油', SALVAGE: '打捞',
+  IDLE: '待机', ALIGNING: '充能校准中', TRAVELING: '量子航行中', COOLDOWN: '冷却中',
+  FRONT_END: '主菜单', LOADING: '加载中', IN_GAME: '游戏中',
 };
 export const label = (v) => (v == null || v === 'UNSPECIFIED' ? DASH : (ENUM_ZH[v] ?? String(v).replace(/^UNKNOWN_/, '未知 ')));
 const onOff = (b) => (b === true ? '开' : b === false ? '关' : DASH);
@@ -46,7 +49,14 @@ export function formatPilot(snapshot) {
   if (p.gravityG != null) out.push('- 重力 ' + n(p.gravityG, 2) + ' g');
   if (p.pressureAtm != null) out.push('- 气压 ' + n(p.pressureAtm, 2) + ' atm（标度未文档化）');
   if (p.bodyTemperatureC != null) out.push('- 体温 ' + n(p.bodyTemperatureC, 1) + ' °C' + UN);
-  if (p.locomotion || p.crewRole || p.seatName) out.push('- 状态 ' + label(p.locomotion) + (p.crewRole && p.crewRole !== 'UNSPECIFIED' ? ' / ' + label(p.crewRole) : '') + (p.seatName ? ' / 座位 ' + p.seatName : ''));
+  if (p.locomotion || p.crewRole || p.operatorMode || p.seatName) {
+    const parts = [];
+    if (p.locomotion) parts.push(label(p.locomotion));
+    if (p.crewRole && p.crewRole !== 'UNSPECIFIED') parts.push(label(p.crewRole));
+    if (p.operatorMode && p.operatorMode !== 'UNSPECIFIED') parts.push('操作模式 ' + label(p.operatorMode));
+    if (p.seatName) parts.push('座位 ' + p.seatName);
+    out.push('- 状态 ' + parts.join(' / '));
+  }
   const e = p.environment;
   if (e && (e.externalTemperatureC != null || e.breathableAtmosphere != null)) out.push('- 舱外温度 ' + n(e.externalTemperatureC, 1) + ' °C，大气可呼吸 ' + (e.breathableAtmosphere === true ? '是' : e.breathableAtmosphere === false ? '否' : DASH) + (e.ambientRadiationRate != null ? '，辐射 ' + n(e.ambientRadiationRate, 2) + UN : ''));
   return out;
@@ -55,15 +65,29 @@ export function formatPilot(snapshot) {
 export function formatShip(snapshot) {
   const s = snapshot?.ship; if (!s) return ['舰船：当前没有舰船数据（可能不在座位、在地面载具里，或数据尚在加载）。'];
   const out = [];
-  out.push('舰船：' + (s.name ? s.name.replace(/\n/g, ' / ') : DASH) + '（' + (s.className ?? DASH) + '）');
+  out.push('舰船：' + (s.name ? s.name.replace(/\n/g, ' / ') : DASH) + '（' + [s.manufacturer, s.className ?? DASH].filter(Boolean).join(' · ') + '）');
   const fl = s.flight;
   if (s.masterMode) out.push('- 主模式 ' + label(s.masterMode.mode) + (s.masterMode.spooled ? '（已蓄力）' : ''));
-  if (s.landed != null) out.push('- 已着陆 ' + (s.landed ? '是' : '否') + '；起落架 ' + label(s.gear) + '；VTOL ' + label(s.vtol));
+  if (s.masterMode?.mode === 'NAVIGATION' && s.quantumTravel) {
+    const qt = s.quantumTravel;
+    const parts = ['量子航行 ' + label(qt.state)];
+    if (qt.spoolRatio != null) parts.push('充能 ' + pct(qt.spoolRatio * 100));
+    if (qt.calibrationRatio != null) parts.push('校准 ' + pct(qt.calibrationRatio * 100));
+    if (qt.destination && (qt.state === 'ALIGNING' || qt.state === 'TRAVELING')) {
+      parts.push('目标 ' + (qt.destination.displayName || qt.destination.id) + (qt.destination.id && qt.destination.displayName ? '（' + qt.destination.id + '）' : ''));
+    }
+    if (qt.state === 'TRAVELING') {
+      if (qt.etaSeconds != null) parts.push('预计到达 ' + n(qt.etaSeconds, 1) + ' s');
+      if (qt.remainingDistanceM != null) parts.push('剩余距离 ' + n(qt.remainingDistanceM / 1000, 1) + ' km');
+    }
+    out.push('- ' + parts.join('；'));
+  }
+  if (s.landed != null || s.transformation) out.push('- 已着陆 ' + (s.landed ? '是' : s.landed === false ? '否' : DASH) + '；起落架 ' + label(s.gear) + '；VTOL ' + label(s.vtol) + (s.transformation ? '；变形 ' + label(s.transformation) : ''));
   if (fl) {
     out.push('- 速度 ' + msTokmh(fl.speedMps) + (fl.speedMps != null ? '（' + n(fl.speedMps, 2) + ' m/s）' : '') + '；垂直速度 ' + mps(fl.verticalSpeedMps));
     out.push('- 高度 ' + (fl.altitudeM == null ? DASH : n(fl.altitudeM) + ' m') + '；雷达高度 ' + (fl.radarAltitudeM == null ? DASH : n(fl.radarAltitudeM) + ' m') + '；航向 ' + (fl.headingDeg == null ? DASH : n(fl.headingDeg) + '°') + '；大气密度 ' + (fl.atmosphericDensity == null ? DASH : n(fl.atmosphericDensity, 5) + UN));
     out.push('- 氢燃料 ' + pct(fl.hydrogenPct) + '；量子燃料 ' + pct(fl.quantumPct) + UN);
-    out.push('- G 当期 ' + n(fl.gCurrent, 2) + ' / 峰值 ' + n(fl.gMax, 2) + (fl.boost ? '；加力 ' + (fl.boost.engaged ? '启用中' : '未启用') + '，余量 ' + pct((fl.boost.reserves ?? 0) * 100) + '，输出 ' + pct((fl.boost.output ?? 0) * 100) + (fl.boost.critical ? '，余量告急' : '') : ''));
+    out.push('- G 当期 ' + n(fl.gCurrent, 2) + ' / 峰值 ' + n(fl.gMax, 2) + (fl.boost ? '；加力 ' + (fl.boost.engaged ? '启用中' : '未启用') + '，余量 ' + pct(fl.boost.reserves != null ? fl.boost.reserves * 100 : null) + '，输出 ' + pct(fl.boost.output != null ? fl.boost.output * 100 : null) + (fl.boost.critical ? '，余量告急' : '') : ''));
   }
   return out;
 }
@@ -75,7 +99,7 @@ const ANN_ZH = { pwr: 'PWR', wpn: 'WPN', thr: 'THR', shld: 'SHLD', cool: 'COOL',
 export function formatSystems(snapshot) {
   const s = snapshot?.ship; if (!s) return ['系统：当前没有舰船数据。'];
   const out = ['系统与状态：'];
-  if (s.shields) out.push('- 护盾 ' + pct((s.shields.level ?? 0) * 100) + (s.shields.faces?.length ? '；各面 ' + s.shields.faces.map((x) => pct((x ?? 0) * 100)).join(' / ') : '') + '；船体 ' + pct((s.hull ?? 0) * 100));
+  if (s.shields) out.push('- 护盾 ' + pct(s.shields.level != null ? s.shields.level * 100 : null) + (s.shields.faces?.length ? '；各面 ' + s.shields.faces.map((x) => pct(x != null ? x * 100 : null)).join(' / ') : '') + '；船体 ' + pct(s.hull != null ? s.hull * 100 : null));
   if (s.power) out.push('- 供电：' + Object.entries(POWER_ZH).map(([k, v]) => v + ' ' + onOff(s.power[k])).join('，'));
   if (s.annunciators) {
     const lit = Object.entries(s.annunciators).filter(([, v]) => typeof v === 'string' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(v));
@@ -99,6 +123,25 @@ export function formatWeapons(snapshot) {
 export function formatAccount(snapshot) {
   const a = snapshot?.account?.auec;
   return ['账户（按需查询）：aUEC 余额 ' + (Number.isFinite(a) ? a.toLocaleString('en-US') : '本次帧中没有余额数据') + '。余额不会出现在默认摘要、面板或录制中。'];
+}
+
+export function formatGameDebug(snapshot) {
+  const g = snapshot?.game;
+  if (!g) return ['会话与调试：当前没有会话数据。'];
+  const out = ['会话与调试（按需查询）：'];
+  out.push('- 状态 ' + label(g.state) + '；暂停菜单 ' + (g.menuOpen === true ? '打开' : g.menuOpen === false ? '关闭' : DASH) + '；模式 ' + (g.gameMode ?? DASH));
+  const d = g.debug;
+  if (!d) {
+    out.push('- 调试信息：未开启或游戏未上报（需在游戏内打开 “Game Telemetry Debug Info”，默认关闭）。');
+    return out;
+  }
+  out.push('- 客户端：' + n(d.fps, 1) + ' fps，帧时间 ' + n(d.frameTimeMs, 2) + ' ms，主线程 ' + n(d.mainThreadMs, 2) + ' ms，渲染线程 ' + n(d.renderThreadMs, 2) + ' ms' + (d.gpuMs != null ? '，GPU ' + n(d.gpuMs, 2) + ' ms' : ''));
+  if (d.vram) out.push('- 显存：' + n(d.vram.usedMb, 0) + ' / ' + n(d.vram.budgetMb, 0) + ' MiB');
+  if (d.server) out.push('- 服务器：' + n(d.server.fps, 1) + ' fps，最短/最长帧 ' + n(d.server.minFrameTimeMs, 1) + '/' + n(d.server.maxFrameTimeMs, 1) + ' ms，卡顿 ' + n(d.server.hitchCount, 0));
+  if (d.network) out.push('- 网络：ping ' + n(d.network.pingMs, 1) + ' ms，丢包 ' + pct(d.network.packetLossPercent, 2) + '，下行/上行 ' + (d.network.bitsPerSecondIn != null ? n(d.network.bitsPerSecondIn / 1000, 1) : DASH) + '/' + (d.network.bitsPerSecondOut != null ? n(d.network.bitsPerSecondOut / 1000, 1) : DASH) + ' kbps');
+  if (d.universeTimeIso) out.push('- 宇宙时间：' + d.universeTimeIso);
+  if (d.shardName || d.shardId) out.push('- 分片：' + (d.shardName || DASH) + (d.shardId ? '（' + d.shardId + '）' : ''));
+  return out;
 }
 
 export function formatAlerts(alerts) {
@@ -147,7 +190,7 @@ export function formatRecap(rec) {
   if (r.pilot?.heartRateBpm) out.push('- 心率范围 ' + n(r.pilot.heartRateBpm.min, 0) + '–' + n(r.pilot.heartRateBpm.max, 0) + ' bpm' + (r.pilot.healthMin != null ? '；最低生命 ' + n(r.pilot.healthMin) : ''));
   if (r.alerts?.length) out.push('- 告警记录 ' + r.alerts.length + ' 条：' + r.alerts.slice(-8).map((a) => (a.kind === 'cleared' ? '解除 ' : '触发 ') + (ALERT_ZH[a.id] ?? a.id)).join('；'));
   if (r.truncated || r.skippedLines) out.push('- 注意：录制文件不完整，跳过了 ' + r.skippedLines + ' 行无法解析的内容。');
-  out.push('- 不统计位置、目标、击杀、死亡或命中：遥测不提供这些，或本插件不读取。');
+  out.push('- 不统计位置、目标、击杀、死亡或命中：官方接口提供部分位置与角色事件，但本插件尚未读取。');
   return out.join('\n');
 }
 
@@ -174,15 +217,16 @@ export function formatLive(snapshot, status, sections, now = Date.now()) {
     else if (sec === 'systems') lines.push(...formatSystems(snapshot));
     else if (sec === 'weapons') lines.push(...formatWeapons(snapshot));
     else if (sec === 'account') lines.push(...formatAccount(snapshot));
+    else if (sec === 'debug') lines.push(...formatGameDebug(snapshot));
     else if (sec === 'summary') {
       lines.push(...formatShip(snapshot));
       const h = snapshot.pilot?.health;
       if (h) lines.push('- 角色生命 ' + n(h.current) + '/' + n(h.max));
       const st = snapshot.ship;
-      if (st?.shields) lines.push('- 护盾 ' + pct((st.shields.level ?? 0) * 100) + '；船体 ' + pct((st.hull ?? 0) * 100) + '；氢燃料 ' + pct(st.flight?.hydrogenPct) + (st.landed === true ? '；着陆中' : ''));
+      if (st?.shields) lines.push('- 护盾 ' + pct(st.shields.level != null ? st.shields.level * 100 : null) + '；船体 ' + pct(st.hull != null ? st.hull * 100 : null) + '；氢燃料 ' + pct(st.flight?.hydrogenPct) + (st.landed === true ? '；着陆中' : ''));
       const lit = st?.annunciators ? Object.entries(st.annunciators).filter(([, v]) => typeof v === 'string' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(v)) : [];
       lines.push('- 非正常警告灯：' + (lit.length ? lit.map(([k, v]) => ANN_ZH[k] + '=' + label(v)).join('，') : '无'));
-      lines.push('（需要更多字段可用 sections：pilot / ship / systems / weapons / account）');
+      lines.push('（需要更多字段可用 sections：pilot / ship / systems / weapons / debug / account）');
     }
   }
   return lines.join('\n');

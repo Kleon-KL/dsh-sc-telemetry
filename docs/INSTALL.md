@@ -32,12 +32,12 @@ npm install --omit=dev --ignore-scripts
 
 口令来源按以下优先级生效：
 
-1. **面板里保存的口令**（推荐）：打开左侧边栏「SC 遥测」→ 面板顶部 **游戏遥测口令** → 粘贴从游戏里复制来的当前口令 → 点「保存口令」。
-   - 默认勾选「保存到 DSH 凭据」：面板向同源的 `POST /api/sc-telemetry/credential` 发送 `{ action: 'save', passphrase, remember: true }`，Host 校验后调用 **DSH 自己的** `ctx.credentials.set('SC_TELEMETRY_PASSPHRASE', 口令)`。口令由 DSH 存进它管理的凭据文件（`<DSH_HOME>/.credentials.yaml` 的 `refs:`），**插件不直接写该文件**，也不把口令写进 `cordis.patch.yml`、日志、录制或 HTTP 响应。保存后插件立即重新连接，**不需要重启 DSH**。
+1. **面板里保存的口令**（推荐）：打开左侧边栏「SC 遥测」→ 底部箭头切到 **设置 / 调试** 页（`unauthorized` 横幅也提供一键跳转按钮）→ **游戏遥测口令** → 粘贴从游戏里复制来的当前口令 → 点「保存口令」。
+   - 默认勾选「保存到 DSH 凭据」：面板向同源的 `POST /api/sc-telemetry/credential` 发送 `{ action: 'save', passphrase, remember: true }`，Host 校验后调用 **DSH 自己的** `ctx.credentials.set('SC_TELEMETRY_PASSPHRASE', 口令)`。口令由 DSH 存进它管理的凭据文件（`<DSH_HOME>/.credentials.yaml` 的 `refs:`），**插件不直接写该文件**，也不把口令写进 `cordis.patch.yml`、日志、录制或 HTTP 响应。保存新口令后即使当前处于 `live` 状态也会立即取消旧流并用新口令重连，**不需要重启 DSH**。
    - 不勾选「保存到 DSH 凭据」：口令只留在进程内存，来源显示 `memory`，重启 DSH 后需要重新填写。
    - 「清除已存口令」：调用 `ctx.credentials.unset('SC_TELEMETRY_PASSPHRASE')` 并停止使用已存口令；若还配置了环境变量，会回退到环境变量。面板只显示来源（`DSH 凭据` / `环境变量` / `仅本次运行` / `未配置`），不回显口令值。
 2. **DSH 凭据引用** `SC_TELEMETRY_PASSPHRASE`：也可以用 DSH 凭据界面/API 手动写入。插件通过 `ctx.inject(['credentials'])` 拿到凭据服务后调用 `resolve` 读取，并订阅 `credentials/reference-updated`：之后在 DSH 里修改或删除该引用（或凭据文件被 DSH 重载）会自动重新解析并生效，无需重启。
-3. **进程环境变量** `SC_TELEMETRY_PASSPHRASE`：作为没有 DSH 存储值时的后备。必须在启动 DSH 的进程环境里设置；DSH 启动之后才导出的变量不会被看到。没有可写的 DSH 凭据服务时，面板会禁用保存按钮并提示改用环境变量。
+3. **进程环境变量** `SC_TELEMETRY_PASSPHRASE`：作为没有 DSH 存储值时的后备。必须在启动 DSH 的进程环境里设置；DSH 启动之后才导出的变量不会被看到。没有可写的 DSH 凭据服务时，面板会取消勾选并禁用「保存到 DSH 凭据」复选框，但仍保留「保存口令」按钮可用——提交后仅将口令保存在本次运行的进程内存中（`remember: false`）；如需重启后保留，请改用环境变量。
 
 补充：
 - Host 会 `trim()` 口令，只接受可见 ASCII（无空格）、长度 1–1024；校验不通过时候选值不会出现在响应或日志里。口令只作为 gRPC 的 `authorization: Bearer …` 元数据发送给 `127.0.0.1:<port>`。
@@ -47,11 +47,11 @@ npm install --omit=dev --ignore-scripts
 ## 5. 启用后检查
 
 1. DSH 插件列表出现中文标题「星际公民遥测」及说明与图标。
-2. DSH 左侧边栏出现「SC 遥测」入口；点击后在主区域打开只读面板。游戏在菜单或未运行时，面板仍会加载出页头、口令表单与底部说明，状态显示「等待游戏」或「未配置」。
-3. 面板顶部 **游戏遥测口令**：粘贴当前口令 → 保存口令。期望提示「已保存到 DSH 凭据，插件已立即重新连接」，来源显示「DSH 凭据」。若游戏正在运行且口令正确，几秒内状态变为「实时」并显示数据。
+2. DSH 左侧边栏出现「SC 遥测」入口；点击后在主区域打开 6 页 MFD 风格只读面板（底部 `< / >` 箭头切换：`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`）。游戏在菜单或未运行时，面板仍会加载出页头与底栏，状态显示「等待游戏」或「未配置」。
+3. 切到 **设置 / 调试** 页（或点 `unauthorized` 横幅上的跳转按钮）→ **游戏遥测口令**：粘贴当前口令 → 保存口令。若可用 DSH 凭据服务，期望提示「已保存到 DSH 凭据，插件已立即重新连接」，来源显示「DSH 凭据」（否则仅内存保存并提示重启后需重填）。若游戏正在运行且口令正确，几秒内状态变为「实时」并显示数据。
 4. 在会话里调用 `sc_status`：游戏运行时应为 `live`；游戏在菜单时应为 `connecting`/`waiting`。
-5. 调用 `sc_live`：返回中文舰况摘要；`sections: ['pilot']` 等可分开查看。
-6. 如需录制，让助手调用 `sc_record`（`action=start`，可带标签）开始本地录制，数秒后 `action=stop`；`action=list` 取 id，再 `sc_recap` 生成复盘。
+5. 调用 `sc_live`：返回中文舰况摘要；可选 `sections` 为 `pilot` / `ship` / `systems` / `weapons` / `account` / `debug`。如需查看游戏会话与调试信息，在 **设置 / 调试** 页手动展开并开启调试显示（同时需在游戏内开启 “Game Telemetry Debug Info”，默认折叠且关闭）。
+6. 如需录制，让助手调用 `sc_record`（`action=start`，可带安全 ASCII 或中文标签）开始本地录制，数秒后 `action=stop`；`action=list` 取 id，再 `sc_recap` 生成复盘。
 7. 在游戏里切换座位或退出游戏：面板应切到等待/过期；活动告警清空。
 
 ## 6. 停用与卸载

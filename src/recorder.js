@@ -1,17 +1,16 @@
 /** Local-only recorder (gzip JSONL) and recap statistics. No raw frames, no credentials, no balances. */
 
-import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
-import { finished } from 'node:stream/promises';
+import { createReadStream, createWriteStream, existsSync } from 'node:fs';
+import { mkdir, readdir, stat } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
-import { gunzipSync, createGunzip, createGzip } from 'node:zlib';
-import { Readable } from 'node:stream';
+import { createGunzip, createGzip } from 'node:zlib';
 import { publicSnapshot } from './normalize.js';
 
 export const RECORD_SCHEMA = 1;
 export const RECORD_EXT = '.jsonl.gz';
 const SAMPLE_INTERVAL_MS = 1000;
 const MAX_RECAP_BYTES = 256 * 1024 * 1024;
+const MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
 
 export function recordingsDir(dataDir) { return join(dataDir, 'recordings'); }
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -33,6 +32,7 @@ export class Recorder {
     this.dir = recordingsDir(dataDir);
     this.log = log;
     this.session = null;
+    this._starting = false;
   }
 
   get recording() { return !!this.session; }
@@ -42,23 +42,29 @@ export class Recorder {
   }
 
   async start({ label = '', now = Date.now(), firstSnapshot = null } = {}) {
-    if (this.session) return { ok: false, code: 'already-recording', message: 'A recording is already running.', file: this.session.file };
-    await mkdir(this.dir, { recursive: true });
-    const lbl = safeLabel(label);
-    const base = 'sc-' + localStamp(new Date(now)) + (lbl ? '-' + lbl : '');
-    let file = join(this.dir, base + RECORD_EXT), n = 1;
-    while (existsSync(file)) file = join(this.dir, base + '-' + (++n) + RECORD_EXT);
-    const stream = createWriteStream(file, { flags: 'wx', mode: 0o600 });
-    await new Promise((res, rej) => { stream.once('open', res); stream.once('error', rej); });
-    const gz = createGzip();
-    gz.pipe(stream);
-    gz.on('error', (e) => this.log('record compression failed: ' + e.message));
-    stream.on('error', (e) => this.log('record write failed: ' + e.message));
-    const startedAt = now;
-    this.session = { file, stream, gz, startedAt, lastSampleAt: -Infinity, samples: 0, gapStartedAt: null, closed: false };
-    this._line({ type: 'header', schema: RECORD_SCHEMA, app: 'dsh-sc-telemetry', startedAt: new Date(startedAt).toISOString(), sampleIntervalMs: SAMPLE_INTERVAL_MS, redaction: 'normalized; no balance, credentials or raw frames' });
-    if (firstSnapshot) this.sample(firstSnapshot, now);
-    return { ok: true, file, startedAt: new Date(startedAt).toISOString() };
+    if (this.session || this._starting) return { ok: false, code: 'already-recording', message: 'A recording is already running.', file: this.session?.file ?? null };
+    this._starting = true;
+    let stream = null;
+    try {
+      await mkdir(this.dir, { recursive: true });
+      const lbl = safeLabel(label);
+      const base = 'sc-' + localStamp(new Date(now)) + (lbl ? '-' + lbl : '');
+      let file = join(this.dir, base + RECORD_EXT), n = 1;
+      while (existsSync(file)) file = join(this.dir, base + '-' + (++n) + RECORD_EXT);
+      stream = createWriteStream(file, { flags: 'wx', mode: 0o600 });
+      await new Promise((res, rej) => { stream.once('open', res); stream.once('error', rej); });
+      const gz = createGzip();
+      gz.pipe(stream);
+      gz.on('error', (e) => this.log('record compression failed: ' + e.message));
+      stream.on('error', (e) => this.log('record write failed: ' + e.message));
+      const startedAt = now;
+      this.session = { file, stream, gz, startedAt, lastSampleAt: -Infinity, samples: 0, gapStartedAt: null, closed: false };
+      this._line({ type: 'header', schema: RECORD_SCHEMA, app: 'dsh-sc-telemetry', startedAt: new Date(startedAt).toISOString(), sampleIntervalMs: SAMPLE_INTERVAL_MS, redaction: 'normalized; no balance, credentials or raw frames' });
+      if (firstSnapshot) this.sample(firstSnapshot, now);
+      return { ok: true, file, startedAt: new Date(startedAt).toISOString() };
+    } finally {
+      this._starting = false;
+    }
   }
 
   _line(obj) {
@@ -132,108 +138,230 @@ export class Recorder {
 
   /** Resolve a caller-supplied recording id strictly inside recordingsDir. */
   resolveId(id) {
-    if (typeof id !== 'string' || !/^[a-z0-9_-]+$/i.test(id) || id.includes('..')) return null;
+    if (typeof id !== 'string' || !/^[a-z0-9_\-\u4e00-\u9fff]+$/i.test(id) || id.includes('..')) return null;
     const file = join(this.dir, id + RECORD_EXT);
     return isInside(this.dir, file) ? file : null;
   }
 
-  async readEvents(id) {
+  async _resolveTarget(id) {
     let target = id ? this.resolveId(id) : null;
+    let resolvedId = id ?? null;
     if (!id) {
       const rows = await this.list();
       if (!rows.length) return { ok: false, code: 'no-recordings', message: 'No recordings found.' };
       target = join(this.dir, rows[0].name);
-      id = rows[0].id;
+      resolvedId = rows[0].id;
     }
     if (!target || !existsSync(target)) return { ok: false, code: 'not-found', message: 'Recording not found.' };
+    if (this.session && resolve(target) === resolve(this.session.file)) {
+      return { ok: false, code: 'recording-active', message: 'Recording is still in progress. Stop the recording before generating a recap.' };
+    }
     const st = await stat(target);
+    if (st.size === 0) return { ok: false, code: 'corrupt', message: 'Recording file is empty.' };
     if (st.size > MAX_RECAP_BYTES) return { ok: false, code: 'too-large', message: 'Recording is larger than the recap limit.' };
-    let text;
-    try { text = gunzipSync(await readFile(target)).toString('utf8'); }
-    catch (e) {
-      try { text = await gunzipPartial(await readFile(target)); }
-      catch { return { ok: false, code: 'corrupt', message: 'Recording could not be read as gzip JSONL.' }; }
-    }
-    const lines = text.split(String.fromCharCode(10));
+    return { ok: true, id: resolvedId, target };
+  }
+
+  async streamEvents(id, onEvent) {
+    const loc = await this._resolveTarget(id);
+    if (!loc.ok) return loc;
+    let skipped = 0, header = null, lineIndex = 0;
+    const res = await streamRecordLines(loc.target, {
+      maxUncompressedBytes: MAX_UNCOMPRESSED_BYTES,
+      onLine: (raw) => {
+        const ln = raw.trim();
+        const idx = lineIndex++;
+        if (!ln) return;
+        try {
+          const o = JSON.parse(ln);
+          if (idx === 0 && o.type === 'header') { header = o; onEvent({ kind: 'header', event: o }); }
+          else onEvent({ kind: 'event', event: o });
+        } catch {
+          skipped++;
+        }
+      },
+    });
+    if (!res.ok) return { ok: false, code: 'corrupt', message: 'Recording could not be read as gzip JSONL.' };
+    const truncated = res.gunzipError || res.limitExceeded || skipped > 0;
+    return { ok: true, id: loc.id, file: loc.target, header, skippedLines: skipped, truncated };
+  }
+
+  async readEvents(id) {
     const events = [];
-    let skipped = 0, header = null;
-    for (let i = 0; i < lines.length; i++) {
-      const ln = lines[i].trim(); if (!ln) continue;
-      try { const o = JSON.parse(ln); if (i === 0 && o.type === 'header') header = o; else events.push(o); }
-      catch { skipped++; }
-    }
-    return { ok: true, id, file: target, header, events, skippedLines: skipped, truncated: skipped > 0 };
+    const r = await this.streamEvents(id, ({ kind, event }) => {
+      if (kind === 'event') events.push(event);
+    });
+    if (!r.ok) return r;
+    return { ...r, events };
   }
 }
 
-/** Best-effort partial inflate for a stream cut without its gzip trailer. */
-async function gunzipPartial(buf) {
-  return new Promise((resolve_, reject) => {
-    const chunks = [];
+/** Single-pass streaming gunzip line reader. Detects truncated/corrupt streams and enforces an uncompressed byte cap. */
+function streamRecordLines(target, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYTES, onLine } = {}) {
+  return new Promise((resolve_) => {
+    let settled = false;
+    let totalBytes = 0;
+    let gunzipError = false;
+    let limitExceeded = false;
+    let remainder = '';
+    const src = createReadStream(target);
     const gz = createGunzip();
-    gz.on('data', (c) => chunks.push(c));
-    gz.on('end', () => resolve_(Buffer.concat(chunks).toString('utf8')));
-    gz.on('error', () => { if (chunks.length) resolve_(Buffer.concat(chunks).toString('utf8')); else reject(new Error('gunzip failed')); });
-    Readable.from([buf]).pipe(gz);
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      if (remainder) { try { onLine?.(remainder); } catch { /* ignore */ } remainder = ''; }
+      resolve_({ ok, gunzipError, limitExceeded, totalBytes });
+    };
+    const handleChunk = (chunk) => {
+      totalBytes += chunk.length;
+      if (totalBytes > maxUncompressedBytes) {
+        limitExceeded = true;
+        src.destroy();
+        gz.destroy();
+        finish(true);
+        return;
+      }
+      remainder += chunk.toString('utf8');
+      let nl;
+      while ((nl = remainder.indexOf('\n')) !== -1) {
+        const line = remainder.slice(0, nl);
+        remainder = remainder.slice(nl + 1);
+        onLine?.(line);
+      }
+    };
+    gz.on('data', handleChunk);
+    gz.on('end', () => finish(true));
+    gz.on('error', () => {
+      gunzipError = true;
+      finish(totalBytes > 0);
+    });
+    src.on('error', () => {
+      gunzipError = true;
+      finish(totalBytes > 0);
+    });
+    src.pipe(gz);
   });
 }
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
-function rangeOf(values) {
-  let lo = null, hi = null;
-  for (const v of values) { if (!num(v)) continue; if (lo == null || v < lo) lo = v; if (hi == null || v > hi) hi = v; }
-  return lo == null ? null : { min: lo, max: hi };
+function updateRange(range, v) {
+  if (!num(v)) return range;
+  if (!range) return { min: v, max: v };
+  if (v < range.min) range.min = v;
+  if (v > range.max) range.max = v;
+  return range;
 }
-function avg(values) { let s = 0, n = 0; for (const v of values) if (num(v)) { s += v; n++; } return n ? s / n : null; }
 const WARNING_STATES = new Set(['', 'NOMINAL', 'OFF', 'UNSPECIFIED']);
 
-/** Build a pure summary from parsed events. */
-export function buildRecap(parsed) {
-  const { header, events = [], skippedLines = 0, id = null } = parsed;
-  const samples = events.filter((e) => e.type === 'sample' && e.snapshot && typeof e.at === 'string');
-  const alerts = events.filter((e) => e.type === 'alert');
-  const gaps = events.filter((e) => e.type === 'gap');
-  const first = samples[0], last = samples[samples.length - 1];
-  const startMs = Date.parse(header?.startedAt ?? samples[0]?.at ?? '');
-  const endMs = Date.parse(last?.at ?? '');
-  const durationS = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? Math.round((endMs - startMs) / 1000) : null;
-  const f = (s) => s?.snapshot?.ship?.flight ?? null;
-  const shipSnapshots = samples.map((s) => s.snapshot?.ship).filter(Boolean);
-  const pilotSnapshots = samples.map((s) => s.snapshot?.pilot).filter(Boolean);
+function createRecapAccumulator() {
+  const ships = new Set();
+  const roles = new Set();
   const warnings = {};
-  for (const s of shipSnapshots) for (const [k, v] of Object.entries(s.annunciators ?? {})) if (typeof v === 'string' && !WARNING_STATES.has(v)) warnings[k] = (warnings[k] ?? 0) + 1;
-  const lowShield = samples.map((s) => s.snapshot?.ship?.shields?.level).filter(num);
-  const fuel = samples.map((s) => f(s)?.hydrogenPct).filter(num);
-  const qfuel = samples.map((s) => f(s)?.quantumPct).filter(num);
-  const hull = samples.map((s) => s.snapshot?.ship?.hull).filter(num).map((x) => x * 100);
-  const speed = samples.map((s) => f(s)?.speedMps).filter(num);
-  const g = samples.map((s) => f(s)?.gCurrent).filter(num);
-  const gMax = samples.map((s) => f(s)?.gMax).filter(num);
-  const alt = samples.map((s) => f(s)?.altitudeM).filter(num);
-  const ships = [...new Set(shipSnapshots.map((s) => s.className || s.name).filter(Boolean))];
-  const roles = [...new Set(samples.map((s) => s.snapshot?.pilot?.crewRole).filter(Boolean))];
-  const health = pilotSnapshots.map((p) => p.health?.current).filter(num);
+  const alerts = [];
+  let header = null;
+  let firstAt = null;
+  let lastAt = null;
+  let sampleCount = 0;
+  let gapCount = 0;
+  let speedRange = null, speedSum = 0, speedN = 0;
+  let gRange = null, gMaxRange = null, altRange = null;
+  let minShield = null, minHull = null;
+  let fuelRange = null, qfuelRange = null;
+  let usedHydrogenPp = 0, hasFuelDrop = false;
+  let prevFuel = null, prevShipKey = null;
+  let hasPilot = false, healthMin = null, hrRange = null;
+
   return {
-    schema: 1, id, file: parsed.file ?? null, truncated: skippedLines > 0,
-    skippedLines, start: header?.startedAt ?? first?.at ?? null, end: last?.at ?? null,
-    durationS, samples: samples.length, gaps: gaps.length,
-    alerts: alerts.map((a) => ({ id: a.id, kind: a.kind, severity: a.severity, at: a.at ?? a.until ?? a.since ?? null })),
-    ships, crewRoles: roles,
-    speedMps: rangeOf(speed), avgSpeedMps: avg(speed),
-    gCurrent: rangeOf(g), gMaxReported: rangeOf(gMax),
-    altitudeM: rangeOf(alt),
-    minShieldPct: lowShield.length ? Math.min(...lowShield) * 100 : null,
-    hydrogenPct: rangeOf(fuel),
-    usedHydrogenPp: fuel.length >= 2 ? fuel[0] - fuel[fuel.length - 1] : null,
-    quantumPct: rangeOf(qfuel),
-    minHullPct: hull.length ? Math.min(...hull) : null,
-    warningSampleCounts: warnings,
-    pilot: pilotSnapshots.length ? { healthMin: health.length ? Math.min(...health) : null, heartRateBpm: rangeOf(pilotSnapshots.map((p) => p.heartRateBpm).filter(num)) } : null,
-    note: 'Derived only from the local recording of documented telemetry fields. No position, target, kill, death or hit inference.',
+    pushHeader(h) { header = h; },
+    pushEvent(e) {
+      if (!e || typeof e !== 'object') return;
+      if (e.type === 'gap') { gapCount++; return; }
+      if (e.type === 'alert') { alerts.push({ id: e.id, kind: e.kind, severity: e.severity, at: e.at ?? e.until ?? e.since ?? null }); return; }
+      if (e.type !== 'sample' || !e.snapshot || typeof e.at !== 'string') return;
+      sampleCount++;
+      if (firstAt == null) firstAt = e.at;
+      lastAt = e.at;
+      const ship = e.snapshot.ship;
+      const fl = ship?.flight ?? null;
+      const pilot = e.snapshot.pilot;
+      if (ship) {
+        const shipKey = ship.className || ship.name || null;
+        if (shipKey) ships.add(shipKey);
+        for (const [k, v] of Object.entries(ship.annunciators ?? {})) {
+          if (typeof v === 'string' && !WARNING_STATES.has(v)) warnings[k] = (warnings[k] ?? 0) + 1;
+        }
+        if (num(ship.shields?.level)) minShield = minShield == null ? ship.shields.level : Math.min(minShield, ship.shields.level);
+        if (num(ship.hull)) { const hPct = ship.hull * 100; minHull = minHull == null ? hPct : Math.min(minHull, hPct); }
+        if (fl) {
+          if (num(fl.speedMps)) { speedRange = updateRange(speedRange, fl.speedMps); speedSum += fl.speedMps; speedN++; }
+          gRange = updateRange(gRange, fl.gCurrent);
+          gMaxRange = updateRange(gMaxRange, fl.gMax);
+          altRange = updateRange(altRange, fl.altitudeM);
+          fuelRange = updateRange(fuelRange, fl.hydrogenPct);
+          qfuelRange = updateRange(qfuelRange, fl.quantumPct);
+          if (num(fl.hydrogenPct)) {
+            if (prevFuel != null && prevShipKey === shipKey && fl.hydrogenPct < prevFuel) {
+              usedHydrogenPp += prevFuel - fl.hydrogenPct;
+              hasFuelDrop = true;
+            }
+            prevFuel = fl.hydrogenPct;
+            prevShipKey = shipKey;
+          }
+        }
+      }
+      if (pilot) {
+        hasPilot = true;
+        if (pilot.crewRole) roles.add(pilot.crewRole);
+        if (num(pilot.health?.current)) healthMin = healthMin == null ? pilot.health.current : Math.min(healthMin, pilot.health.current);
+        hrRange = updateRange(hrRange, pilot.heartRateBpm);
+      }
+    },
+    finish({ id = null, file = null, skippedLines = 0, truncated = false } = {}) {
+      const startIso = header?.startedAt ?? firstAt ?? null;
+      const startMs = Date.parse(startIso ?? '');
+      const endMs = Date.parse(lastAt ?? '');
+      const durationS = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? Math.round((endMs - startMs) / 1000) : null;
+      return {
+        schema: 1, id, file, truncated: truncated || skippedLines > 0,
+        skippedLines, start: startIso, end: lastAt,
+        durationS, samples: sampleCount, gaps: gapCount,
+        alerts,
+        ships: [...ships], crewRoles: [...roles],
+        speedMps: speedRange, avgSpeedMps: speedN ? speedSum / speedN : null,
+        gCurrent: gRange, gMaxReported: gMaxRange,
+        altitudeM: altRange,
+        minShieldPct: minShield == null ? null : minShield * 100,
+        hydrogenPct: fuelRange,
+        usedHydrogenPp: hasFuelDrop ? usedHydrogenPp : (sampleCount >= 2 && fuelRange ? 0 : null),
+        quantumPct: qfuelRange,
+        minHullPct: minHull,
+        warningSampleCounts: warnings,
+        pilot: hasPilot ? { healthMin, heartRateBpm: hrRange } : null,
+        note: 'Derived only from the local recording of documented telemetry fields. No position, target, kill, death or hit inference (official API exposes some location/actor events, not read by this plugin).',
+      };
+    },
   };
 }
 
+/** Build a pure summary from parsed events. */
+export function buildRecap(parsed) {
+  const { header = null, events = [], skippedLines = 0, id = null, file = null, truncated = false } = parsed ?? {};
+  const acc = createRecapAccumulator();
+  if (header) acc.pushHeader(header);
+  for (const e of events) acc.pushEvent(e);
+  return acc.finish({ id, file, skippedLines, truncated: truncated || skippedLines > 0 });
+}
+
 export async function recapRecording(recorder, id) {
+  if (typeof recorder.streamEvents === 'function') {
+    const acc = createRecapAccumulator();
+    const res = await recorder.streamEvents(id, ({ kind, event }) => {
+      if (kind === 'header') acc.pushHeader(event);
+      else acc.pushEvent(event);
+    });
+    if (!res.ok) return res;
+    return { ok: true, recap: acc.finish({ id: res.id, file: res.file, skippedLines: res.skippedLines, truncated: res.truncated }) };
+  }
   const parsed = await recorder.readEvents(id);
   if (!parsed.ok) return parsed;
   return { ok: true, recap: buildRecap(parsed) };

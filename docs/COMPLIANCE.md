@@ -8,7 +8,8 @@
 
 - 通过 Star Citizen **游戏自带的本地遥测服务**（`127.0.0.1:2942`，本机 gRPC）读取**当前玩家自己的**角色与舰船状态。
 - 在 DSH 中把读数整理成文字；在 DSH 侧边栏显示只读面板；可选地把归一化快照录到本机并用它生成复盘统计。
-- 所有输出都来自公开社区还原的字段（`Wild-Knight-Squadron/sc-telemetry` 的 `src/sc_telemetry/wire.py`，MIT；见 [../NOTICE.md](../NOTICE.md)），未知字段在解码时丢弃。
+- 字段映射对齐 **Star Citizen 5.0 官方 Telemetry SDK schema**（`developers.robertsspaceindustries.com`，仅实现只读子集，不分发官方 `.proto` 或生成桩），未映射/未启用字段在解码时丢弃。早期原型曾参考 `Wild-Knight-Squadron/sc-telemetry` 的 MIT 字段表（见 [../NOTICE.md](../NOTICE.md)）。
+- **官方背景（2026-12-20 更新）**：Star Citizen 5.0 起 CIG 已正式发布 Telemetry API、SDK 与官方 StarDeck。官方公告 [Introducing Telemetry & StarDeck](https://robertsspaceindustries.com/en/comm-link/transmission/21500-Introducing-Telemetry-StarDeck) 写明 Telemetry 既可让外部应用读取实时游戏状态，也可由外部应用/硬件**触发玩家按键等价的动作**（“Send the same in-game actions a player triggers with a key, such as landing gear or lights. Combat actions are excluded.”），并称 StarDeck 是 CIG 与 Elgato/Corsair 合作的 Stream Deck 插件；开发者入口为 [developers.robertsspaceindustries.com](https://developers.robertsspaceindustries.com/)。本插件只实现官方 Telemetry 的**读取**部分；位置、任务、角色事件（含死亡）等官方字段目前尚未读取，`GameDebugInfo`（含分片信息）默认折叠且关闭、也不进入录制。
 
 ## 2. 明确不做（与代码一一对应）
 
@@ -24,8 +25,8 @@
 ## 3. 用户需知的边界
 
 - **非官方**：与 Cloud Imperium Games、Roberts Space Industries 无关联；未获其背书。
-- **未公开接口**：游戏遥测接口不是公开文档化的 API；游戏更新可能改变字段或直接失效。失效时表现为等待、`incompatible` 或字段变空，不会编造数据。
-- **遵守条款**：使用本插件即表示你自行确认使用方式符合 RSI/CIG 当时有效的服务条款。请查阅 [RSI Terms of Service](https://robertsspaceindustries.com/en/tos) 中 Rules of Conduct 关于 “auto”/“macro”/cheat utility、未授权修改、利用未记录特性/漏洞等行为的限制。本插件只做只读展示与本地统计，不提供法律结论，也不保证任何账号安全结果；是否使用由你自行判断，不确定就先停用。
+- **官方 Telemetry API 与本插件的关系**：官方提供读取和“由玩家触发游戏内动作”的写入两部分；本插件只读取，不调用官方动作接口，也不使用 `TriggerGameAction`/`ListTriggerableActions`。本插件按 Star Citizen 5.0 官方 Telemetry SDK schema 的字段号、线类型与枚举实现只读子集，不分发官方 `.proto` 或生成桩；后续游戏版本若调整 schema，失效时表现为等待、`incompatible` 或字段变空，不会编造数据。官方 Telemetry 文档/入口可能随版本调整，请以 RSI 官方当时页面为准。
+- **遵守条款**：使用本插件即表示你自行确认使用方式符合 RSI/CIG 当时有效的服务条款。[RSI Terms of Service](https://robertsspaceindustries.com/en/tos/60) 的 Rules of Conduct 禁止使用或传播 “auto” 软件、“macro” 软件或其它 cheat utility，也禁止未授权修改、利用未记录特性/漏洞等。官方发布玩家可触发动作的 Telemetry 写接口，是为了给 Stream Deck、座舱面板等外设提供与按键等价的**玩家发起**输入；这不等于允许让程序替玩家自动操作。本插件只做只读展示与本地统计，不实现任何动作，也不提供法律结论、不保证账号安全结果；是否使用由你自行判断，不确定就先停用。
 - **关于 DSH 模型**：插件本身零上传。但助手调用 `sc_live` 等工具时，工具结果会进入当前 DSH 会话，由 DSH 按其自身配置处理——这是 DSH 的正常会话机制，不是本插件发起的网络请求。是否允许或接受取决于你对 DSH 的使用设置。
 - **非医疗/竞技工具**：心率、G 值等只是游戏读数，不构成建议；告警有去抖并可漏报，不能替代游戏内 HUD。
 - **口令保密**：不要把 Game Telemetry 口令写进代码、插件配置、录制文件或提交到仓库；如口令曾暴露，请在游戏设置中立即重新生成。
@@ -35,9 +36,9 @@
 | 数据 | 位置 / 生命周期 | 内容 |
 |---|---|---|
 | 口令（`SC_TELEMETRY_PASSPHRASE`） | DSH 插件进程内存；可选存入 **DSH 自己的** 凭据（`<DSH_HOME>/.credentials.yaml` 的 `refs:`，由 DSH 管理、权限归用户），来源还可为进程环境变量。用户在面板点「保存口令」时，插件调用 DSH 的 `ctx.credentials.set()` 由 DSH 写盘，不直接写该文件；**插件不写进自己的配置、录制、日志或任何 HTTP 响应，面板不回显值** | 只用于 gRPC `authorization: Bearer` 元数据 |
-| 实时快照 | 内存，最新一帧；断流 3 秒后丢弃 | 归一化舰船/角色字段；余额只在显式 `sc_live(sections=["account"])` 调用时返回 |
-| 趋势历史 | 内存，`historyMinutes`（默认 15 分钟）窗口，最多 1 次/秒；插件卸载即清空 | 无余额、无坐标、无原始包 |
-| 录制（仅显式开启） | `<DSH_HOME>/sc-telemetry/recordings/sc-*.jsonl.gz`；用户 `stop` 结束；卸载时自动补写结束记录并保留文件 | gzip 的 JSONL：头记录（格式版本）、脱敏样本（1 次/秒）、断流间隙、告警状态变化、结束记录；**不含口令、余额、原始 protobuf 或未知字段** |
+| 实时快照 | 内存，最新一帧（按子帧域合并）；断流 3 秒后丢弃 | 归一化舰船/角色/武备/会话字段；余额只在显式 `sc_live(sections=["account"])` 调用时返回；`game.debug`（含分片信息）只在显式 `sc_live(sections=["debug"])` 或用户在面板手动展开并开启调试视图（请求 `?debug=1`）时返回 |
+| 趋势历史 | 内存，`historyMinutes`（默认 15 分钟）窗口，最多 1 次/秒；插件卸载即清空 | 无余额、无坐标、无调试/分片信息、无原始包 |
+| 录制（仅显式开启） | `<DSH_HOME>/sc-telemetry/recordings/sc-*.jsonl.gz`；用户 `stop` 结束；卸载时自动补写结束记录并保留文件 | gzip 的 JSONL：头记录（格式版本）、脱敏样本（1 次/秒）、断流间隙、告警状态变化、结束记录；**不含口令、余额、调试/分片信息、原始 protobuf 或未知字段** |
 | 访问日志 | 插件不写访问日志；`ctx.logger.warn` 只给错误类别/脱敏信息，输出前会去掉口令字符串 | — |
 
 默认位置：Windows 下 `C:\Users\<用户>\.dsh\sc-telemetry\`（或 `DSH_HOME`），可在插件配置 `dataDir` 修改。插件不写入游戏目录。
@@ -54,4 +55,4 @@
 
 ## 6. English Summary
 
-Read-only local telemetry for the current player only. No game input, no actions RPCs, no macros/automation, no memory reading, no cheat bypass, no squad/fleet aggregation or relay, no upload or cloud sync. The only network peer is loopback `127.0.0.1`. The panel's data endpoints are read-only GET/HEAD; the sole write is the user-submitted passphrase form, which asks DSH's own credential service to store the passphrase locally (or keeps it in process memory for this run) and never returns or logs it. Recordings are opt-in, gzip JSONL with normalized snapshots only (no passphrase, wallet balance, raw frames or unknown fields). Unofficial, not affiliated with CIG/RSI; the interface is undocumented and may change. Tool results enter the DSH conversation through DSH's own configuration; the plugin performs no upload. The Chinese sections above are the authoritative statement.
+Read-only local telemetry for the current player only. No game input, no actions RPCs, no macros/automation, no memory reading, no cheat bypass, no squad/fleet aggregation or relay, no upload or cloud sync. The only network peer is loopback `127.0.0.1`. The panel's data endpoints are read-only GET/HEAD; the sole write is the user-submitted passphrase form, which asks DSH's own credential service to store the passphrase locally (or keeps it in process memory for this run) and never returns or logs it. Recordings are opt-in, gzip JSONL with normalized snapshots only (no passphrase, wallet balance, debug/shard info, raw frames or unknown fields). Unofficial, not affiliated with or endorsed by CIG/RSI. Since Star Citizen 5.0, CIG has officially released the Telemetry API, SDK and StarDeck; the official API has a read side and a player-triggered action side (combat actions excluded), but this plugin implements only a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema (no `.proto` or generated stubs shipped), never calls `TriggerGameAction`/`ListTriggerableActions`, and does not yet read location, contract, or actor event (including death) fields. `GameDebugInfo` is collapsed and disabled by default in the panel (fetched via `?debug=1` only when manually enabled) and stripped from recordings. The RSI Terms of Service prohibit auto/macro/cheat utilities; an official action channel for player-initiated hardware input is not a licence for automation. Tool results enter the DSH conversation through DSH's own configuration; the plugin performs no upload. The Chinese sections above are the authoritative statement.
