@@ -33,6 +33,8 @@ See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) and [docs/LIMITATIONS.md](docs/LIMI
 
 ## Installation and configuration
 
+**Recommended:** install from the prebuilt `.tgz` attached to each [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases). It already contains all dependencies, so no `npm install` or build-script approval is needed. Installing from source with pnpm 11 fails with `ERR_PNPM_IGNORED_BUILDS` because a transitive dependency (`protobufjs`) has a `postinstall` script; if you install from source, use `npm install --omit=dev --ignore-scripts`.
+
 See [docs/INSTALL.md](docs/INSTALL.md): installing dependencies, adding the plugin to DSH, passphrase setup (panel form, DSH credentials or the `SC_TELEMETRY_PASSPHRASE` environment variable), config options, post-install checks and uninstalling.
 
 Version history (in Chinese): [docs/CHANGELOG.md](docs/CHANGELOG.md).

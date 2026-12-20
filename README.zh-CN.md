@@ -31,6 +31,8 @@ Star Citizen 本机遥测的 **DeepSeek Harness (DSH) 只读插件**：中文实
 
 ## 安装与配置
 
+**推荐**用每个 [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附带的预构建 `.tgz` 安装：里面已带好全部依赖，不需要 `npm install`，也不需要批准构建脚本。用 pnpm 11 从源码安装会因间接依赖 `protobufjs` 的 `postinstall` 脚本以 `ERR_PNPM_IGNORED_BUILDS` 失败；如从源码安装，请用 `npm install --omit=dev --ignore-scripts`。
+
 详见 [docs/INSTALL.md](docs/INSTALL.md)：依赖安装、添加到 DSH、口令配置（面板表单、DSH 凭据或环境变量 `SC_TELEMETRY_PASSPHRASE`）、配置项、启用后检查与卸载。
 
 版本更新记录见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。

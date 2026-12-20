@@ -10,9 +10,29 @@
 - DSH 0.3.0-rc.4 或兼容版本（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`）。
 - Node.js >= 20。
 
-## 2. 依赖
+## 2. 获取插件与依赖
 
-插件只有 `@grpc/grpc-js` 一个运行时依赖（`^1.14.7`），纯 JS、无本地编译。在插件目录中安装：
+插件只有 `@grpc/grpc-js` 一个运行时依赖（`^1.14.7`），纯 JS、无本地编译。但它间接依赖的 `protobufjs` 带有 `postinstall` 脚本：用 pnpm 11 从源码安装时会以 `ERR_PNPM_IGNORED_BUILDS` 失败，并会让同一个 DSH profile 里之后的插件安装也失败。所以推荐用方式 A。
+
+### 方式 A：GitHub Release 预构建包（推荐）
+
+每个 [Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 都附有一个 `dsh-sc-telemetry-<版本>.tgz`，里面已经带好全部依赖（`node_modules`），不需要再运行 `npm install`，也不会触发构建脚本。以 v0.2.0 为例，在 PowerShell 中：
+
+```powershell
+mkdir $HOME\dsh-plugins\dsh-sc-telemetry-0.2.0
+cd $HOME\dsh-plugins\dsh-sc-telemetry-0.2.0
+Invoke-WebRequest https://github.com/Kleon-KL/dsh-sc-telemetry/releases/download/v0.2.0/dsh-sc-telemetry-0.2.0.tgz -OutFile dsh-sc-telemetry-0.2.0.tgz
+Get-FileHash dsh-sc-telemetry-0.2.0.tgz -Algorithm SHA256
+tar -xzf dsh-sc-telemetry-0.2.0.tgz
+```
+
+- `Get-FileHash` 输出的值应与该 Release 说明里写的 SHA-256 一致（v0.2.0 为 `de974d91a57f9106b46a100ea42bd57354e69de29027d081b156700d8b880e8b`，PowerShell 显示为大写，比对时不区分大小写）；不一致就不要安装。
+- 解压后得到 `package` 文件夹，它就是第 3 步要选的**插件目录**（例如 `$HOME\dsh-plugins\dsh-sc-telemetry-0.2.0\package`）。目录可以放在任何位置，安装后不要删除或移动它。
+- 其他版本把命令里的两处 `0.2.0` 换成对应版本号即可。
+
+### 方式 B：从源码
+
+克隆仓库或下载源码后，在插件目录中安装依赖。必须带 `--ignore-scripts`：
 
 ```powershell
 cd <插件目录>
@@ -21,7 +41,7 @@ npm install --omit=dev --ignore-scripts
 
 ## 3. 安装
 
-以下二选一：
+以下二选一（`<插件绝对路径>` 是第 2 步得到的插件目录）：
 
 - 在 DSH 会话里调用 `plugin_manager`：`action: install_bundle`，`target: <插件绝对路径>`。
 - 或在 DSH 界面 **Plugins → Add plugin** 选择本地插件目录 `<插件绝对路径>`。
