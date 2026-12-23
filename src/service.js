@@ -1,8 +1,8 @@
 /** Single owner of the gRPC stream, normalized snapshot, alerts, history and recorder. */
 
-import grpc from '@grpc/grpc-js';
+import grpc from './grpc-client.js';
 import { EventEmitter } from 'node:events';
-import { decodeStreamResponse } from './codec.js';
+import { decodeStreamResponse, WIRE_FIELDS } from './codec.js';
 import { normalizeFrame, publicSnapshot, ownerKey, STALE_AFTER_MS } from './normalize.js';
 import { AlertTracker, DEFAULT_THRESHOLDS } from './alerts.js';
 import { History, DEFAULT_HISTORY_MINUTES } from './sampler.js';
@@ -77,6 +77,7 @@ export class TelemetryService extends EventEmitter {
     this._staleTimer = null;
     this._wanted = false;
     this._disposed = false;
+    this._disposePromise = null;
     this._backoff = backoffInitialMs;
     this._frames = []; // timestamps within the last second
     this._lastFrameAt = null;
@@ -232,23 +233,40 @@ export class TelemetryService extends EventEmitter {
       }
       return;
     }
-    if (!decoded.actor && !decoded.vehicle && !decoded.weapons && !decoded.game) return; // nothing allowlisted in this message
+    if (!decoded.actor && !decoded.vehicle && !decoded.weapons && !decoded.game && !decoded.events) return; // nothing allowlisted in this message
     const prev = this._merged ?? {};
     const next = { ...prev };
+    const clearSeatState = (actor) => (actor?.state ? {
+      ...actor,
+      state: { ...actor.state, crewRole: 'UNSPECIFIED', seatName: '', operatorMode: 'UNSPECIFIED' },
+    } : actor);
     if (decoded.actor) {
       const prevActor = prev.actor ?? {};
       const nextActor = { ...prevActor, ...decoded.actor };
-      if (decoded.actor.state && prevActor.state && decoded.actor.state.locomotion === 'UNSPECIFIED') {
+      if (decoded.actor.state && prevActor.state) {
         const ps = prevActor.state;
         const ds = decoded.actor.state;
-        nextActor.state = {
-          ...ds,
-          locomotion: ps.locomotion ?? ds.locomotion,
-          crewRole: ds.crewRole !== 'UNSPECIFIED' ? ds.crewRole : (ps.crewRole ?? ds.crewRole),
-          seatName: ds.seatName || ps.seatName || '',
-          operatorMode: ds.operatorMode !== 'UNSPECIFIED' ? ds.operatorMode : (ps.operatorMode ?? ds.operatorMode),
-          uecBalance: ds.uecBalance || ps.uecBalance || 0,
-        };
+        const seen = ds[WIRE_FIELDS] instanceof Set ? ds[WIRE_FIELDS] : new Set();
+        // A full proto3 ActorFrame carries vitals + environment + a complete ActorState
+        // (non-seated locomotion, or SEATED with seatName). In that case omitted non-optional
+        // proto3 scalars (such as uecBalance == 0) represent their proto3 default (0).
+        const isFullActorFrame = !!(decoded.actor.vitals && decoded.actor.environment);
+        const isCompleteState = isFullActorFrame && seen.has('locomotion') && (
+          (ds.locomotion !== 'UNSPECIFIED' && ds.locomotion !== 'SEATED')
+          || (ds.locomotion === 'SEATED' && seen.has('seatName'))
+        );
+        if (isCompleteState) {
+          nextActor.state = { ...ds };
+        } else {
+          nextActor.state = {
+            ...ds,
+            locomotion: seen.has('locomotion') && ds.locomotion !== 'UNSPECIFIED' ? ds.locomotion : (ps.locomotion ?? ds.locomotion),
+            crewRole: seen.has('crewRole') ? ds.crewRole : (ps.crewRole ?? ds.crewRole),
+            seatName: seen.has('seatName') ? ds.seatName : (ps.seatName ?? ds.seatName),
+            operatorMode: seen.has('operatorMode') ? ds.operatorMode : (ps.operatorMode ?? ds.operatorMode),
+            uecBalance: seen.has('uecBalance') ? ds.uecBalance : (ps.uecBalance ?? ds.uecBalance),
+          };
+        }
       }
       next.actor = nextActor;
     }
@@ -266,10 +284,12 @@ export class TelemetryService extends EventEmitter {
     if (loco && loco !== 'UNSPECIFIED' && loco !== 'SEATED' && !decoded.vehicle) {
       next.vehicle = undefined;
       next.weapons = undefined;
+      next.actor = clearSeatState(next.actor);
     }
     if (Array.isArray(decoded.events?.events) && decoded.events.events.some((e) => e.type === 'ACTOR_LEAVE_SEAT' || e.type === 'ACTOR_DEAD') && !decoded.vehicle) {
       next.vehicle = undefined;
       next.weapons = undefined;
+      next.actor = clearSeatState(next.actor);
     }
     this._merged = next;
     const snapshot = normalizeFrame(next, { receivedAt: now });
@@ -363,6 +383,7 @@ export class TelemetryService extends EventEmitter {
   }
 
   async startRecording(opts) {
+    if (this._disposed) return { ok: false, code: 'disposed', message: 'Telemetry service has been disposed.' };
     if (!this.recorder) return { ok: false, code: 'no-data-dir', message: 'No data directory is configured.' };
     return this.recorder.start({ ...opts, now: this.clock(), firstSnapshot: this._raw && !this._staleMarked ? this._raw : null });
   }
@@ -372,7 +393,7 @@ export class TelemetryService extends EventEmitter {
 
   /** Stop all I/O and timers. Idempotent. */
   async dispose() {
-    if (this._disposed) return;
+    if (this._disposePromise) return this._disposePromise;
     this._disposed = true;
     this._wanted = false;
     if (this._staleTimer) { clearInterval(this._staleTimer); this._staleTimer = null; }
@@ -385,7 +406,10 @@ export class TelemetryService extends EventEmitter {
     this._merged = null;
     this._lastFrameAt = null;
     this._setState('idle', null);
-    try { await this.recorder?.dispose(); } catch (e) { this.log('recorder dispose: ' + e.message); }
-    this.removeAllListeners();
+    this._disposePromise = (async () => {
+      try { await this.recorder?.dispose(); } catch (e) { this.log('recorder dispose: ' + e.message); }
+      this.removeAllListeners();
+    })();
+    return this._disposePromise;
   }
 }

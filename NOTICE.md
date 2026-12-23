@@ -20,7 +20,7 @@ Behavior and field-confidence notes also reference the public documentation of `
 
 ## Runtime dependency
 
-- `@grpc/grpc-js` (Apache-2.0) — pure JavaScript gRPC client. See its package LICENSE when installed in `node_modules`.
+None (zero third-party runtime dependencies). The loopback-only read-only gRPC client (`src/grpc-client.js`) uses Node.js built-in modules (`node:http2`, `node:events`, `node:zlib`).
 
 ## Trademarks
 

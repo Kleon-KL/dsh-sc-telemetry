@@ -44,17 +44,24 @@ function sameOrigin(req) {
   return true;
 }
 
-/** Read a small JSON body. Destroys oversized streams and returns a structured result. */
+/** Read a small JSON body. Discards oversized streams without closing the socket so HTTP 413 can be sent. */
 function readJsonBody(req, limit = MAX_CREDENTIAL_BODY_BYTES) {
   return new Promise((resolve) => {
     let size = 0; let done = false; const chunks = [];
     const finish = (value) => { if (!done) { done = true; resolve(value); } };
     try {
+      const declared = Number(req.headers?.['content-length']);
+      if (Number.isFinite(declared) && declared > limit) {
+        req.resume?.();
+        finish({ ok: false, code: 'too-large' });
+        return;
+      }
       req.on('data', (chunk) => {
         if (done) return;
         size += chunk.length;
         if (size > limit) {
-          try { req.destroy?.(); } catch { /* noop */ }
+          chunks.length = 0;
+          req.resume?.();
           finish({ ok: false, code: 'too-large' });
           return;
         }
@@ -94,7 +101,10 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
         if (!type.startsWith('application/json')) return json(res, 415, { ok: false, code: 'unsupported-media-type', error: 'application/json required' });
         const parsed = await readJsonBody(req);
         if (!parsed.ok) {
-          if (parsed.code === 'too-large') return json(res, 413, { ok: false, code: 'too-large', error: 'request body too large' });
+          if (parsed.code === 'too-large') {
+            req.resume?.();
+            return json(res, 413, { ok: false, code: 'too-large', error: 'request body too large' }, { connection: 'close' });
+          }
           return json(res, 400, { ok: false, code: 'bad-json', error: 'invalid JSON body' });
         }
         const body = parsed.value;

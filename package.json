@@ -1,15 +1,33 @@
 {
   "name": "@local/dsh-sc-telemetry",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Local, read-only Star Citizen telemetry for DeepSeek Harness: live snapshot tools and a sidebar panel. No game input, no uploads.",
   "type": "module",
   "license": "MIT",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "star-citizen",
+    "telemetry",
+    "read-only"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kleon-KL/dsh-sc-telemetry.git"
+  },
+  "homepage": "https://github.com/Kleon-KL/dsh-sc-telemetry#readme",
+  "bugs": {
+    "url": "https://github.com/Kleon-KL/dsh-sc-telemetry/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
@@ -20,8 +38,8 @@
     "icon.svg",
     "cordis.patch.yml",
     "README.md",
-    "README.zh-CN.md",
-    "NOTICE.md"
+    "NOTICE.md",
+    "README.zh-CN.md"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.4",
@@ -30,13 +48,9 @@
   "scripts": {
     "build:client": "node scripts/build-client.mjs"
   },
-  "dependencies": {
-    "@grpc/grpc-js": "^1.14.7"
-  },
-  "bundleDependencies": [
-    "@grpc/grpc-js"
-  ],
+  "dependencies": {},
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

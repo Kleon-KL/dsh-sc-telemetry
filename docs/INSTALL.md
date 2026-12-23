@@ -10,34 +10,37 @@
 - DSH 0.3.0-rc.4 或更新的兼容版本（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`；已对 0.3.0-rc.5 做过兼容性检查）。
 - Node.js >= 20。
 
-## 2. 获取插件与依赖
+## 2. 获取插件
 
-插件只有 `@grpc/grpc-js` 一个运行时依赖（`^1.14.7`），纯 JS、无本地编译。但它间接依赖的 `protobufjs` 带有 `postinstall` 脚本：用 pnpm 11 从源码安装时会以 `ERR_PNPM_IGNORED_BUILDS` 失败，并会让同一个 DSH profile 里之后的插件安装也失败。所以推荐用方式 A。
+插件**没有第三方运行时依赖**（`package.json` 的 `dependencies` 为 `{}`），只使用 Node.js 内置模块；gRPC 客户端基于 `node:http2` 实现（`src/grpc-client.js`），只连接 `127.0.0.1`。所以不需要运行 `npm install`，安装时也不会触发任何构建脚本。以下任选一种方式得到**插件目录**：
 
-### 方式 A：GitHub Release 预构建包（推荐）
+### 方式 A：从源码
 
-每个 [Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 都附有一个 `dsh-sc-telemetry-<版本>.tgz`，里面已经带好全部依赖（`node_modules`），不需要再运行 `npm install`，也不会触发构建脚本。以 v0.2.0 为例，在 PowerShell 中：
-
-```powershell
-mkdir $HOME\dsh-plugins\dsh-sc-telemetry-0.2.0
-cd $HOME\dsh-plugins\dsh-sc-telemetry-0.2.0
-Invoke-WebRequest https://github.com/Kleon-KL/dsh-sc-telemetry/releases/download/v0.2.0/dsh-sc-telemetry-0.2.0.tgz -OutFile dsh-sc-telemetry-0.2.0.tgz
-Get-FileHash dsh-sc-telemetry-0.2.0.tgz -Algorithm SHA256
-tar -xzf dsh-sc-telemetry-0.2.0.tgz
-```
-
-- `Get-FileHash` 输出的值应与该 Release 说明里写的 SHA-256 一致（v0.2.0 为 `de974d91a57f9106b46a100ea42bd57354e69de29027d081b156700d8b880e8b`，PowerShell 显示为大写，比对时不区分大小写）；不一致就不要安装。
-- 解压后得到 `package` 文件夹，它就是第 3 步要选的**插件目录**（例如 `$HOME\dsh-plugins\dsh-sc-telemetry-0.2.0\package`）。目录可以放在任何位置，安装后不要删除或移动它。
-- 其他版本把命令里的两处 `0.2.0` 换成对应版本号即可。
-
-### 方式 B：从源码
-
-克隆仓库或下载源码后，在插件目录中安装依赖。必须带 `--ignore-scripts`：
+克隆仓库，或在 GitHub 页面下载源码 zip 并解压。仓库根目录（含 `package.json` 的那一层）就是插件目录：
 
 ```powershell
-cd <插件目录>
-npm install --omit=dev --ignore-scripts
+git clone https://github.com/Kleon-KL/dsh-sc-telemetry.git $HOME\dsh-plugins\dsh-sc-telemetry
 ```
+
+### 方式 B：GitHub Release 附件
+
+每个 [Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附有 `dsh-sc-telemetry-<版本>.tgz`，并在说明里写了它的 SHA-256。把下面第一行的版本号改成你要装的版本：
+
+```powershell
+$v = '<版本号>'
+mkdir $HOME\dsh-plugins\dsh-sc-telemetry-$v
+cd $HOME\dsh-plugins\dsh-sc-telemetry-$v
+Invoke-WebRequest https://github.com/Kleon-KL/dsh-sc-telemetry/releases/download/v$v/dsh-sc-telemetry-$v.tgz -OutFile dsh-sc-telemetry-$v.tgz
+Get-FileHash dsh-sc-telemetry-$v.tgz -Algorithm SHA256
+tar -xzf dsh-sc-telemetry-$v.tgz
+```
+
+- `Get-FileHash` 输出的值应与该 Release 说明里的 SHA-256 一致（PowerShell 显示为大写，比对时不区分大小写）；不一致就不要安装。
+- 解压后得到的 `package` 文件夹就是插件目录（例如 `$HOME\dsh-plugins\dsh-sc-telemetry-<版本号>\package`）。
+
+不管用哪种方式，插件目录可以放在任何位置，但安装后不要删除或移动它。
+
+> **v0.2.1 及更早的版本**仍依赖 `@grpc/grpc-js`。这些版本从源码安装后需要在插件目录运行 `npm install --omit=dev --ignore-scripts`，否则启动时会报 `ERR_MODULE_NOT_FOUND`；用 pnpm 11 安装依赖还会因 `protobufjs` 的 `postinstall` 脚本报 `ERR_PNPM_IGNORED_BUILDS`。这些版本建议改用方式 B，它们的 Release 附件已带好依赖。
 
 ## 3. 安装
 

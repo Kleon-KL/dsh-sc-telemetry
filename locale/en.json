@@ -283,5 +283,13 @@
   "credential.err.method-not-allowed": "Method not allowed.",
   "credential.err.not-found": "Endpoint not found.",
   "credential.err.internal": "Internal plugin error.",
-  "credential.err.cross-origin": "Rejected: the request did not come from the local DSH page."
+  "credential.err.cross-origin": "Rejected: the request did not come from the local DSH page.",
+  "mfd.shipInfo": "VESSEL INFO",
+  "mfd.flightDeck": "FLIGHT INSTRUMENTS",
+  "mfd.gLoad": "G LOAD",
+  "mfd.reserves": "FUEL RESERVES",
+  "mfd.boostTitle": "BOOST",
+  "mfd.vitals": "VITALS",
+  "mfd.environment": "ENVIRONMENT",
+  "pilot.waveNote": "Illustrative waveform, not ECG data"
 }

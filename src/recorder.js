@@ -1,7 +1,7 @@
 /** Local-only recorder (gzip JSONL) and recap statistics. No raw frames, no credentials, no balances. */
 
 import { createReadStream, createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { mkdir, readdir, stat, unlink } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { createGunzip, createGzip } from 'node:zlib';
 import { publicSnapshot } from './normalize.js';
@@ -25,6 +25,15 @@ function isInside(dir, p) {
   return q.startsWith(r + sep);
 }
 
+function closeStream(stream) {
+  if (!stream || stream.closed) return Promise.resolve();
+  return new Promise((res) => {
+    stream.once('close', res);
+    stream.once('error', res);
+    stream.destroy();
+  });
+}
+
 export class Recorder {
   constructor({ dataDir, log = () => {} } = {}) {
     if (!dataDir) throw new Error('dataDir is required');
@@ -33,6 +42,9 @@ export class Recorder {
     this.log = log;
     this.session = null;
     this._starting = false;
+    this._startPromise = null;
+    this._disposed = false;
+    this._disposePromise = null;
   }
 
   get recording() { return !!this.session; }
@@ -41,18 +53,40 @@ export class Recorder {
     return { file: s.file, startedAt: new Date(s.startedAt).toISOString(), samples: s.samples };
   }
 
-  async start({ label = '', now = Date.now(), firstSnapshot = null } = {}) {
+  async start(opts = {}) {
+    if (this._disposed) return { ok: false, code: 'disposed', message: 'Recorder has been disposed.' };
     if (this.session || this._starting) return { ok: false, code: 'already-recording', message: 'A recording is already running.', file: this.session?.file ?? null };
     this._starting = true;
+    const p = this._startImpl(opts);
+    this._startPromise = p;
+    try {
+      return await p;
+    } finally {
+      if (this._startPromise === p) this._startPromise = null;
+      this._starting = false;
+    }
+  }
+
+  async _startImpl({ label = '', now = Date.now(), firstSnapshot = null } = {}) {
     let stream = null;
+    let file = null;
+    let opened = false;
     try {
       await mkdir(this.dir, { recursive: true });
+      if (this._disposed) return { ok: false, code: 'disposed', message: 'Recorder has been disposed.' };
       const lbl = safeLabel(label);
       const base = 'sc-' + localStamp(new Date(now)) + (lbl ? '-' + lbl : '');
-      let file = join(this.dir, base + RECORD_EXT), n = 1;
+      file = join(this.dir, base + RECORD_EXT);
+      let n = 1;
       while (existsSync(file)) file = join(this.dir, base + '-' + (++n) + RECORD_EXT);
       stream = createWriteStream(file, { flags: 'wx', mode: 0o600 });
       await new Promise((res, rej) => { stream.once('open', res); stream.once('error', rej); });
+      opened = true;
+      if (this._disposed) {
+        await closeStream(stream);
+        await unlink(file).catch(() => {});
+        return { ok: false, code: 'disposed', message: 'Recorder has been disposed.' };
+      }
       const gz = createGzip();
       gz.pipe(stream);
       gz.on('error', (e) => this.log('record compression failed: ' + e.message));
@@ -62,8 +96,10 @@ export class Recorder {
       this._line({ type: 'header', schema: RECORD_SCHEMA, app: 'dsh-sc-telemetry', startedAt: new Date(startedAt).toISOString(), sampleIntervalMs: SAMPLE_INTERVAL_MS, redaction: 'normalized; no balance, credentials or raw frames' });
       if (firstSnapshot) this.sample(firstSnapshot, now);
       return { ok: true, file, startedAt: new Date(startedAt).toISOString() };
-    } finally {
-      this._starting = false;
+    } catch (err) {
+      if (stream) await closeStream(stream);
+      if (opened && file) await unlink(file).catch(() => {});
+      throw err;
     }
   }
 
@@ -110,7 +146,7 @@ export class Recorder {
     if (this.session === s) this.session = null;
     if (s.closed) return { ok: true, file: s.file, samples: s.samples };
     s.closed = true;
-    const drained = new Promise((res) => { s.stream.once('close', res); s.stream.once('error', res); });
+    const drained = s.stream.closed ? Promise.resolve() : new Promise((res) => { s.stream.once('close', res); s.stream.once('error', res); });
     s.gz.end();
     await drained;
     return { ok: true, file: s.file, samples: s.samples, startedAt: new Date(s.startedAt).toISOString() };
@@ -118,8 +154,15 @@ export class Recorder {
 
   /** Flush a valid end record when the plugin is disposed mid-recording. */
   async dispose() {
-    if (!this.session) return;
-    await this.stop('plugin-disposed');
+    if (this._disposePromise) return this._disposePromise;
+    this._disposed = true;
+    this._disposePromise = (async () => {
+      if (this._startPromise) {
+        try { await this._startPromise; } catch { /* ignore */ }
+      }
+      if (this.session) await this.stop('plugin-disposed');
+    })();
+    return this._disposePromise;
   }
 
   async list() {

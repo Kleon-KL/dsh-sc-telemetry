@@ -29,11 +29,11 @@
 
 名单以 `src/normalize.js` 实际写入 `unverified[]` 的为准：`oxygen`、`bodyTemperature`、`intoxication`（仅 `intoxicationLevel > 0` 时写入；清醒 `0` 不标记）、`radiation`、`quantumFuel`、`atmosphericDensity`、`lights`、`pwrLight`、`coolLight`、`mislLight`。
 
-面板上的「未验证」徽标加在：量子燃料、加力余量、氧气、体温，以及带 `*` 的 PWR/COOL/MISL 警告灯的卡片/标签上；它不是 `unverified[]` 的完整镜像（例如 `atmosphericDensity`、`intoxication`、`radiation`、`lights` 在文本工具里标注，面板上没有单独徽标；角色页为气压显示「原始标度」副标题，为饱食/水分显示方向提示）。如果要在健康告警里使用任何未验证字段，应先补齐场景验证。
+面板上的「未验证」徽标加在：大气密度、量子燃料、加力余量、氧气、体温，以及带 `*` 的 PWR/COOL/MISL 警告灯的卡片/标签上；它不是 `unverified[]` 的完整镜像（例如 `intoxication`、`radiation`、`lights` 在文本工具里标注，面板上没有单独徽标；角色页为气压显示「原始标度」副标题，为饱食/水分显示方向提示）。如果要在健康告警里使用任何未验证字段，应先补齐场景验证。
 
 ## 单位与数值清洗
 
-线值在归一化快照中保留原单位（m/s、m、g、比例 0–1）；显示时 m/s → km/h（×3.6），0–1 比例 → %（×100），氢/量子燃料 ×100，G 无单位，高度 m（面板在 ≥1000 m 时以 km 显示，保留有效位）。`FLT_MAX`（约 3.4e38）、绝对值 ≥1e30 的高度、NaN/Infinity、负燃料、超 100% 比例、不合理的心率/速度以及未上报的可选标量字段均归一为 `null` 并显示「—」，不在格式化阶段回退为假 `0`。
+线值在归一化快照中保留原单位（m/s、m、g、比例 0–1）；显示时 m/s → km/h（×3.6），0–1 比例 → %（×100），氢/量子燃料 ×100，G 无单位，高度 m（MFD 主高度标尺以 m 显示原始高度，雷达高度 ≥1000 m 时转为 km 并保留有效位）。`FLT_MAX`（约 3.4e38）、绝对值 ≥1e30 的高度、NaN/Infinity、负燃料、超 100% 比例、不合理的心率/速度以及未上报的可选标量字段均归一为 `null` 并显示「—」，不在格式化阶段回退为假 `0`。
 
 `verticalSpeedMps` 只取 `instruments.verticalSpeed`（字段 8），没有其他回退字段。
 
@@ -53,7 +53,7 @@
 
 ## 已知取舍与限制
 
-- 单条 gRPC 流由插件实例共享，工具与面板不各自开流。
+- 单条 gRPC 流由插件实例共享，工具与面板不各自开流。gRPC 客户端是基于 Node 内置 `node:http2` 的零依赖只读实现（`src/grpc-client.js`，只连 `127.0.0.1`；v0.2.1 之后的版本用它替代了 `@grpc/grpc-js`）；已与真实 `@grpc/grpc-js` 服务端和纯 `node:http2` 模拟服务端做过协议互通测试，但**尚未**对运行中的真实游戏（2942 端口）做端到端验证。
 - 面板采用 6 页 MFD 风格布局（`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`），主内容区固定高度内部纵向滚动，底部 `< / >` 箭头切页。每 0.5 秒轮询本机接口 `/api/sc-telemetry/snapshot`（仅在手动开启调试显示时携带 `?debug=1`，否则响应不含 `game.debug` 与分片信息；返回 `{ok,snapshot,status,alerts,passphrase}`，`passphrase` 只含 `configured/source/stored/canSave/canClear` 这些布尔与标签，不含值）；首次成功轮询以及此后每 8 次成功轮询请求一次 `/history`（非 2xx 错误会展示历史加载错误提示）；接口不可达时清空旧告警并显示连接错误占位；页面隐藏（`visibilitychange`）时暂停，可见后恢复。HTTP 层只接受回环 `Host`（`localhost` / `127.0.0.1` / `[::1]`）；带 `Origin` 的请求还必须与 `Host` 同源且同为回环地址，否则返回 `403`，用来防御 DNS 重绑定与跨站请求。这些路由同时继承 DSH 自身 webServer 的鉴权。口令表单位于 **设置 / 调试** 页：密码框（`type=password`，不回显）、「保存到 DSH 凭据」勾选、保存/清除按钮；保存和清除各发一次同源 `POST /api/sc-telemetry/credential`（JSON `{action:'save',passphrase,remember}` / `{action:'clear'}`，超过 8192 字节立即断开请求并返回 `413 too-large`）。客户端不把口令放进 URL、localStorage/sessionStorage、cookie 或 console，保存成功后清空输入框。
 - 口令来源与可用能力：Host 用两个独立的 `ctx.inject`（`['webServer']`、`['credentials']`）在服务激活时接线。`credentials` 的 `resolve/describe` 给出是否已配置、来源和是否来自存储文件；保存只走 `credentials.set('SC_TELEMETRY_PASSPHRASE', 值)`，清除只走 `credentials.unset(...)`，插件不直接写凭据文件。没有可写凭据服务时 `/snapshot` 的 `passphrase.canSave=false`，表单取消勾选并禁用持久化复选框，但仍允许提交仅本次运行内存的口令（`remember: false`）。
 - 仅内存保存（不勾选保存到 DSH 凭据）的工程取舍：`memory` 口令在 DSH 凭据服务刷新时不会被环境变量覆盖，直到用户再次保存/清除或插件重载；这是为了让「仅本次运行」成为明确的临时覆盖。
@@ -65,3 +65,4 @@
 - 告警只在 `sc_alerts` 被调用或面板显示时看到；不是推送。阈值来自配置，`normalizeThresholds` 只接受有限且 ≥0 的数。
 - DSH 凭据里如果只有环境回退（`source` 为 `env`/`project-env`/`user-env`），面板把来源归为「环境变量」；只有非环境层（如 `file`）才显示「DSH 凭据」。环境变量在进程启动后再修改不会被看到。
 - **DSH 版本兼容（2026-12-23）**：对照官方 `dsh-v0.3.0-rc.4...dsh-v0.3.0-rc.5` 的改动，没有影响插件、宿主服务、客户端或 Cordis 接口的变更；`engines.dsh: "^0.3.0-rc.4"` 经 `semver` 校验满足 `0.3.0-rc.5`。已用 DSH `0.3.0-rc.5` 自带的 Node（v24.22.3）和从安装包只读提取的真实宿主模块（`cordis`、`dsh-tools`、`dsh-host-webserver`、`dsh-credentials-local`）在隔离目录里做集成测试，配合模拟的 gRPC 遥测流全部通过。**尚未验证**：真实桌面界面里的渲染与点击，以及连接真实游戏的端到端流程。
+- **安装与面板验证范围（2026-12-24）**：打包后的插件在全新临时目录里安装，不带任何第三方依赖，并在脱离源码目录的独立进程中加载、完成 HTTP 冒烟测试；另用 DSH `0.3.0-rc.5` 自带的 pnpm 11 在隔离的临时 `DSH_HOME` 里安装，退出码为 0，没有 `ERR_PNPM_IGNORED_BUILDS`，并经真实 Cordis 加载器挂载为 active。新版 MFD 面板在本地预览环境（无头浏览器加载未修改的 `client.js` 与 DSH 自带的 React，数据全部为合成场景）里检查过 1200 / 640 / 360 宽度、明暗主题与中英文。心率波形是固定形状的示意节律，只由 `pilot.heartRateBpm` 的数值决定节奏，不是心电数据。**这些都不是在真实 DSH 桌面窗口或真实游戏里的验证。**

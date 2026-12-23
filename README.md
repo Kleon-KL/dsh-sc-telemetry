@@ -20,7 +20,7 @@ Unofficial project, not affiliated with or endorsed by Cloud Imperium Games or R
 | Alerts | Tool `sc_alerts` plus the panel alert bar: hydrogen fuel, shields, hit warning light, G-load, low-altitude descent with landing gear up. 0.5 s debounce, hysteresis on clear, reset on stream loss or seat/ship change (distinguishing same-model ship swaps) |
 | Local recording (opt-in) | Tool `sc_record`: `start` / `stop` / `list` (labels accept safe ASCII and Chinese characters); writes gzip JSONL to `<DSH_HOME>/sc-telemetry/recordings/` |
 | Flight recap | Tool `sc_recap`: duration, samples, speed/G/altitude ranges, minimum shield/hull/fuel, hydrogen fuel used, warning-light and alert timeline. Resolves Chinese labels, streams gzip in a single pass with accurate truncation reporting, and refuses recapping an actively recording file. No position, target or kill statistics |
-| Live panel | DSH left sidebar "SC telemetry": 6-page MFD-style layout (`Flight` / `Systems` / `Weapons` / `Pilot` / `Trends` / `Config / Debug`) with internal vertical scrolling and bottom `< / >` navigation; `Systems` top sub-tabs (`Self Status` \| `Power & IFCS`); dedicated `Weapons` page (preset, weapon list, DECOY/NOISE); NAV-only quantum travel; `manufacturer`, `transformation`, `doors`, `heading`, `atmosphericDensity`; seat `operator_mode`; collapsed and off-by-default `GameFrame` / `GameDebugInfo` (fetched with `?debug=1` only when manually enabled) |
+| Live panel | DSH left sidebar "SC telemetry": MFD cockpit-style layout with 6 pages (`Flight` / `Systems` / `Weapons` / `Pilot` / `Trends` / `Config / Debug`) and bottom `< / >` navigation; the layout switches between a split dashboard, two columns and tiles based on panel width (`@container`). Includes a heading tape, altitude scale, 270° G-load arc with a mini trend line, hydrogen/quantum LED matrices, segmented shield/hull/boost LEDs, a 9-item power dot grid, 4 vitals rings, an illustrative pulse waveform paced by the real heart rate (labelled as not ECG data) and a 2×2 environment block. NAV-only quantum travel, weapons with DECOY/NOISE, manufacturer/transformation/doors, seat `operator_mode`, the passphrase form and the collapsed, off-by-default `GameFrame` / `GameDebugInfo` section (fetched with `?debug=1` only when manually enabled) are kept |
 
 ## What it does not do
 
@@ -33,9 +33,9 @@ See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) and [docs/LIMITATIONS.md](docs/LIMI
 
 ## Installation and configuration
 
-**Recommended:** install from the prebuilt `.tgz` attached to each [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases). It already contains all dependencies, so no `npm install` or build-script approval is needed. Installing from source with pnpm 11 fails with `ERR_PNPM_IGNORED_BUILDS` because a transitive dependency (`protobufjs`) has a `postinstall` script; if you install from source, use `npm install --omit=dev --ignore-scripts`.
+The plugin has **no third-party runtime dependencies**: its gRPC client is built on Node.js's built-in `node:http2` (`src/grpc-client.js`). Clone the repository (or download a Release `.tgz`) and add the folder to DSH; no `npm install` or build-script approval is needed. v0.2.1 and earlier still depended on `@grpc/grpc-js`; for those versions use the prebuilt `.tgz` attached to their [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases).
 
-See [docs/INSTALL.md](docs/INSTALL.md): installing dependencies, adding the plugin to DSH, passphrase setup (panel form, DSH credentials or the `SC_TELEMETRY_PASSPHRASE` environment variable), config options, post-install checks and uninstalling.
+See [docs/INSTALL.md](docs/INSTALL.md): getting the plugin folder, adding the plugin to DSH, passphrase setup (panel form, DSH credentials or the `SC_TELEMETRY_PASSPHRASE` environment variable), config options, post-install checks and uninstalling.
 
 Version history (in Chinese): [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
@@ -43,8 +43,7 @@ Version history (in Chinese): [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ```powershell
 cd <plugin directory>
-npm install --omit=dev --ignore-scripts
-node --check index.js; node --check client.js
+node --check index.js; node --check client.js; node --check src/grpc-client.js
 node scripts/build-client.mjs      # rebuild client.js after editing src/client-main.js / src/client-helpers.js / src/client.css / locale/*.json
 ```
 
@@ -52,6 +51,7 @@ node scripts/build-client.mjs      # rebuild client.js after editing src/client-
 - `src/passphrase.js`: passphrase validation, environment-variable fallback, saving/clearing DSH credentials, value-free status
 - `src/codec.js`: protobuf wire decoding aligned with the official Star Citizen 5.0 Telemetry SDK schema (read-only subset; no `.proto` or generated stubs shipped; unmapped fields are dropped)
 - `src/normalize.js`: snapshot normalization, redacted `publicSnapshot` view (strips `account` and `game.debug`), and in-memory seat-instance identity for ship-swap detection
+- `src/grpc-client.js`: minimal read-only gRPC server-stream client on Node's built-in `node:http2`, restricted to `127.0.0.1`
 - `src/service.js`: sole owner of the gRPC stream, connection state machine, backoff reconnects and module wiring
 - `src/alerts.js`: alert rules and state tracking; `src/sampler.js`: in-memory trend history; `src/recorder.js`: local recording and recap statistics
 - `src/host.js` + `src/format.js`: DSH tool definitions and Chinese text rendering
@@ -60,4 +60,4 @@ node scripts/build-client.mjs      # rebuild client.js after editing src/client-
 
 ## License and provenance
 
-MIT (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). Field numbers, wire types and enum names in `src/codec.js` align with the official Star Citizen 5.0 Telemetry SDK schema (read-only subset; no CIG `.proto` or generated stubs shipped). Earlier prototypes referenced the MIT-licensed `wire.py` from `Wild-Knight-Squadron/sc-telemetry`; none of its runtime code was copied, and no GPL-licensed code is used. The only runtime dependency is `@grpc/grpc-js` (Apache-2.0).
+MIT (see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md)). Field numbers, wire types and enum names in `src/codec.js` align with the official Star Citizen 5.0 Telemetry SDK schema (read-only subset; no CIG `.proto` or generated stubs shipped). Earlier prototypes referenced the MIT-licensed `wire.py` from `Wild-Knight-Squadron/sc-telemetry`; none of its runtime code was copied, and no GPL-licensed code is used. There are no third-party runtime dependencies.

@@ -12,6 +12,9 @@ export class DecodeError extends Error {
   constructor(message) { super(message); this.name = 'DecodeError'; }
 }
 
+/** Non-enumerable Set of field names actually decoded from wire bytes for each message. */
+export const WIRE_FIELDS = Symbol.for('dsh-sc-telemetry.wireFields');
+
 const MAX_FIELD_NUMBER = 0x1fffffffn; // Protobuf max valid field number: (1 << 29) - 1 = 536870911
 
 function readVarint(buf, pos) {
@@ -69,6 +72,7 @@ const bool = (v) => v !== 0n;
  *  kind: f32|f64|optf32|optf64|opti32|optu32|optstr|bool|int32|int64|uint32|string|enum|msg|repmsg|repf32 with proto3 implicit defaults applied. */
 function decodeMessage(data, spec) {
   const out = {};
+  const seen = new Set();
   for (const [name, kind] of Object.values(spec)) {
     if (kind === 'msg' || kind === 'repmsg' || kind === 'optf32' || kind === 'optf64' || kind === 'opti32' || kind === 'optu32' || kind === 'optstr') continue;
     if (kind === 'repf32') { out[name] = []; continue; }
@@ -84,27 +88,28 @@ function decodeMessage(data, spec) {
     const [name, kind, extra] = e;
     switch (kind) {
       case 'f32':
-      case 'optf32': if (wt === 5) out[name] = f32(raw); else if (wt === 1) out[name] = f64(raw); break;
+      case 'optf32': if (wt === 5) { out[name] = f32(raw); seen.add(name); } else if (wt === 1) { out[name] = f64(raw); seen.add(name); } break;
       case 'f64':
-      case 'optf64': if (wt === 1) out[name] = f64(raw); break;
-      case 'bool': if (wt === 0) out[name] = bool(raw); break;
+      case 'optf64': if (wt === 1) { out[name] = f64(raw); seen.add(name); } break;
+      case 'bool': if (wt === 0) { out[name] = bool(raw); seen.add(name); } break;
       case 'int32':
-      case 'opti32': if (wt === 0) out[name] = i32(raw); break;
-      case 'int64': if (wt === 0) out[name] = i64(raw); break;
+      case 'opti32': if (wt === 0) { out[name] = i32(raw); seen.add(name); } break;
+      case 'int64': if (wt === 0) { out[name] = i64(raw); seen.add(name); } break;
       case 'uint32':
-      case 'optu32': if (wt === 0) out[name] = u32(raw); break;
+      case 'optu32': if (wt === 0) { out[name] = u32(raw); seen.add(name); } break;
       case 'string':
-      case 'optstr': if (wt === 2) out[name] = str(raw); break;
-      case 'enum': if (wt === 0) out[name] = unknownEnum(extra, Number(raw)); break;
-      case 'msg': if (wt === 2) out[name] = decodeMessage(raw, extra); break;
-      case 'repmsg': if (wt === 2) { (out[name] ??= []).push(decodeMessage(raw, extra)); } break;
+      case 'optstr': if (wt === 2) { out[name] = str(raw); seen.add(name); } break;
+      case 'enum': if (wt === 0) { out[name] = unknownEnum(extra, Number(raw)); seen.add(name); } break;
+      case 'msg': if (wt === 2) { out[name] = decodeMessage(raw, extra); seen.add(name); } break;
+      case 'repmsg': if (wt === 2) { (out[name] ??= []).push(decodeMessage(raw, extra)); seen.add(name); } break;
       case 'repf32':
-        if (wt === 5) out[name].push(f32(raw));
-        else if (wt === 1) out[name].push(f64(raw));
-        else if (wt === 2) { for (let j = 0; j + 4 <= raw.length; j += 4) out[name].push(f32(raw.subarray(j, j + 4))); }
+        if (wt === 5) { out[name].push(f32(raw)); seen.add(name); }
+        else if (wt === 1) { out[name].push(f64(raw)); seen.add(name); }
+        else if (wt === 2) { for (let j = 0; j + 4 <= raw.length; j += 4) out[name].push(f32(raw.subarray(j, j + 4))); seen.add(name); }
         break;
     }
   }
+  Object.defineProperty(out, WIRE_FIELDS, { value: seen, enumerable: false, configurable: false });
   return out;
 }
 

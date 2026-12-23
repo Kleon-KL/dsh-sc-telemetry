@@ -18,7 +18,7 @@ Star Citizen 本机遥测的 **DeepSeek Harness (DSH) 只读插件**：中文实
 | 告警 | 工具 `sc_alerts` + 面板告警条：氢燃料、护盾、受击灯、G 值、低空下降未放起落架；0.5 秒去抖、解除带回差、断流/换座/同型号换船重置 |
 | 本地录制（显式开启） | 工具 `sc_record`：`start` / `stop` / `list`（标签支持安全 ASCII 与中文字符），写 gzip JSONL 到 `<DSH_HOME>/sc-telemetry/recordings/` |
 | 飞行复盘 | 工具 `sc_recap`：时长、采样、速度/G/高度范围、最低护盾/船体/燃料、氢燃料消耗、警告灯与告警时间线；支持中文标签按 ID 复盘、单趟流式解压与准确截断提示，拒绝复盘正在录制中的文件；不统计位置、目标或击杀 |
-| 实时面板 | DSH 左侧边栏「SC 遥测」：6 页 MFD 风格布局（`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`），支持内部纵向滚动与底部 `< / >` 切页；`系统` 页顶部子标签（`自检护盾` \| `供电 / IFCS`）；独立 `武备` 页（预设、武器列表、诱饵/噪声）；仅 NAV 模式展示量子航行；补全制造商/变形阶段/舱门/航向/大气密度与座位 `operator_mode`；`GameFrame` / `GameDebugInfo` 默认折叠且关闭（手动开启后才以 `?debug=1` 拉取） |
+| 实时面板 | DSH 左侧边栏「SC 遥测」：MFD 驾驶舱风格 6 页（`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`），底部 `< / >` 箭头切页；按面板宽度（`@container`）在分栏看板 / 双列 / 磁贴之间切换。包含航向刻度带、高度标尺、270° 过载弧表与迷你曲线、氢/量子 LED 矩阵与分段条、护盾/船体/加力分段 LED、9 项供电圆点阵、4 个生命环、按真实心率节律绘制的示意波形（注明非心电数据）、环境 2×2；保留仅 NAV 模式显示的量子航行、武器与诱饵/噪声、制造商/变形/舱门、座位 `operator_mode`、口令表单，以及默认折叠且关闭的 `GameFrame` / `GameDebugInfo` 调试区（手动开启后才以 `?debug=1` 拉取） |
 
 ## 明确不做
 
@@ -31,9 +31,9 @@ Star Citizen 本机遥测的 **DeepSeek Harness (DSH) 只读插件**：中文实
 
 ## 安装与配置
 
-**推荐**用每个 [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附带的预构建 `.tgz` 安装：里面已带好全部依赖，不需要 `npm install`，也不需要批准构建脚本。用 pnpm 11 从源码安装会因间接依赖 `protobufjs` 的 `postinstall` 脚本以 `ERR_PNPM_IGNORED_BUILDS` 失败；如从源码安装，请用 `npm install --omit=dev --ignore-scripts`。
+插件**没有第三方运行时依赖**：gRPC 客户端基于 Node.js 内置的 `node:http2`（`src/grpc-client.js`）。克隆仓库（或下载 Release 附件 `.tgz`）后把目录添加到 DSH 即可，不需要 `npm install`，也不需要批准构建脚本。v0.2.1 及更早版本仍依赖 `@grpc/grpc-js`，这些版本请用对应 [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附带的预构建 `.tgz`。
 
-详见 [docs/INSTALL.md](docs/INSTALL.md)：依赖安装、添加到 DSH、口令配置（面板表单、DSH 凭据或环境变量 `SC_TELEMETRY_PASSPHRASE`）、配置项、启用后检查与卸载。
+详见 [docs/INSTALL.md](docs/INSTALL.md)：获取插件目录、添加到 DSH、口令配置（面板表单、DSH 凭据或环境变量 `SC_TELEMETRY_PASSPHRASE`）、配置项、启用后检查与卸载。
 
 版本更新记录见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
 
@@ -41,8 +41,7 @@ Star Citizen 本机遥测的 **DeepSeek Harness (DSH) 只读插件**：中文实
 
 ```powershell
 cd <插件目录>
-npm install --omit=dev --ignore-scripts
-node --check index.js; node --check client.js
+node --check index.js; node --check client.js; node --check src/grpc-client.js
 node scripts/build-client.mjs      # 修改 src/client-main.js / src/client-helpers.js / src/client.css / locale/*.json 后重建 client.js
 ```
 
@@ -50,6 +49,7 @@ node scripts/build-client.mjs      # 修改 src/client-main.js / src/client-help
 - `src/passphrase.js`：口令校验、环境变量后备、DSH 凭据保存/清除与无值状态
 - `src/codec.js`：对齐 Star Citizen 5.0 官方 Telemetry SDK schema 的 protobuf wire 解码（只读子集，不分发 `.proto` 或生成桩，丢弃未映射字段）
 - `src/normalize.js`：归一化快照、脱敏视图 `publicSnapshot`（剥离 `account` 与 `game.debug`）及用于换船检测的内存座位实例标识
+- `src/grpc-client.js`：基于 Node 内置 `node:http2` 的最小只读 gRPC 服务器流客户端，只连 `127.0.0.1`
 - `src/service.js`：唯一 gRPC 流持有者、连接状态机、退避重连与模块编排
 - `src/alerts.js`：告警规则与状态追踪；`src/sampler.js`：内存趋势历史；`src/recorder.js`：本地录制与复盘统计
 - `src/host.js` + `src/format.js`：DSH 工具定义与中文文本渲染
@@ -58,4 +58,4 @@ node scripts/build-client.mjs      # 修改 src/client-main.js / src/client-help
 
 ## 许可与来源
 
-MIT（见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)）。`src/codec.js` 字段号、线类型与枚举名对齐 Star Citizen 5.0 官方 Telemetry SDK schema（只读子集，不分发 CIG `.proto` 或生成桩）。早期原型曾参照 `Wild-Knight-Squadron/sc-telemetry` 的 MIT 许可 `wire.py`，未复制其业务代码；未使用 GPL 许可代码。运行时依赖仅 `@grpc/grpc-js`（Apache-2.0）。
+MIT（见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)）。`src/codec.js` 字段号、线类型与枚举名对齐 Star Citizen 5.0 官方 Telemetry SDK schema（只读子集，不分发 CIG `.proto` 或生成桩）。早期原型曾参照 `Wild-Knight-Squadron/sc-telemetry` 的 MIT 许可 `wire.py`，未复制其业务代码；未使用 GPL 许可代码。没有第三方运行时依赖。

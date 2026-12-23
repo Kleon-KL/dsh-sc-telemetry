@@ -371,3 +371,203 @@ export function statusRowsOf(status) {
     { labelKey: 'decodeErrors', value: String(status.decodeErrors ?? 0) },
   ];
 }
+
+/** ---------- MFD instrument helpers (pure, locale-neutral) ---------- */
+
+// Bounded tick generation shared by the heading tape and altitude scale.
+const MFD_MAX_TICKS = 360;
+function mfdFitStep(span, step, maxMarks) {
+  const approx = span / step + 1;
+  if (isNum(approx) && approx <= maxMarks) return step;
+  const factor = isNum(approx) ? Math.ceil(approx / maxMarks) : 0;
+  const widened = factor > 0 ? step * factor : NaN;
+  if (isNum(widened) && widened > 0 && span / widened + 1 <= maxMarks) return widened;
+  return span / Math.max(1, maxMarks - 1);
+}
+
+/** Degrees normalized to [0, 360), rounded to 6 decimals; 360 itself becomes 0. */
+function mfdNormalizeDeg(v) {
+  let d = ((v % 360) + 360) % 360;
+  d = round(d, 6);
+  return d >= 360 ? 0 : d;
+}
+
+/** Heading tape centered on the current heading.
+ * Ticks sit on absolute multiples of stepDeg; `offset` is the signed delta from the heading.
+ * spanDeg is capped at 360 (a full-circle tape is half-open so the ends never duplicate). */
+export function headingTapeOf(headingDeg, opts = {}) {
+  if (!isNum(headingDeg)) return { heading: null, marks: [] };
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const heading = mfdNormalizeDeg(headingDeg);
+  const spanRaw = isNum(o.spanDeg) && o.spanDeg > 0 ? o.spanDeg : 80;
+  const stepRaw = isNum(o.stepDeg) && o.stepDeg > 0 ? o.stepDeg : 5;
+  const span = Math.min(spanRaw, 360);
+  const step = mfdFitStep(span, stepRaw, MFD_MAX_TICKS);
+  const half = span / 2;
+  const low = heading - half;
+  const high = heading + half;
+  const eps = 1e-9;
+  const kStart = Math.ceil(low / step - eps);
+  const kEnd = Math.floor(high / step + (span >= 360 ? -eps : eps));
+  const marks = [];
+  const seen = Object.create(null);
+  for (let k = kStart; k <= kEnd; k++) {
+    const raw = k * step;
+    const offRaw = raw - heading;
+    if (offRaw < -half - 1e-6 || offRaw > half + 1e-6) continue;
+    const deg = mfdNormalizeDeg(raw);
+    const key = String(deg);
+    if (seen[key]) continue;
+    seen[key] = true;
+    let x = 50 + (offRaw / span) * 100;
+    if (x < 0) x = 0; else if (x > 100) x = 100;
+    marks.push({
+      key,
+      deg,
+      offset: round(offRaw, 6),
+      x: round(x, 6),
+      major: deg % 15 === 0,
+      cardinal: deg % 45 === 0 ? compassDir(deg) : null,
+    });
+  }
+  return { heading, marks };
+}
+
+/** Vertical altitude scale centered on the current altitude.
+ * Marks are absolute multiples of stepM inside [min, max]; y runs 0 (top, max) .. 100 (bottom, min). */
+export function altitudeScaleOf(altitudeM, opts = {}) {
+  if (!isNum(altitudeM)) return { value: null, min: null, max: null, marks: [] };
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const span = isNum(o.spanM) && o.spanM > 0 ? o.spanM : 1000;
+  const stepRaw = isNum(o.stepM) && o.stepM > 0 ? o.stepM : 200;
+  const min = altitudeM - span / 2;
+  const max = altitudeM + span / 2;
+  const step = mfdFitStep(span, stepRaw, MFD_MAX_TICKS);
+  const eps = 1e-9;
+  const outTol = step * 1e-6 + 1e-9;
+  const kStart = Math.ceil(min / step - eps);
+  const kEnd = Math.floor(max / step + eps);
+  const marks = [];
+  const seen = Object.create(null);
+  for (let k = kStart; k <= kEnd; k++) {
+    let m = round(k * step, 6);
+    if (m === 0) m = 0;
+    if (m < min - outTol || m > max + outTol) continue;
+    const key = String(m);
+    if (seen[key]) continue;
+    seen[key] = true;
+    let y = 50 - ((m - altitudeM) / span) * 100;
+    if (y < 0) y = 0; else if (y > 100) y = 100;
+    marks.push({ key, m, y: round(y, 6) });
+  }
+  return { value: altitudeM, min, max, marks };
+}
+
+/** SVG arc from startDeg clockwise by ratio * sweepDeg (defaults: 135° + 270° of a r=74 circle).
+ * A single arc cannot draw 360°; sweepDeg is clamped to 359.999. Coordinates use 2 decimals. */
+export function arcPathOf(ratio, opts = {}) {
+  if (!isNum(ratio) || ratio <= 0) return '';
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const cx = isNum(o.cx) ? o.cx : 100;
+  const cy = isNum(o.cy) ? o.cy : 100;
+  const r = isNum(o.r) && o.r > 0 ? o.r : 74;
+  const startDeg = isNum(o.startDeg) ? o.startDeg : 135;
+  let sweepDeg = isNum(o.sweepDeg) && o.sweepDeg > 0 ? o.sweepDeg : 270;
+  if (sweepDeg > 359.999) sweepDeg = 359.999;
+  const clamped = ratio >= 1 ? 1 : ratio;
+  const angle = sweepDeg * clamped;
+  const rad = Math.PI / 180;
+  const x0 = cx + r * Math.cos(startDeg * rad);
+  const y0 = cy + r * Math.sin(startDeg * rad);
+  const x1 = cx + r * Math.cos((startDeg + angle) * rad);
+  const y1 = cy + r * Math.sin((startDeg + angle) * rad);
+  const largeArc = angle > 180 ? 1 : 0;
+  return 'M ' + num(x0, 2) + ' ' + num(y0, 2) + ' A ' + num(r, 2) + ' ' + num(r, 2) + ' 0 ' + largeArc + ' 1 ' + num(x1, 2) + ' ' + num(y1, 2);
+}
+
+/** n LED booleans, left to right: the first round(clamp(ratio) * n) are lit.
+ * n is floored and clamped to 1..128; anything non-numeric or <= 0 yields []. */
+export function ledSegmentsOf(ratio, n = 20) {
+  if (!isNum(n)) return [];
+  const count = Math.min(128, Math.floor(n));
+  if (count <= 0) return [];
+  const r = clampRatio(ratio);
+  const lit = r == null ? 0 : Math.round(r * count);
+  return Array.from({ length: count }, (_, i) => i < lit);
+}
+
+function mfdDimension(v, fallback, max) {
+  if (!isNum(v)) return fallback;
+  const n = Math.floor(v);
+  return n <= 0 ? 0 : n > max ? max : n;
+}
+
+/** rows x cols LED booleans (rows top-to-bottom). Lit cells fill from the bottom row upward, left to right.
+ * Non-finite dims fall back to (4, 20); finite dims are floored and clamped to 0..64. */
+export function ledMatrixOf(ratio, rows = 4, cols = 20) {
+  const rowCount = mfdDimension(rows, 4, 64);
+  const colCount = mfdDimension(cols, 20, 64);
+  const r = clampRatio(ratio);
+  const total = r == null ? 0 : Math.round(r * rowCount * colCount);
+  const out = [];
+  for (let ri = 0; ri < rowCount; ri++) out.push(Array(colCount).fill(false));
+  let left = total;
+  for (let ri = rowCount - 1; ri >= 0 && left > 0; ri--) {
+    for (let ci = 0; ci < colCount && left > 0; ci++) {
+      out[ri][ci] = true;
+      left--;
+    }
+  }
+  return out;
+}
+
+/** Fixed-shape illustrative pulse waveform (not ECG data), one identical 88px cycle per heartbeat.
+ * The path holds `cycles` copies spanning 0 .. cycles*cycleWidth; a -cycleWidth CSS translate loops seamlessly.
+ * Invalid bpm yields an empty result. width clamps to 1..4096 (default 600); height clamps to 24..512 (default 64). */
+export function pulseWaveOf(bpm, width = 600, height = 64) {
+  if (!isNum(bpm) || bpm <= 0) {
+    return { bpm: null, valid: false, periodMs: null, cycleWidth: 0, cycles: 0, path: '' };
+  }
+  const w = isNum(width) && width > 0 ? Math.min(width, 4096) : 600;
+  const hRaw = isNum(height) && height > 0 ? height : 64;
+  const h = Math.min(512, Math.max(24, hRaw));
+  const cycleWidth = 88;
+  const cycles = Math.max(4, Math.ceil(w / cycleWidth) + 1);
+  const yb = h * 0.72;
+  const yp = h * 0.65;
+  const yq = h * 0.78;
+  const yr = h * 0.08;
+  const ys = h * 0.94;
+  const yrb = h * 0.68;
+  const yt = h * 0.55;
+  const f = (v) => num(v, 2);
+  const parts = [];
+  for (let i = 0; i < cycles; i++) {
+    const x = i * cycleWidth;
+    parts.push(
+      'M ' + x + ' ' + f(yb) +
+      ' Q ' + (x + 9) + ' ' + f(yp) + ' ' + (x + 12) + ' ' + f(yp) +
+      ' Q ' + (x + 15) + ' ' + f(yp) + ' ' + (x + 18) + ' ' + f(yb) +
+      ' L ' + (x + 30) + ' ' + f(yb) +
+      ' L ' + (x + 33) + ' ' + f(yq) +
+      ' L ' + (x + 36) + ' ' + f(yr) +
+      ' L ' + (x + 39) + ' ' + f(ys) +
+      ' L ' + (x + 42) + ' ' + f(yrb) +
+      ' L ' + (x + 45) + ' ' + f(yb) +
+      ' L ' + (x + 56) + ' ' + f(yb) +
+      ' Q ' + (x + 61) + ' ' + f(yt) + ' ' + (x + 66) + ' ' + f(yt) +
+      ' Q ' + (x + 71) + ' ' + f(yt) + ' ' + (x + 76) + ' ' + f(yb) +
+      ' L ' + (x + 88) + ' ' + f(yb),
+    );
+  }
+  return {
+    bpm,
+    valid: true,
+    periodMs: 60000 / bpm,
+    cycleWidth,
+    cycles,
+    path: parts.join(' '),
+    width: w,
+    height: h,
+  };
+}

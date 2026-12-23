@@ -6,8 +6,8 @@ window.__ModuleLoader__.load({
     const NS = "dsh-sc-telemetry";
     const PAGE_KEY = "dsh-sc-telemetry-panel";
     const API = "/api/sc-telemetry";
-    const CSS = ".sct-page{--sct-accent:var(--dsw-alias-state-business-primary,#38bdf8);--sct-ok:var(--dsw-alias-state-success-primary,#22c55e);--sct-warn:var(--dsw-alias-state-warn-primary,#f59e0b);--sct-crit:var(--dsw-alias-state-error-primary,#ef4444);--sct-screen:var(--dsw-alias-bg-layer-1,#0d141c);--sct-screen-alt:var(--dsw-alias-bg-layer-2,#141e29);--sct-ink:var(--dsw-alias-label-primary);--sct-ink-2:var(--dsw-alias-label-secondary);--sct-ink-3:var(--dsw-alias-label-tertiary);--sct-ink-inv:var(--dsw-alias-bg-layer-1,#0b1117);--sct-line:var(--dsw-alias-border-l1,rgba(148,163,184,.25));--sct-line-hi:var(--dsw-alias-border-l2,rgba(148,163,184,.5));display:flex;flex-direction:column;height:100%;max-height:100vh;min-height:0;overflow:hidden;width:100%;max-width:1040px;margin:0 auto;padding:max(12px,var(--dsh-frame-top-clearance,0px)) 14px 12px;box-sizing:border-box;color:var(--sct-ink);font-size:12.5px;line-height:1.4;gap:8px}\n.sct-bezelTop{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;background:var(--sct-screen);border:1px solid var(--sct-line-hi);border-radius:2px}\n.sct-headerLeft{min-width:0}\n.sct-title{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}\n.sct-subtitle{color:var(--sct-ink-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:1px}\n.sct-headerRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.sct-statusDot{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--sct-line-hi);background:var(--sct-screen-alt);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-dot{width:6px;height:6px;background:var(--sct-ink-3)}\n.sct-status-live .sct-dot{background:var(--sct-ok)}\n.sct-status-waiting .sct-dot,.sct-status-connecting .sct-dot,.sct-status-idle .sct-dot{background:var(--sct-warn)}\n.sct-status-stale .sct-dot,.sct-status-error .sct-dot,.sct-status-unauthorized .sct-dot,.sct-status-incompatible .sct-dot{background:var(--sct-crit)}\n.sct-age{font-size:10.5px;color:var(--sct-ink-3);font-variant-numeric:tabular-nums}\n.sct-btn{cursor:pointer;border:1px solid var(--sct-line-hi);background:var(--sct-screen-alt);color:var(--sct-ink-2);border-radius:1px;padding:3px 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:inherit}\n.sct-btn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--sct-ink);border-color:var(--sct-accent)}\n.sct-btn:focus-visible{outline:2px solid var(--sct-accent);outline-offset:1px}\n.sct-btnPrimary{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-btnPrimary:hover{filter:brightness(1.08);background:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-btn[disabled],.sct-input[disabled]{opacity:.45;cursor:default}\n.sct-banner{flex:0 0 auto;border:1px solid var(--sct-line-hi);border-left:3px solid var(--sct-warn);background:var(--sct-screen);padding:6px 10px}\n.sct-banner-unauthorized,.sct-banner-incompatible,.sct-banner-error,.sct-banner-stale{border-left-color:var(--sct-crit)}\n.sct-bannerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.sct-alertBar{flex:0 0 auto;display:flex;flex-direction:column;gap:3px}\n.sct-alert{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--sct-line);border-left:3px solid var(--sct-warn);padding:4px 9px;background:var(--sct-screen);font-size:11.5px}\n.sct-alert-crit{border-left-color:var(--sct-crit)}\n.sct-alert span{color:var(--sct-ink-3)}\n.sct-alertNone,.sct-alertNoneInline{font-size:10.5px;color:var(--sct-ink-3);letter-spacing:.04em}\n.sct-alertNone{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:1px 4px}\n.sct-alertNone strong{color:var(--sct-ok);font-weight:700;text-transform:uppercase}\n.sct-alertRecent{font-size:10px;color:var(--sct-ink-3);padding:0 4px}\n\n/* Unified MFD frame */\n.sct-mfdFrame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:2px solid var(--sct-line-hi);border-radius:2px;background:var(--sct-screen)}\n.sct-mfdScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:10px 12px;scrollbar-width:thin;scrollbar-color:var(--sct-accent) transparent}\n.sct-mfdScreen{background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(127,127,127,.035) 2px 3px)}\n.sct-mfdScroll::-webkit-scrollbar{width:7px}\n.sct-mfdScroll::-webkit-scrollbar-thumb{background:var(--sct-accent);border-radius:0}\n.sct-mfdScroll::-webkit-scrollbar-track{background:rgba(127,127,127,.1)}\n.sct-dimmed{opacity:.58}\n.sct-stack{display:flex;flex-direction:column;gap:10px}\n\n/* Flat MFD section block (no rounded web cards) */\n.sct-mfdBlock{border:1px solid var(--sct-line);background:rgba(127,127,127,.03);padding:8px 10px;min-width:0}\n.sct-qtBlock{border-color:var(--sct-accent);border-left:3px solid var(--sct-accent)}\n.sct-blockHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}\n.sct-blockTitle{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-label{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-3)}\n.sct-sub{font-size:10px;color:var(--sct-ink-3);font-variant-numeric:tabular-nums;letter-spacing:.03em}\n.sct-note{font-size:10.5px;color:var(--sct-ink-3);margin-top:4px}\n.sct-empty{text-align:center;border:1px dashed var(--sct-line-hi);padding:28px 16px;color:var(--sct-ink-3);font-size:12px;letter-spacing:.04em}\n.sct-muted{color:var(--sct-ink-3);font-size:11px}\n\n/* Full-width segmented sub-tabs */\n.sct-subTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:2px solid var(--sct-line-hi);gap:2px}\n.sct-subTab{cursor:pointer;border:1px solid var(--sct-line);border-bottom:none;background:transparent;color:var(--sct-ink-2);padding:7px 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-family:inherit}\n.sct-subTab:hover{color:var(--sct-ink);border-color:var(--sct-line-hi)}\n.sct-subTabActive{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-subTabActive:hover{color:var(--sct-ink-inv)}\n\n/* Dotted rows + read-only rectangular switch */\n.sct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dotted var(--sct-line-hi);min-height:28px;box-sizing:border-box}\n.sct-row:last-child{border-bottom:none}\n.sct-rowLeft{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto}\n.sct-rowBullet{color:var(--sct-warn);font-size:11px;flex:0 0 auto}\n.sct-rowLabel{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink);min-width:0;overflow-wrap:anywhere}\n.sct-rowRight{display:flex;align-items:center;gap:8px;flex:0 0 auto}\n.sct-rowSub{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--sct-ink-3)}\n.sct-rowBar{width:84px;max-width:26vw}\n.sct-rowVal{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sct-ink);min-width:44px;text-align:right}\n.sct-val-warn{color:var(--sct-warn)}\n.sct-val-crit{color:var(--sct-crit)}\n.sct-sw{position:relative;display:inline-flex;align-items:center;width:38px;height:16px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);padding:2px;box-sizing:border-box}\n.sct-swThumb{display:block;width:14px;height:10px;background:var(--sct-ink-3);opacity:.5;margin-left:0}\n.sct-swOn{border-color:var(--sct-accent)}\n.sct-swOn .sct-swThumb{background:var(--sct-accent);opacity:1;margin-left:auto}\n.sct-swStandby{border-color:var(--sct-warn)}\n.sct-swStandby .sct-swThumb{background:var(--sct-warn);opacity:.85;margin-left:9px}\n.sct-tag{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--sct-line-hi);padding:0 4px;color:var(--sct-ink-3);line-height:14px;flex:0 0 auto}\n.sct-tagUnv{border-style:dashed}\n.sct-tagAccent{border-color:var(--sct-accent);color:var(--sct-accent)}\n.sct-segBar{height:5px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);overflow:hidden}\n.sct-segFill{display:block;height:100%;background:var(--sct-accent)}\n.sct-segFill.sct-tone-warn{background:var(--sct-warn)}\n.sct-segFill.sct-tone-crit{background:var(--sct-crit)}\n\n/* Ship identity strip */\n.sct-idStrip{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 2px 6px;border-bottom:1px solid var(--sct-line-hi)}\n.sct-idName{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}\n.sct-idMeta{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-3)}\n\n/* HUD Flight Cluster */\n.sct-hudCluster{display:grid;grid-template-columns:minmax(72px,auto) minmax(140px,1fr) minmax(88px,auto);align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-hudLeft{display:flex;flex-direction:column;gap:6px;align-items:flex-start}\n.sct-hudModes{display:flex;flex-direction:column;gap:2px}\n.sct-modeBadge{display:inline-block;padding:1px 6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--sct-line-hi);color:var(--sct-ink)}\n.sct-modeNav{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-modeScm{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n.sct-modeSub{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-accent)}\n.sct-wpnPips{display:flex;gap:3px;align-items:flex-end}\n.sct-wpnPip{color:var(--sct-ink-3);opacity:.45}\n.sct-wpnPipPwr{color:var(--sct-accent);opacity:.85}\n.sct-wpnPipReady{color:var(--sct-ok);opacity:1}\n.sct-velWrap{display:flex;align-items:center;gap:6px;min-width:0;color:var(--sct-accent)}\n.sct-velSvg{width:100%;height:34px;display:block}\n.sct-velTag{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--sct-ink-2)}\n.sct-hudRight{display:flex;flex-direction:column;align-items:flex-end;gap:1px}\n.sct-hudBigRow{display:flex;align-items:baseline;gap:5px}\n.sct-hudUnit{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--sct-ink-3)}\n.sct-hudBig{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}\n.sct-hudSubRow{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n\n/* Compact tape row */\n.sct-tapeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:1px;background:var(--sct-line);border:1px solid var(--sct-line)}\n.sct-tapeCell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;background:var(--sct-screen);min-width:0}\n.sct-tapeVal{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}\n\n/* Tapered ramp gauges */\n.sct-ramp{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dotted var(--sct-line);color:var(--sct-accent)}\n.sct-ramp:last-child{border-bottom:none}\n.sct-ramp-warn{color:var(--sct-warn)}\n.sct-ramp-crit{color:var(--sct-crit)}\n.sct-rampLead{display:flex;align-items:center;gap:8px;min-width:108px;flex:0 0 auto}\n.sct-rampPct{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;min-width:46px;text-align:right}\n.sct-rampMeta{display:flex;flex-direction:column;gap:1px}\n.sct-rampName{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-rampSub{font-size:9px;color:var(--sct-ink-3);text-transform:uppercase}\n.sct-rampSvg{flex:1 1 auto;height:30px;min-width:100px;display:block}\n\n/* QT details */\n.sct-qtDest{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:6px;margin-top:4px;border-top:1px dotted var(--sct-line-hi)}\n.sct-qtDestName{font-size:13px;letter-spacing:.04em}\n.sct-qtStats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--sct-line);border:1px solid var(--sct-line);margin-top:6px}\n\n/* Flush solid-invert indicator blocks */\n.sct-indStrip{display:flex;flex-wrap:wrap;gap:2px}\n.sct-ind{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);color:var(--sct-ink-3);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}\n.sct-indOn{background:var(--sct-accent);border-color:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-indActive{background:var(--sct-ok);border-color:var(--sct-ok);color:var(--sct-ink-inv)}\n.sct-indWarn{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n\n/* Self status shield schematic & stacked numeric boxes */\n.sct-schStage{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;padding:8px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-bigStack{display:flex;flex-direction:column;gap:4px}\n.sct-bigBox{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;border:1.5px solid var(--sct-accent);line-height:1.05}\n.sct-bigBoxSolid{background:var(--sct-accent);color:var(--sct-ink-inv)}\n.sct-bigBoxSolid.sct-tone-warn{background:var(--sct-warn);border-color:var(--sct-warn)}\n.sct-bigBoxSolid.sct-tone-crit{background:var(--sct-crit);border-color:var(--sct-crit)}\n.sct-bigBoxOutline{background:transparent;color:var(--sct-ink)}\n.sct-bigBoxOutline.sct-tone-warn{border-color:var(--sct-warn);color:var(--sct-warn)}\n.sct-bigBoxOutline.sct-tone-crit{border-color:var(--sct-crit);color:var(--sct-crit)}\n.sct-bigNum{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}\n.sct-bigLbl{font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}\n.sct-schCanvas{display:flex;justify-content:center;align-items:center;min-width:0}\n.sct-schSvg{width:100%;max-width:280px;height:auto;display:block;color:var(--sct-ink)}\n.sct-schText{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n.sct-schSub{font-size:7.5px;font-weight:700;letter-spacing:.08em;fill:var(--sct-ink-3)}\n\n/* Annunciator matrix */\n.sct-annGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}\n.sct-annTile{display:flex;flex-direction:column;align-items:center;padding:4px 3px;border:1px solid var(--sct-line);background:var(--sct-screen);color:var(--sct-ink-3)}\n.sct-annOn{background:var(--sct-warn);border-color:var(--sct-warn);color:var(--sct-ink-inv)}\n.sct-annKey{font-size:10px;font-weight:700;letter-spacing:.08em}\n.sct-annState{font-size:9px;opacity:.9}\n\n/* Weapons header & countermeasure stack */\n.sct-wpnHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--sct-line);background:rgba(127,127,127,.03)}\n.sct-wpnHeadLeft{display:flex;flex-direction:column;gap:4px}\n.sct-wpnName{text-transform:none;letter-spacing:.02em}\n.sct-cmStack{display:flex;flex-direction:column;align-items:flex-end;gap:2px}\n.sct-cmRow{display:flex;align-items:baseline;gap:6px}\n.sct-cmNum{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}\n.sct-cmLbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-accent);min-width:58px}\n\n/* Trends */\n.sct-trends{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}\n.sct-trend{display:flex;flex-direction:column;gap:4px}\n.sct-spark{width:100%;height:48px;display:block;color:var(--sct-accent)}\n.sct-trendEmpty{padding:14px 0}\n\n/* Config / Details / Debug */\n.sct-details summary{cursor:pointer;color:var(--sct-ink-2);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 0;list-style:disclosure-closed}\n.sct-details[open] summary{list-style:disclosure-open;margin-bottom:6px}\n.sct-detailBody{display:flex;flex-direction:column;gap:6px}\n.sct-debugBar{display:flex;gap:8px;align-items:center}\n.sct-debugGroup{border:1px solid var(--sct-line);padding:6px 8px;background:var(--sct-screen)}\n.sct-cred{display:flex;flex-direction:column;gap:8px}\n.sct-credState{font-size:11.5px}\n.sct-credRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}\n.sct-input{flex:1 1 200px;min-width:130px;border:1px solid var(--sct-line-hi);background:var(--sct-screen);color:var(--sct-ink);border-radius:1px;padding:5px 9px;font-size:12px;font-family:inherit}\n.sct-input:focus-visible{outline:2px solid var(--sct-accent);outline-offset:1px}\n.sct-credRemember{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sct-ink-2)}\n.sct-credErr{color:var(--sct-crit)}\n.sct-credOk{color:var(--sct-ok)}\n\n.sct-footer{margin-top:auto;border-top:1px dotted var(--sct-line-hi);padding-top:8px;color:var(--sct-ink-3);font-size:10px;display:flex;flex-direction:column;gap:2px}\n.sct-footerNote{opacity:.85}\n\n/* Flush bottom MFD navigation bar [ < ] [ SOLID INVERTED TITLE ] [ > ] */\n.sct-mfdNav{flex:0 0 auto;display:grid;grid-template-columns:48px 1fr 48px;border-top:2px solid var(--sct-line-hi);background:var(--sct-screen);height:36px}\n.sct-navArrow{cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;border-right:1px solid var(--sct-line-hi);background:transparent;color:var(--sct-ink-2);padding:0;font-family:inherit}\n.sct-navArrow:last-child{border-right:none;border-left:1px solid var(--sct-line-hi)}\n.sct-navArrow:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--sct-accent)}\n.sct-navArrow:focus-visible{outline:2px solid var(--sct-accent);outline-offset:-2px}\n.sct-mfdTitleBar{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sct-accent);color:var(--sct-ink-inv);padding:0 12px;min-width:0}\n.sct-mfdTitleText{font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sct-mfdTitleCount{font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}\n\n@media (max-width:560px){\n  .sct-page{padding:8px 8px 8px}\n  .sct-hudCluster{grid-template-columns:1fr;text-align:left}\n  .sct-hudRight{align-items:flex-start}\n  .sct-schStage{grid-template-columns:1fr}\n  .sct-bigStack{flex-direction:row}\n  .sct-bigBox{flex:1 1 0}\n}\n";
-    const DICT = {"zh":{"nav":"SC 遥测","title":"星际公民 · 实时遥测","subtitle":"只读 · 本机 127.0.0.1 · 不上传 · 不含任何游戏动作或宏","refresh":"刷新","loading":"正在读取本地遥测…","updated":"更新于 {age} 前 · {fps} 帧/秒","unverified":"未验证","status.live":"实时","status.connecting":"连接中","status.idle":"尚未开始","status.waiting":"等待游戏","status.stale":"数据已过期","status.unauthorized":"口令被拒","status.incompatible":"接口不兼容","status.error":"无法连接插件接口","alerts.none":"当前没有活动告警","alerts.thresholds":"阈值见插件配置；仅基于已确认可靠的字段。","alerts.since":"始于 {time}","alerts.recent":"最近解除 {count} 条：","alerts.fuelLow":"氢燃料偏低 · {v}","alerts.shieldLow":"护盾偏低 · {v}","alerts.highG":"G 值偏高 · {v} g","alerts.shieldHit":"受击警告灯非正常状态 · {v}","alerts.lowAltitudeNoGear":"低空下降且起落架未收起 · 雷达高度 {alt} m，垂直速度 {vs} m/s","ship.noShip":"当前没有舰船数据：可能在徒步、地面载具里、菜单中，或刚坐下尚在加载（约需数秒）。","ship.unnamed":"未命名舰船","ship.masterMode":"主模式","ship.spooled":"已蓄力","ship.landed":"着陆中","ship.airborne":"飞行中","ship.unknown":"着陆状态 —","ship.gear":"起落架","ship.noFaces":"没有护盾面数据","ship.face":"面 {n}","ship.power":"供电","ship.lights":"警告灯","ship.extLights":"外部灯光","ship.transformation":"变形","ship.doors":"舱门","ship.ifcs":"IFCS 飞行辅助","gauge.speed":"速度","gauge.heading":"航向","gauge.altitude":"高度","gauge.radarAltitude":"雷达高度","gauge.verticalSpeed":"垂直速度","gauge.g":"G 值","gauge.peak":"峰值","gauge.atmosphericDensity":"大气密度","gauge.hydrogen":"氢燃料","gauge.quantum":"量子燃料","gauge.shield":"护盾","gauge.hull":"船体","gauge.boost":"加力余量","gauge.boostOn":"启用中","gauge.boostOff":"未启用","power.powerplants":"发电","power.engines":"引擎","power.weapons":"武器","power.coolers":"冷却","power.lifeSupport":"维生","power.gravityGenerators":"重力","power.sensors":"传感器","power.shieldGenerators":"护盾发生器","power.shieldEmitters":"护盾发射器","on":"开","off":"关","empty":"暂无数据","lights.ok":"正常","lights.note":"带 * 的警告灯字段（PWR/COOL/MISL）存在但未验证；其余为实测可靠灯。","ifcs.coupled":"耦合","ifcs.esp":"ESP","ifcs.gravityCompensation":"重力补偿","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"巡航","ifcs.speedLimiter":"限速","ifcs.proximityAssist":"近距辅助","ifcs.proximityAssistLanding":"落地近距辅助","ifcs.stability":"稳定","ifcs.core":"核心","ifcs.windCompensation":"风补偿","ifcs.commandBehaviour":"指令响应","ifcs.active":"启用中","ifcs.standby":"已启用未生效","pilot.title":"角色状态","pilot.noPilot":"当前没有角色数据。","pilot.health":"生命","pilot.heartRate":"心率","pilot.gravity":"重力","pilot.pressure":"气压","pilot.pressureNote":"原始标度","pilot.oxygen":"氧气","pilot.hunger":"饱食","pilot.thirst":"水分","pilot.higherIsBetter":"越高越充足","pilot.bodyTemperature":"体温","pilot.externalTemperature":"舱外温度","pilot.place":"位置 / 座位","trend.title":"最近 {minutes} 分钟趋势（本机内存，不落盘）","trend.error":"趋势暂不可用","trend.speed":"速度","trend.altitude":"高度","trend.shield":"护盾","trend.hydrogen":"氢燃料","trend.g":"G 值","trend.needMore":"至少需要 2 个采样点","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"连接与本地数据详情","details.target":"遥测端口","details.passphrase":"口令","details.recording":"录制","details.decodeErrors":"解码错误","details.passphraseSet":"已配置（不显示值）","details.passphraseMissing":"未配置","details.recordingOn":"本地录制中","details.recordingOff":"未开启","footer":"非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。只读取游戏本机遥测，不发送任何游戏输入，数据全部留在本机。","footerNote":"不提供：上传、云端、队友/军团遥测汇总或转播、自动操作与宏。遥测数据与历史只读，除在口令表单里保存本机口令外不写入任何东西；不可触发游戏动作。基于 Star Citizen 5.0 官方 Telemetry SDK schema 只读实现，不使用其动作写接口；位置/任务/角色事件（含死亡）等字段官方提供但本插件尚未读取；请遵守游戏条款。","mfd.flight":"飞行","mfd.systems":"系统","mfd.weapons":"武备","mfd.pilot":"角色","mfd.trends":"趋势","mfd.config":"设置 / 调试","mfd.prev":"上一页","mfd.next":"下一页","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"去配置口令","qt.title":"量子航行（NAV）","qt.state":"状态","qt.spool":"充能进度","qt.calibration":"校准进度","qt.destination":"目标地点","qt.destinationId":"ID","qt.eta":"预计到达","qt.distance":"剩余距离","qt.state.OFF":"关闭","qt.state.IDLE":"待机","qt.state.ALIGNING":"充能校准中","qt.state.TRAVELING":"航行中","qt.state.COOLDOWN":"冷却中","weapons.title":"武备状态（只读）","weapons.noWeapons":"当前没有武器数据（可能不在驾驶/炮塔位）。","weapons.preset":"当前预设","weapons.decoy":"诱饵 (DECOY)","weapons.noise":"噪声 (NOISE)","weapons.powered":"已通电","weapons.unpowered":"未通电","weapons.ready":"可发射","weapons.notReady":"不可发射","weapons.inPreset":"预设内","weapons.emptyList":"游戏当前未上报各武器条目。","weapons.readOnly":"只读显示：不包含开火、切换预设或投放干扰弹等任何动作。","pilot.operatorMode":"操作模式","debug.summary":"游戏会话与调试信息（默认折叠 / 关闭）","debug.toggleOn":"开启显示","debug.toggleOff":"关闭显示","debug.disabledHint":"默认关闭：不会展示会话调试、网络延迟或分片信息。需要本机性能/延迟时可点击上方按钮开启；同时需在游戏内开启 “Game Telemetry Debug Info”。","debug.noGameDebug":"游戏当前未上报调试信息（请在游戏设置中开启 “Game Telemetry Debug Info”，默认关闭）。","debug.session":"游戏会话","debug.pauseMenu":"暂停菜单","debug.state":"会话状态","debug.menuOpen":"暂停菜单已打开","debug.menuClosed":"暂停菜单已关闭","debug.gameMode":"游戏模式","debug.clientPerf":"客户端性能","debug.clientFps":"客户端 FPS","debug.frameTime":"帧时间","debug.threads":"主线程 / 渲染","debug.gpu":"GPU 耗时","debug.vram":"显存已用 / 预算","debug.serverPerf":"服务器与网络","debug.server":"服务器 FPS","debug.serverRange":"最短 / 最长帧","debug.serverHitch":"卡顿计数","debug.network":"延迟 / 丢包","debug.bitrate":"下行 / 上行","debug.universeTime":"宇宙时间","debug.shard":"分片","enum.INACTIVE":"未激活","enum.FLIGHT":"飞行","enum.COMBAT":"战斗","enum.TURRET":"炮塔","enum.MISSILE":"导弹","enum.SCANNING":"扫描","enum.MINING":"采矿","enum.QUANTUM_NAVIGATION":"量子导航","enum.REFUEL":"加油","enum.SALVAGE":"打捞","enum.FRONT_END":"主菜单","enum.LOADING":"加载中","enum.IN_GAME":"游戏中","mfd.sub.selfStatus":"自检护盾","mfd.sub.powerIfcs":"供电 / IFCS","mfd.shieldFace.front":"前","mfd.shieldFace.back":"后","mfd.shieldFace.left":"左","mfd.shieldFace.right":"右","mfd.shieldFace.bubble":"全向","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"系统供电","mfd.ifcsGroup":"IFCS 飞行辅助","mfd.annunciators":"警告灯矩阵","mfd.hullShort":"船体","mfd.shieldShort":"护盾","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"隐身","enum.RETRACTED":"收起","enum.DEPLOYING":"展开中","enum.DEPLOYED":"已展开","enum.RETRACTING":"收起中","enum.ON_FOOT":"步行","enum.EVA":"EVA","enum.SEATED":"就座","enum.PILOT":"驾驶员","enum.GUNNER":"炮手","enum.CREW":"船员","enum.SPACESHIP":"飞船","enum.GROUND":"地面载具","enum.GRAVLEV":"悬浮载具","enum.BOAT":"船只","enum.NOMINAL":"正常","enum.OFF":"关","enum.MINOR_FLASHING":"轻闪","enum.MINOR_ON":"轻亮","enum.MAJOR_FLASHING":"重闪","enum.MAJOR_ON":"重亮","enum.OPENED":"开","enum.CLOSED":"关","enum.UNLOCKED":"未锁","enum.LOCKED":"锁","enum.DECOY":"诱饵","enum.NOISE":"噪声","gauge.gPeak":"峰值 {v} g","credential.title":"游戏遥测口令","credential.current":"当前来源：","credential.placeholder":"从游戏设置复制当前遥测口令","credential.inputLabel":"星际公民遥测口令","credential.save":"保存口令","credential.saving":"正在保存…","credential.clear":"清除已存口令","credential.remember":"保存到 DSH 凭据（仅本机，由 DSH 管理 .credentials.yaml）","credential.hint":"在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry 复制当前口令。只保存在本机：DSH 凭据由 DSH 管理，插件不写配置、日志或录制；页面不会回显口令。","credential.noStore":"当前 Host 未提供可写的 DSH 凭据服务，点击保存将仅保留在本次运行内存中（重启失效），也可改用环境变量 SC_TELEMETRY_PASSPHRASE。","credential.savedStored":"已保存到 DSH 凭据，插件已立即重新连接。","credential.savedMemory":"已仅保存在本次运行的内存中；重启 DSH 后需要重新填写。","credential.cleared":"已清除已存口令，插件已停止使用该口令。","credential.nothingToClear":"没有可清除的已存口令。","source.env":"环境变量","source.memory":"仅本次运行（内存）","source.credentials":"DSH 凭据","source.none":"未配置","credential.err.empty":"口令不能为空。","credential.err.too-long":"口令过长。","credential.err.too-large":"请求体过大。","credential.err.bad-format":"口令只能包含可见 ASCII 字符，不能有空格。","credential.err.network":"无法连接本机插件接口，请稍后重试。","credential.err.unknown":"保存失败，请稍后重试。","credential.err.save-failed":"DSH 凭据写入失败（请看 DSH 日志）；口令没有保存。","credential.err.remove-failed":"清除 DSH 凭据失败。","credential.err.credentials-unavailable":"当前 Host 没有可写的 DSH 凭据服务。","credential.err.bad-json":"请求格式不正确。","credential.err.bad-action":"不支持的操作。","credential.err.unsupported-media-type":"请求类型必须是 application/json。","credential.err.unsupported":"该 Host 不支持在面板中保存口令。","credential.err.method-not-allowed":"不支持的请求方法。","credential.err.not-found":"接口不存在。","credential.err.internal":"插件内部错误。","credential.err.cross-origin":"已拒绝：请求不是来自本机 DSH 页面。"},"en":{"nav":"SC telemetry","title":"Star Citizen · live telemetry","subtitle":"Read-only · local 127.0.0.1 · no upload · no game actions or macros","refresh":"Refresh","loading":"Reading local telemetry…","updated":"Updated {age} ago · {fps} fps","unverified":"unverified","status.live":"Live","status.connecting":"Connecting","status.idle":"Idle","status.waiting":"Waiting for game","status.stale":"Stale data","status.unauthorized":"Passphrase rejected","status.incompatible":"Incompatible interface","status.error":"Plugin interface unavailable","alerts.none":"No active alerts","alerts.thresholds":"Thresholds are in the plugin config; only documented, reliable fields are used.","alerts.since":"since {time}","alerts.recent":"Recently cleared ({count}):","alerts.fuelLow":"Low hydrogen · {v}","alerts.shieldLow":"Low shields · {v}","alerts.highG":"High G · {v} g","alerts.shieldHit":"Hit warning light is non-normal · {v}","alerts.lowAltitudeNoGear":"Low altitude descent with gear not deployed · radar alt {alt} m, vertical speed {vs} m/s","ship.noShip":"No ship data right now: you may be on foot, in a ground vehicle, in a menu, or still loading a seat (takes a few seconds).","ship.unnamed":"Unnamed ship","ship.masterMode":"Master mode","ship.spooled":"spooled","ship.landed":"Landed","ship.airborne":"Airborne","ship.unknown":"Landing state —","ship.gear":"Gear","ship.noFaces":"No shield face data","ship.face":"Face {n}","ship.power":"Power","ship.lights":"Warning lights","ship.extLights":"Exterior lights","ship.transformation":"Transform","ship.doors":"Doors","ship.ifcs":"IFCS flight assists","gauge.speed":"Speed","gauge.heading":"Heading","gauge.altitude":"Altitude","gauge.radarAltitude":"Radar altitude","gauge.verticalSpeed":"Vertical speed","gauge.g":"G force","gauge.peak":"peak","gauge.atmosphericDensity":"Atmos density","gauge.hydrogen":"Hydrogen fuel","gauge.quantum":"Quantum fuel","gauge.shield":"Shields","gauge.hull":"Hull","gauge.boost":"Boost reserves","gauge.boostOn":"engaged","gauge.boostOff":"idle","power.powerplants":"Powerplants","power.engines":"Engines","power.weapons":"Weapons","power.coolers":"Coolers","power.lifeSupport":"Life support","power.gravityGenerators":"Gravity","power.sensors":"Sensors","power.shieldGenerators":"Shield generators","power.shieldEmitters":"Shield emitters","on":"on","off":"off","empty":"No data","lights.ok":"normal","lights.note":"* PWR / COOL / MISL lights are present but unverified; the other lights were observed working.","ifcs.coupled":"Coupled","ifcs.esp":"ESP","ifcs.gravityCompensation":"Gravity comp.","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"Cruise","ifcs.speedLimiter":"Speed limiter","ifcs.proximityAssist":"Proximity assist","ifcs.proximityAssistLanding":"Landing proximity assist","ifcs.stability":"Stability","ifcs.core":"Core","ifcs.windCompensation":"Wind comp.","ifcs.commandBehaviour":"Command behaviour","ifcs.active":"active","ifcs.standby":"enabled, not active","pilot.title":"Character","pilot.noPilot":"No character data right now.","pilot.health":"Health","pilot.heartRate":"Heart rate","pilot.gravity":"Gravity","pilot.pressure":"Pressure","pilot.pressureNote":"raw scale","pilot.oxygen":"Oxygen","pilot.hunger":"Hunger","pilot.thirst":"Thirst","pilot.higherIsBetter":"higher is fuller","pilot.bodyTemperature":"Body temperature","pilot.externalTemperature":"Outside temperature","pilot.place":"Place / seat","trend.title":"Last {minutes} minutes (in-memory on this PC only)","trend.error":"Trend unavailable","trend.speed":"Speed","trend.altitude":"Altitude","trend.shield":"Shields","trend.hydrogen":"Hydrogen fuel","trend.g":"G force","trend.needMore":"Needs at least 2 samples","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"Connection and local data details","details.target":"Telemetry endpoint","details.passphrase":"Passphrase","details.recording":"Recording","details.decodeErrors":"Decode errors","details.passphraseSet":"configured (value hidden)","details.passphraseMissing":"not configured","details.recordingOn":"recording locally","details.recordingOff":"off","footer":"Unofficial fan plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It only reads the game's local telemetry, sends no game input, and keeps all data on this machine.","footerNote":"Not provided: uploads, cloud sync, squad/fleet telemetry aggregation or relay, automation or macros. Telemetry data and history are read-only; the only thing the panel writes is the locally saved passphrase from its form. It cannot trigger game actions. Implements a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema; location, contract, and actor events (including death) exist in the official API but are not yet read by this plugin. Follow the game's terms.","mfd.flight":"FLIGHT","mfd.systems":"SYSTEMS","mfd.weapons":"WEAPONS","mfd.pilot":"PILOT","mfd.trends":"TRENDS","mfd.config":"CONFIG / DBG","mfd.prev":"Previous page","mfd.next":"Next page","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"Configure passphrase","qt.title":"Quantum Travel (NAV)","qt.state":"State","qt.spool":"Spool","qt.calibration":"Calibration","qt.destination":"Destination","qt.destinationId":"ID","qt.eta":"ETA","qt.distance":"Remaining","qt.state.OFF":"Off","qt.state.IDLE":"Idle","qt.state.ALIGNING":"Aligning","qt.state.TRAVELING":"Traveling","qt.state.COOLDOWN":"Cooldown","weapons.title":"Weapons (read-only)","weapons.noWeapons":"No weapon data right now (you may not be in a pilot or turret seat).","weapons.preset":"Active preset","weapons.decoy":"Decoy","weapons.noise":"Noise","weapons.powered":"Powered","weapons.unpowered":"Unpowered","weapons.ready":"Ready","weapons.notReady":"Not ready","weapons.inPreset":"In preset","weapons.emptyList":"No individual weapon entries reported.","weapons.readOnly":"Read-only display: no firing, preset switching, or countermeasure actions.","pilot.operatorMode":"Operator mode","debug.summary":"Game session & debug info (collapsed / off by default)","debug.toggleOn":"Enable view","debug.toggleOff":"Disable view","debug.disabledHint":"Disabled by default: session debug, latency, and shard info are hidden. Click the button above to enable; also enable \"Game Telemetry Debug Info\" inside the game.","debug.noGameDebug":"No debug info reported by the game (enable \"Game Telemetry Debug Info\" in game settings; off by default).","debug.session":"Game session","debug.pauseMenu":"Pause menu","debug.state":"State","debug.menuOpen":"Pause menu open","debug.menuClosed":"Pause menu closed","debug.gameMode":"Game mode","debug.clientPerf":"Client performance","debug.clientFps":"Client FPS","debug.frameTime":"Frame time","debug.threads":"Main / Render","debug.gpu":"GPU time","debug.vram":"VRAM used / budget","debug.serverPerf":"Server & network","debug.server":"Server FPS","debug.serverRange":"Min / Max frame","debug.serverHitch":"Hitches","debug.network":"Ping / Loss","debug.bitrate":"Down / Up","debug.universeTime":"Universe time","debug.shard":"Shard","enum.INACTIVE":"Inactive","enum.FLIGHT":"Flight","enum.COMBAT":"Combat","enum.TURRET":"Turret","enum.MISSILE":"Missile","enum.SCANNING":"Scanning","enum.MINING":"Mining","enum.QUANTUM_NAVIGATION":"QT Nav","enum.REFUEL":"Refuel","enum.SALVAGE":"Salvage","enum.FRONT_END":"Front end","enum.LOADING":"Loading","enum.IN_GAME":"In game","mfd.sub.selfStatus":"SELF STATUS","mfd.sub.powerIfcs":"POWER & IFCS","mfd.shieldFace.front":"FWD","mfd.shieldFace.back":"AFT","mfd.shieldFace.left":"PORT","mfd.shieldFace.right":"STBD","mfd.shieldFace.bubble":"BUBBLE","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"POWER","mfd.ifcsGroup":"IFCS","mfd.annunciators":"ANNUNCIATORS","mfd.hullShort":"HULL","mfd.shieldShort":"SHLD","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"Stealth","enum.RETRACTED":"retracted","enum.DEPLOYING":"deploying","enum.DEPLOYED":"deployed","enum.RETRACTING":"retracting","enum.ON_FOOT":"On foot","enum.EVA":"EVA","enum.SEATED":"Seated","enum.PILOT":"Pilot","enum.GUNNER":"Gunner","enum.CREW":"Crew","enum.SPACESHIP":"Spaceship","enum.GROUND":"Ground vehicle","enum.GRAVLEV":"Gravlev","enum.BOAT":"Boat","enum.NOMINAL":"normal","enum.OFF":"off","enum.MINOR_FLASHING":"minor flashing","enum.MINOR_ON":"minor on","enum.MAJOR_FLASHING":"major flashing","enum.MAJOR_ON":"major on","enum.OPENED":"open","enum.CLOSED":"closed","enum.UNLOCKED":"unlocked","enum.LOCKED":"locked","enum.DECOY":"decoy","enum.NOISE":"noise","gauge.gPeak":"peak {v} g","credential.title":"Game telemetry passphrase","credential.current":"Current source: ","credential.placeholder":"Paste the current passphrase from the game settings","credential.inputLabel":"Star Citizen telemetry passphrase","credential.save":"Save passphrase","credential.saving":"Saving…","credential.clear":"Clear stored passphrase","credential.remember":"Save in DSH credentials (local only, managed by DSH in .credentials.yaml)","credential.hint":"In the game open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry and copy the current passphrase. It stays on this PC: DSH manages the stored credential, the plugin never writes it to config, logs or recordings, and this page never shows it again.","credential.noStore":"This Host does not provide a writable DSH credential service. Saving will keep the passphrase in memory for this run only, or set SC_TELEMETRY_PASSPHRASE in the environment.","credential.savedStored":"Saved in DSH credentials. The plugin reconnected immediately.","credential.savedMemory":"Kept in memory for this run only; you will need to enter it again after DSH restarts.","credential.cleared":"Stored passphrase removed. The plugin no longer uses it.","credential.nothingToClear":"There is no stored passphrase to clear.","source.env":"Environment variable","source.memory":"This run only (memory)","source.credentials":"DSH credentials","source.none":"Not configured","credential.err.empty":"The passphrase cannot be empty.","credential.err.too-long":"The passphrase is too long.","credential.err.too-large":"Request body is too large.","credential.err.bad-format":"The passphrase may contain only visible ASCII characters, with no spaces.","credential.err.network":"Could not reach the local plugin interface. Try again.","credential.err.unknown":"Saving failed. Try again.","credential.err.save-failed":"Writing to DSH credentials failed (see the DSH log); the passphrase was not saved.","credential.err.remove-failed":"Could not remove the DSH credential.","credential.err.credentials-unavailable":"This Host has no writable DSH credential service.","credential.err.bad-json":"Malformed request.","credential.err.bad-action":"Unsupported action.","credential.err.unsupported-media-type":"The request type must be application/json.","credential.err.unsupported":"This Host does not support saving the passphrase from the panel.","credential.err.method-not-allowed":"Method not allowed.","credential.err.not-found":"Endpoint not found.","credential.err.internal":"Internal plugin error.","credential.err.cross-origin":"Rejected: the request did not come from the local DSH page."}};
+    const CSS = "/* dsh-sc-telemetry — MFD cockpit visual language. All classes/animations are sct- prefixed. */\n.sct-page{--sct-bg:#06090e;--sct-bg-2:#0a121a;--sct-bg-3:#0d1a23;--sct-track:#132a34;--sct-line:#173845;--sct-line-hi:#2d6677;--sct-line-soft:rgba(76,188,211,.18);--sct-emerald:#38f2c2;--sct-emerald-dim:rgba(56,242,194,.14);--sct-amber:#ffc857;--sct-amber-dim:rgba(255,200,87,.12);--sct-cyan:#4cbcd3;--sct-cyan-dim:#1d5264;--sct-ink:#d9f2f0;--sct-ink-2:#a3c8c9;--sct-ink-3:#7aa6ad;--sct-ink-inv:#02120e;--sct-warn:#ff8a3d;--sct-crit:#ff4d5e;--sct-ok:#38f2c2;--sct-accent:var(--sct-emerald);--sct-panelAccent:var(--sct-cyan);--sct-host-line:var(--dsw-alias-border-l1,rgba(70,115,130,.35));--sct-mono:\"Cascadia Mono\",\"Consolas\",\"SFMono-Regular\",monospace;--sct-display:\"Bahnschrift\",\"DIN Alternate\",\"Segoe UI\",system-ui,sans-serif;display:flex;flex-direction:column;height:100%;min-height:0;width:100%;max-width:1440px;margin:0 auto;padding:max(10px,var(--dsh-frame-top-clearance,0px)) 12px 10px;box-sizing:border-box;gap:7px;overflow:hidden;container-type:inline-size;container-name:sct;font-family:var(--sct-display);font-size:12px;line-height:1.35;color:var(--sct-ink);background:transparent;border:1px solid var(--sct-host-line);border-radius:2px}\n.sct-page *{box-sizing:border-box}\n.sct-page button,.sct-page input{font-family:inherit}\n/* ── Top status strip ── */\n.sct-bezelTop{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;background:linear-gradient(90deg,var(--sct-bg-2),rgba(10,18,26,.86));border:1px solid var(--sct-line);border-left:2px solid var(--sct-emerald);border-radius:1px}\n.sct-headerLeft{min-width:0}\n.sct-title{margin:0;font-size:13px;line-height:1.2;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sct-amber)}\n.sct-subtitle{color:var(--sct-ink-3);font-size:10px;letter-spacing:.055em;margin-top:1px}\n.sct-headerRight{display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.sct-statusDot{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--sct-line-hi);background:var(--sct-bg);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sct-ink-2);white-space:nowrap}\n.sct-dot{width:6px;height:6px;border-radius:50%;background:var(--sct-ink-3);flex:0 0 auto}\n.sct-status-live{color:var(--sct-emerald);border-color:var(--sct-emerald)}\n.sct-status-live .sct-dot{background:var(--sct-emerald);box-shadow:0 0 7px var(--sct-emerald)}\n.sct-status-waiting,.sct-status-connecting,.sct-status-idle{color:var(--sct-warn);border-color:var(--sct-warn)}\n.sct-status-waiting .sct-dot,.sct-status-connecting .sct-dot,.sct-status-idle .sct-dot{background:var(--sct-warn)}\n.sct-status-stale,.sct-status-error,.sct-status-unauthorized,.sct-status-incompatible{color:var(--sct-crit);border-color:var(--sct-crit)}\n.sct-status-stale .sct-dot,.sct-status-error .sct-dot,.sct-status-unauthorized .sct-dot,.sct-status-incompatible .sct-dot{background:var(--sct-crit)}\n.sct-age{font-size:9.5px;color:var(--sct-ink-3);font-family:var(--sct-mono);font-variant-numeric:tabular-nums;white-space:nowrap}\n.sct-btn{cursor:pointer;border:1px solid var(--sct-line-hi);background:var(--sct-bg-3);color:var(--sct-ink-2);border-radius:1px;padding:4px 10px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.3}\n.sct-btn:hover{background:var(--sct-emerald-dim);color:var(--sct-ink);border-color:var(--sct-emerald)}\n.sct-btn:focus-visible{outline:2px solid var(--sct-amber);outline-offset:1px}\n.sct-btnPrimary{background:var(--sct-emerald);border-color:var(--sct-emerald);color:var(--sct-ink-inv)}\n.sct-btnPrimary:hover{background:#69ffd8;border-color:#69ffd8;color:var(--sct-ink-inv)}\n.sct-btn[disabled],.sct-input[disabled]{opacity:.45;cursor:default}\n.sct-banner{flex:0 0 auto;border:1px solid var(--sct-line-hi);border-left:3px solid var(--sct-warn);background:#0d141b;color:var(--sct-ink);padding:6px 10px}\n.sct-banner-unauthorized,.sct-banner-incompatible,.sct-banner-error,.sct-banner-stale{border-left-color:var(--sct-crit)}\n.sct-bannerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.sct-banner strong{color:var(--sct-warn)}\n.sct-banner-unauthorized strong,.sct-banner-incompatible strong,.sct-banner-error strong,.sct-banner-stale strong{color:var(--sct-crit)}\n.sct-banner .sct-note{color:var(--sct-ink-2)}\n/* ── Alerts ── */\n.sct-alertBar{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;background:#0a121a;border:1px solid var(--sct-line);padding:4px 7px}\n.sct-alert{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--sct-line);border-left:3px solid var(--sct-warn);padding:4px 9px;background:#0b141c;font-size:11px;color:var(--sct-ink)}\n.sct-alert strong{color:var(--sct-warn);font-weight:700}\n.sct-alert span{color:var(--sct-ink-3);font-size:10px}\n.sct-alert-crit{border-left-color:var(--sct-crit)}\n.sct-alert-crit strong{color:var(--sct-crit)}\n.sct-alertNone,.sct-alertNoneInline{font-size:10px;color:var(--sct-ink-3);letter-spacing:.04em}\n.sct-alertNone{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:2px 1px}\n.sct-alertNone strong{color:var(--sct-emerald);font-weight:700;text-transform:uppercase;letter-spacing:.07em}\n.sct-alertNoneInline{color:var(--sct-emerald);padding:3px 1px}\n.sct-alertRecent{font-size:9.5px;color:var(--sct-ink-3);padding:0 4px}\n/* ── Unified MFD screen frame ── */\n.sct-mfdFrame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--sct-line-hi);border-radius:1px;background:var(--sct-bg);box-shadow:inset 0 0 0 1px rgba(76,188,211,.07)}\n.sct-mfdScroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;padding:10px 11px;scrollbar-width:thin;scrollbar-color:var(--sct-cyan-dim) transparent}\n.sct-mfdScreen{background:radial-gradient(circle at 18% 0%,rgba(56,242,194,.045),transparent 42%),radial-gradient(circle at 82% 100%,rgba(76,188,211,.055),transparent 46%),repeating-linear-gradient(0deg,transparent 0 2px,rgba(217,242,240,.018) 2px 3px)}\n.sct-mfdScroll::-webkit-scrollbar{width:7px}\n.sct-mfdScroll::-webkit-scrollbar-thumb{background:var(--sct-cyan-dim);border-radius:0}\n.sct-mfdScroll::-webkit-scrollbar-thumb:hover{background:var(--sct-cyan)}\n.sct-mfdScroll::-webkit-scrollbar-track{background:rgba(76,188,211,.07)}\n.sct-dimmed{filter:saturate(.45) brightness(.92)}\n.sct-stack{display:flex;flex-direction:column;gap:9px;min-width:0}\n/* ── Bracket-corner MFD panels ── */\n.sct-panel{position:relative;border:1px solid var(--sct-line);background:linear-gradient(180deg,rgba(14,29,38,.78),rgba(8,15,22,.92));padding:9px 10px;min-width:0;border-radius:0}\n.sct-panel::before{content:\"\";position:absolute;inset:-1px;pointer-events:none;z-index:2;background:linear-gradient(var(--sct-cyan),var(--sct-cyan)) left top/11px 1px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) left top/1px 11px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) right top/11px 1px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) right top/1px 11px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) left bottom/11px 1px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) left bottom/1px 11px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) right bottom/11px 1px no-repeat,linear-gradient(var(--sct-cyan),var(--sct-cyan)) right bottom/1px 11px no-repeat;opacity:.55}\n.sct-panel::after{content:\"\";position:absolute;left:0;top:-1px;height:2px;width:38%;background:linear-gradient(90deg,var(--sct-panelAccent),transparent);opacity:.7;pointer-events:none}\n.sct-panelEmerald{--sct-panelAccent:var(--sct-emerald)}\n.sct-panelAmber{--sct-panelAccent:var(--sct-amber)}\n.sct-panelCyan{--sct-panelAccent:var(--sct-cyan)}\n.sct-panelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;min-width:0}\n.sct-panelTitle{margin:0;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sct-amber);line-height:1.25}\n.sct-panelAside{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;color:var(--sct-ink-2);min-width:0}\n.sct-label{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sct-ink-2);line-height:1.3}\n.sct-sub{font-size:10px;color:var(--sct-ink-3);font-family:var(--sct-mono);letter-spacing:.02em}\n.sct-note{font-size:10px;color:var(--sct-ink-3);margin-top:4px;line-height:1.45}\n.sct-empty{text-align:center;border:1px dashed var(--sct-line-hi);background:rgba(10,18,26,.7);padding:28px 16px;color:var(--sct-ink-2);font-size:12px;letter-spacing:.04em}\n.sct-muted{color:var(--sct-ink-3);font-size:11px}\n.sct-tag{display:inline-flex;align-items:center;font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--sct-line-hi);padding:0 4px;color:var(--sct-ink-2);line-height:15px;flex:0 0 auto;white-space:nowrap}\n.sct-tagUnv{border-style:dashed;border-color:var(--sct-cyan);color:var(--sct-ink-2)}\n.sct-tagAccent{border-color:var(--sct-emerald);color:var(--sct-emerald)}\n.sct-tagWarn{border-color:var(--sct-warn);color:var(--sct-warn)}\n.sct-tagCrit{border-color:var(--sct-crit);color:var(--sct-crit)}\n/* ── Sub tabs and data rows ── */\n.sct-subTabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:2px;border:1px solid var(--sct-line);background:var(--sct-bg-2);flex:0 0 auto}\n.sct-subTab{cursor:pointer;border:1px solid transparent;background:transparent;color:var(--sct-ink-2);padding:7px 8px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.25}\n.sct-subTab:hover{color:var(--sct-emerald);background:var(--sct-emerald-dim)}\n.sct-subTab:focus-visible{outline:2px solid var(--sct-amber);outline-offset:-2px}\n.sct-subTabActive{background:var(--sct-emerald);border-color:var(--sct-emerald);color:var(--sct-ink-inv)}\n.sct-subTabActive:hover{background:#69ffd8;color:var(--sct-ink-inv);border-color:#69ffd8}\n.sct-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dotted var(--sct-line-hi);min-height:30px}\n.sct-row:last-child{border-bottom:none}\n.sct-rowLeft{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto}\n.sct-rowBullet{color:var(--sct-emerald);font-size:10px;flex:0 0 auto}\n.sct-rowLabel{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--sct-ink);min-width:0;overflow-wrap:anywhere}\n.sct-rowRight{display:flex;align-items:center;gap:8px;flex:0 0 auto}\n.sct-rowSub{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--sct-ink-3)}\n.sct-rowVal{font-size:12px;font-weight:700;font-family:var(--sct-mono);font-variant-numeric:tabular-nums;color:var(--sct-ink);min-width:44px;text-align:right}\n.sct-val-warn{color:var(--sct-warn)}\n.sct-val-crit{color:var(--sct-crit)}\n.sct-sw{position:relative;display:inline-flex;align-items:center;width:38px;height:16px;border:1px solid var(--sct-line-hi);background:var(--sct-bg);padding:2px;flex:0 0 auto}\n.sct-swThumb{display:block;width:14px;height:10px;background:var(--sct-ink-3);opacity:.45;margin-left:0}\n.sct-swOn{border-color:var(--sct-emerald);background:var(--sct-emerald-dim)}\n.sct-swOn .sct-swThumb{background:var(--sct-emerald);opacity:1;margin-left:auto;box-shadow:0 0 6px rgba(56,242,194,.5)}\n.sct-swStandby{border-color:var(--sct-cyan)}\n.sct-swStandby .sct-swThumb{background:var(--sct-cyan);opacity:.85;margin-left:9px}\n/* ── LED segments and matrices ── */\n.sct-ledSegments{display:grid;gap:2px;align-items:stretch;height:12px;width:100%;min-width:0}\n.sct-ledSeg{display:block;background:var(--sct-track);border:1px solid rgba(76,188,211,.12);min-height:5px;min-width:0}\n.sct-ledSegOn{background:var(--sct-emerald);border-color:var(--sct-emerald);box-shadow:0 0 5px rgba(56,242,194,.28)}\n.sct-tone-warn .sct-ledSegOn{background:var(--sct-warn);border-color:var(--sct-warn);box-shadow:0 0 5px rgba(255,138,61,.28)}\n.sct-tone-crit .sct-ledSegOn{background:var(--sct-crit);border-color:var(--sct-crit);box-shadow:0 0 5px rgba(255,77,94,.35)}\n.sct-ledMatrix{display:grid;gap:2px;grid-auto-rows:1fr;width:100%;height:54px;min-width:0}\n.sct-ledCell{display:block;background:var(--sct-track);border:1px solid rgba(76,188,211,.1);min-height:3px;min-width:0}\n.sct-ledCell.sct-ledOn{background:var(--sct-emerald);border-color:var(--sct-emerald);box-shadow:0 0 5px rgba(56,242,194,.26)}\n.sct-tone-warn .sct-ledCell.sct-ledOn{background:var(--sct-warn);border-color:var(--sct-warn);box-shadow:0 0 5px rgba(255,138,61,.28)}\n.sct-tone-crit .sct-ledCell.sct-ledOn{background:var(--sct-crit);border-color:var(--sct-crit);box-shadow:0 0 5px rgba(255,77,94,.35)}\n.sct-ledSegmentsBoost .sct-ledSeg{transform:skewX(-18deg);transform-origin:center}\n/* ── Flight board ── */\n.sct-flightBoard{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:stretch}\n.sct-nameplate{grid-column:span 4;display:flex;flex-direction:column}\n.sct-nameplate .sct-shipHead{flex:1 1 auto;justify-content:center;padding-top:8px;padding-bottom:12px}\n.sct-flightDeck{grid-column:span 8}\n.sct-gPanel{grid-column:span 5}\n.sct-fuelPanel{grid-column:span 7}\n.sct-quantumPanel{grid-column:span 8}\n.sct-boostPanel{grid-column:span 4}\n.sct-flightBoardNoQt .sct-boostPanel{grid-column:span 12}\n.sct-shieldSummaryPanel{display:none}\n.sct-shipHead{display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;padding:3px 0 6px}\n.sct-shipName{font-size:19px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-emerald);line-height:1.15;overflow-wrap:anywhere}\n.sct-shipMeta{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-modeRow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}\n.sct-modeBadge{display:inline-flex;align-items:center;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--sct-cyan-dim);color:var(--sct-cyan);background:rgba(76,188,211,.06)}\n.sct-modeNav{color:var(--sct-emerald);border-color:var(--sct-emerald);background:var(--sct-emerald-dim)}\n.sct-modeScm{color:var(--sct-cyan);border-color:var(--sct-cyan);background:rgba(76,188,211,.08)}\n.sct-modeSub{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-flightIndicators{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:2px}\n.sct-flightIndicator{display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 2px;border:1px solid var(--sct-line);background:rgba(6,13,19,.8);color:var(--sct-ink-3);font-family:var(--sct-mono);font-size:8.5px;font-weight:700;letter-spacing:.02em;min-width:0;white-space:nowrap}\n.sct-indicatorDot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--sct-line-hi);flex:0 0 auto}\n.sct-flightIndicatorOn{color:var(--sct-emerald);border-color:rgba(56,242,194,.45);background:var(--sct-emerald-dim)}\n.sct-flightIndicatorOn .sct-indicatorDot{background:var(--sct-emerald);box-shadow:0 0 6px var(--sct-emerald)}\n/* Heading tape and flight readouts */\n.sct-headingRow{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;min-width:0}\n.sct-headingTape{position:relative;height:58px;border:1px solid var(--sct-line);background:linear-gradient(180deg,rgba(8,18,26,.85),rgba(6,11,16,.95));overflow:hidden}\n.sct-headingMark{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-1px);z-index:1}\n.sct-headingTick{position:absolute;top:0;left:0;width:1px;height:9px;background:var(--sct-cyan-dim);opacity:.8}\n.sct-headingMarkMajor .sct-headingTick{height:14px;background:var(--sct-cyan);opacity:1}\n.sct-headingLabel{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:var(--sct-mono);font-size:8.5px;letter-spacing:.01em;color:var(--sct-ink-2);white-space:nowrap}\n.sct-headingMarkMajor .sct-headingLabel{color:var(--sct-ink);font-weight:700}\n.sct-headingPointer{position:absolute;left:50%;bottom:24px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--sct-amber);transform:translateX(-50%);z-index:2;filter:drop-shadow(0 0 4px rgba(255,200,87,.45))}\n.sct-headingReadout{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);padding:2px 10px;background:rgba(6,9,14,.96);border:1px solid var(--sct-line);color:var(--sct-amber);font-family:var(--sct-mono);font-size:15px;font-weight:700;letter-spacing:.03em;line-height:1.1;white-space:nowrap;z-index:3}\n.sct-flightGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(124px,1.08fr) minmax(0,1fr);gap:10px;align-items:stretch;min-width:0}\n.sct-flightSpeed{display:flex;flex-direction:column;gap:2px;min-width:0;padding:2px 0}\n.sct-flightSpeedWide{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}\n.sct-bigLine{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;min-width:0}\n.sct-bigValue{font-family:var(--sct-mono);font-size:31px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--sct-amber);white-space:nowrap}\n.sct-bigValueSmall{font-size:22px}\n.sct-bigUnit{font-family:var(--sct-mono);font-size:10px;letter-spacing:.05em;color:var(--sct-ink-2)}\n.sct-flightSpeedSub{font-size:9.5px;color:var(--sct-ink-3);font-family:var(--sct-mono)}\n.sct-speedArc{display:none;width:100%;max-width:190px;align-self:center}\n.sct-altitudeCell{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;border-left:1px solid var(--sct-line-soft);border-right:1px solid var(--sct-line-soft);padding:0 8px}\n.sct-altScale{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) 10px;align-items:stretch;min-height:102px;gap:2px;flex:1 1 auto}\n.sct-altScale::before,.sct-altScale::after{content:\"\";position:absolute;top:50%;width:0;height:0;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;z-index:1}\n.sct-altScale::before{left:-4px;border-right:5px solid var(--sct-amber)}\n.sct-altScale::after{right:-4px;border-left:5px solid var(--sct-amber)}\n.sct-altTicks{position:relative;min-height:92px;display:block}\n.sct-altTick{position:absolute;left:0;right:0;height:12px;transform:translateY(-50%);display:flex;align-items:center;gap:3px}\n.sct-altTicksRight .sct-altTick{justify-content:flex-start}\n.sct-altTicksLeft .sct-altTick{justify-content:flex-end}\n.sct-altTickLine{width:8px;height:1px;background:var(--sct-cyan);opacity:.45;flex:0 0 auto}\n.sct-altTicksLeft .sct-altTickLine{order:2}\n.sct-altTickLabel{font-family:var(--sct-mono);font-size:8.5px;color:var(--sct-ink-3);white-space:nowrap;flex:0 0 auto}\n.sct-altCenter{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:1px}\n.sct-altValue{font-family:var(--sct-mono);font-size:24px;font-weight:700;line-height:1.05;color:var(--sct-amber);white-space:nowrap;text-align:center}\n.sct-altUnit{font-family:var(--sct-mono);font-size:9px;color:var(--sct-ink-3);letter-spacing:.05em}\n.sct-flightAtmo{display:flex;flex-direction:column;gap:6px;min-width:0;padding:2px 0}\n.sct-atmoMain{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}\n.sct-atmoMini{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}\n.sct-miniCard{border:1px solid var(--sct-line);background:rgba(6,12,18,.75);padding:4px 6px;min-width:0;display:flex;flex-direction:column;gap:2px}\n.sct-miniValue{font-family:var(--sct-mono);font-size:11px;font-weight:700;color:var(--sct-ink);white-space:nowrap;overflow-wrap:anywhere}\n/* Arc gauge */\n.sct-arcGauge{position:relative;width:100%;max-width:210px;margin:0 auto;aspect-ratio:200/174;min-width:0}\n.sct-arcSvg{display:block;width:100%;height:100%;overflow:visible}\n.sct-arcTrack{fill:none;stroke:var(--sct-track);stroke-width:10;stroke-linecap:round}\n.sct-arcProgress{fill:none;stroke:var(--sct-emerald);stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(56,242,194,.35))}\n.sct-arcProgress.sct-tone-warn{stroke:var(--sct-warn);filter:drop-shadow(0 0 3px rgba(255,138,61,.35))}\n.sct-arcProgress.sct-tone-crit{stroke:var(--sct-crit);filter:drop-shadow(0 0 3px rgba(255,77,94,.35))}\n.sct-arcTick{stroke:var(--sct-cyan);stroke-opacity:.55;stroke-width:1}\n.sct-arcCenter{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:55%;text-align:center;pointer-events:none}\n.sct-arcValue{font-family:var(--sct-mono);font-size:30px;font-weight:700;line-height:1;color:var(--sct-amber);text-shadow:0 0 8px rgba(255,200,87,.18)}\n.sct-arcUnit{font-size:9px;font-family:var(--sct-mono);letter-spacing:.08em;color:var(--sct-ink-2);margin-top:1px}\n/* G load panel and sparkline */\n.sct-gBody{display:grid;grid-template-columns:minmax(140px,170px) minmax(0,1fr);align-items:center;gap:8px;min-width:0}\n.sct-gSpark{display:flex;flex-direction:column;gap:3px;min-width:0}\n.sct-sparkSvg{width:100%;height:44px;display:block;color:var(--sct-emerald)}\n.sct-sparkLine{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}\n.sct-sparkGrid{stroke:var(--sct-line-hi);stroke-width:1;stroke-dasharray:2 4;opacity:.65}\n.sct-sparkEmpty{padding:10px 0;text-align:center;font-size:9.5px;color:var(--sct-ink-3)}\n/* Fuel matrices and boost */\n.sct-fuelMatrices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}\n.sct-fuelCol{min-width:0;display:flex;flex-direction:column;gap:5px}\n.sct-fuelHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}\n.sct-fuelName{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}\n.sct-fuelPct{font-family:var(--sct-mono);font-size:20px;font-weight:700;color:var(--sct-amber);line-height:1;white-space:nowrap}\n.sct-fuelPct.sct-tone-warn,.sct-fuelSegValue.sct-tone-warn{color:var(--sct-warn)}\n.sct-fuelPct.sct-tone-crit,.sct-fuelSegValue.sct-tone-crit{color:var(--sct-crit)}\n.sct-fuelSegments{display:none;flex-direction:column;gap:8px;min-width:0}\n.sct-fuelSegRow{display:grid;grid-template-columns:minmax(62px,auto) minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0}\n.sct-fuelSegLabel{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}\n.sct-fuelSegValue{font-family:var(--sct-mono);font-size:14px;font-weight:700;color:var(--sct-amber);text-align:right;min-width:32px}\n.sct-boostBody{display:flex;flex-direction:column;gap:7px;min-width:0}\n.sct-boostHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}\n.sct-boostValue{font-family:var(--sct-mono);font-size:24px;font-weight:700;color:var(--sct-amber);line-height:1}\n.sct-boostValue.sct-tone-crit{color:var(--sct-crit)}\n.sct-boostBody .sct-ledSegments{height:16px}\n.sct-boostMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.sct-boostSub{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-2)}\n/* Shield summary card (narrow tiles) and shield badge */\n.sct-shieldSummaryBody{display:flex;align-items:center;gap:9px;min-width:0}\n.sct-shieldBadge{position:relative;width:86px;flex:0 0 auto;aspect-ratio:1}\n.sct-shieldBadgeSvg{display:block;width:100%;height:100%;overflow:visible}\n.sct-shieldBadgePath{fill:rgba(56,242,194,.09);stroke:var(--sct-emerald);stroke-width:5;stroke-linejoin:round}\n.sct-shieldBadgePath.sct-tone-warn{stroke:var(--sct-warn);fill:rgba(255,138,61,.08)}\n.sct-shieldBadgePath.sct-tone-crit{stroke:var(--sct-crit);fill:rgba(255,77,94,.08)}\n.sct-shieldBadgeInner{fill:none;stroke:var(--sct-cyan);stroke-opacity:.38;stroke-width:2}\n.sct-shieldBadgeCenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px;pointer-events:none}\n.sct-shieldBadgeValue{font-family:var(--sct-mono);font-size:24px;font-weight:700;color:var(--sct-amber);line-height:1}\n.sct-shieldBadgeUnit{font-size:10px;color:var(--sct-ink-2);font-family:var(--sct-mono)}\n.sct-shieldSummaryMeta{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto}\n.sct-shieldSummaryRow{display:flex;flex-direction:column;gap:3px;min-width:0}\n.sct-shieldSummaryRow .sct-ledSegments{height:11px}\n/* Quantum travel */\n.sct-qtState{display:inline-flex;align-items:center;padding:2px 7px;border:1px solid var(--sct-line-hi);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sct-ink-2);background:rgba(6,12,18,.8);white-space:nowrap}\n.sct-qtStateActive{color:var(--sct-emerald);border-color:var(--sct-emerald);background:var(--sct-emerald-dim)}\n.sct-qtStateWarn{color:var(--sct-warn);border-color:var(--sct-warn);background:rgba(255,138,61,.1)}\n.sct-qtMeterGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}\n.sct-qtMeterCard{display:flex;flex-direction:column;gap:4px;min-width:0}\n.sct-qtMeterHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}\n.sct-qtMeterValue{font-family:var(--sct-mono);font-size:12px;font-weight:700;color:var(--sct-amber);min-width:38px;text-align:right}\n.sct-qtDest{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-top:7px;margin-top:8px;border-top:1px dotted var(--sct-line-hi);min-width:0}\n.sct-qtDestName{font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--sct-amber);overflow-wrap:anywhere}\n.sct-qtDestId{font-size:9px;color:var(--sct-ink-3);font-family:var(--sct-mono)}\n.sct-qtStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}\n.sct-qtStat{display:flex;flex-direction:column;gap:2px;border:1px solid var(--sct-line);padding:5px 7px;background:rgba(6,12,18,.5);min-width:0}\n.sct-qtStatValue{font-family:var(--sct-mono);font-weight:700;font-size:13px;color:var(--sct-ink);white-space:nowrap;overflow-wrap:anywhere}\n/* Systems — shields, hull, faces, schematic, annunciators */\n.sct-systemBoard{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:10px;align-items:start}\n.sct-shieldTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px);gap:10px;align-items:center}\n.sct-shieldMetrics{display:flex;flex-direction:column;gap:8px;min-width:0}\n.sct-meterRow{display:flex;flex-direction:column;gap:4px;min-width:0}\n.sct-meterHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}\n.sct-meterValue{font-family:var(--sct-mono);font-size:24px;font-weight:700;line-height:1;color:var(--sct-amber)}\n.sct-meterValue.sct-tone-warn{color:var(--sct-warn)}\n.sct-meterValue.sct-tone-crit{color:var(--sct-crit)}\n.sct-meterRow .sct-ledSegments{height:15px}\n.sct-faceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}\n.sct-faceCard{border:1px solid var(--sct-line);background:rgba(6,12,18,.55);padding:5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}\n.sct-faceHead{display:flex;justify-content:space-between;align-items:baseline;gap:4px;min-width:0}\n.sct-faceValue{font-family:var(--sct-mono);font-size:11px;font-weight:700;color:var(--sct-ink)}\n.sct-faceValue.sct-tone-warn{color:var(--sct-warn)}\n.sct-faceValue.sct-tone-crit{color:var(--sct-crit)}\n.sct-faceCard .sct-ledSegments{height:8px}\n.sct-schCanvas{display:flex;align-items:center;justify-content:center;min-width:0;border-left:1px solid var(--sct-line-soft);padding-left:8px}\n.sct-schSvg{width:100%;max-width:260px;height:auto;display:block;color:var(--sct-ink)}\n.sct-schText{font-family:var(--sct-mono);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}\n.sct-schSub{font-size:7.5px;font-weight:700;letter-spacing:.06em;fill:var(--sct-ink-3)}\n.sct-annGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px}\n.sct-annTile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px 4px;border:1px solid var(--sct-line);background:rgba(6,12,18,.72);color:var(--sct-ink-3);min-width:0}\n.sct-annKey{font-family:var(--sct-mono);font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--sct-ink-2);text-align:center}\n.sct-annState{font-size:8.5px;text-align:center;line-height:1.2;overflow-wrap:anywhere}\n.sct-annOn{border-color:var(--sct-warn);background:rgba(255,138,61,.12);color:var(--sct-warn)}\n.sct-annOn .sct-annKey{color:var(--sct-warn)}\n.sct-annCrit{border-color:var(--sct-crit);background:rgba(255,77,94,.15);color:var(--sct-crit)}\n.sct-annCrit .sct-annKey{color:var(--sct-crit)}\n.sct-indStrip{display:flex;flex-wrap:wrap;gap:4px}\n.sct-crewStrip{align-items:center;padding:5px 7px;border:1px solid var(--sct-line);background:rgba(6,12,18,.55)}\n.sct-ind{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border:1px solid var(--sct-line-hi);background:rgba(6,12,18,.8);color:var(--sct-ink-2);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}\n.sct-indOn{border-color:var(--sct-emerald);color:var(--sct-emerald);background:var(--sct-emerald-dim)}\n.sct-indActive{background:var(--sct-emerald);border-color:var(--sct-emerald);color:var(--sct-ink-inv)}\n.sct-indWarn{border-color:var(--sct-warn);color:var(--sct-warn);background:rgba(255,138,61,.1)}\n.sct-annPanel .sct-indStrip{margin-bottom:6px}\n/* Systems — power dots & IFCS */\n.sct-systemPower{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;align-items:start}\n.sct-powerMatrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}\n.sct-powerTile{display:flex;align-items:center;gap:6px;min-width:0;border:1px solid var(--sct-line);background:rgba(6,12,18,.6);padding:6px;min-height:34px}\n.sct-powerTileOn{border-color:rgba(56,242,194,.32)}\n.sct-powerDot{width:7px;height:7px;border-radius:50%;background:#0a161c;border:1px solid var(--sct-line-hi);flex:0 0 auto;box-shadow:inset 0 0 2px #000}\n.sct-powerDotOn{background:var(--sct-emerald);border-color:var(--sct-emerald);box-shadow:0 0 7px var(--sct-emerald),0 0 14px rgba(56,242,194,.28)}\n.sct-powerName{font-size:10px;font-weight:600;color:var(--sct-ink);min-width:0;flex:1 1 auto;overflow-wrap:anywhere;line-height:1.2}\n.sct-powerState{font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--sct-ink-3);flex:0 0 auto}\n.sct-ifcsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}\n.sct-ifcsList .sct-row{min-height:32px}\n/* Weapons */\n.sct-wpnHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;min-width:0}\n.sct-wpnHeadLeft{display:flex;flex-direction:column;gap:5px;min-width:0}\n.sct-wpnPreset{font-family:var(--sct-display);font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sct-amber);line-height:1.15;overflow-wrap:anywhere}\n.sct-wpnPips{display:flex;gap:3px;align-items:flex-end}\n.sct-wpnPip{color:var(--sct-ink-3);opacity:.55;flex:0 0 auto}\n.sct-wpnPipPwr{color:var(--sct-cyan);opacity:.9}\n.sct-wpnPipReady{color:var(--sct-emerald);opacity:1;filter:drop-shadow(0 0 3px rgba(56,242,194,.35))}\n.sct-cmStack{display:flex;flex-direction:column;align-items:flex-end;gap:4px}\n.sct-cmRow{display:flex;align-items:baseline;gap:8px;border:1px solid var(--sct-line);padding:4px 8px;background:rgba(6,12,18,.6);min-width:140px;justify-content:space-between}\n.sct-cmNum{font-family:var(--sct-mono);font-size:19px;font-weight:700;color:var(--sct-amber);line-height:1}\n.sct-cmLbl{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-2);text-align:right}\n.sct-wpnName{text-transform:none;letter-spacing:.02em;font-size:11.5px}\n.sct-wpnBadges{display:flex;align-items:center;gap:5px;flex-wrap:wrap}\n.sct-wpnPanel .sct-row{padding:7px 2px}\n/* Pilot — 4 vital rings, illustrative pulse wave, environment 2×2 */\n.sct-pilotBoard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:10px;align-items:start}\n.sct-vitalsRings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}\n.sct-vital{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}\n.sct-ringWrap{position:relative;width:100%;max-width:112px;aspect-ratio:1}\n.sct-ringSvg{display:block;width:100%;height:100%;overflow:visible}\n.sct-ringTrack{fill:none;stroke:var(--sct-track);stroke-width:7}\n.sct-ringFill{fill:none;stroke:var(--sct-emerald);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(56,242,194,.35))}\n.sct-ringFill.sct-tone-warn{stroke:var(--sct-warn);filter:drop-shadow(0 0 3px rgba(255,138,61,.35))}\n.sct-ringFill.sct-tone-crit{stroke:var(--sct-crit);filter:drop-shadow(0 0 3px rgba(255,77,94,.35))}\n.sct-ringCenter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:2px}\n.sct-ringValue{font-family:var(--sct-mono);font-size:20px;font-weight:700;color:var(--sct-amber);line-height:1}\n.sct-ringLabel{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sct-ink-2);text-align:center;min-height:16px}\n.sct-ringSub{font-size:8.5px;color:var(--sct-ink-3);text-align:center;line-height:1.2}\n.sct-pulseBlock{border-top:1px solid var(--sct-line-soft);padding-top:8px;display:flex;flex-direction:column;gap:5px;min-width:0}\n.sct-pulseHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}\n.sct-pulseBpm{font-family:var(--sct-mono);font-size:26px;font-weight:700;color:var(--sct-amber);line-height:1}\n.sct-pulseSvg{width:100%;height:66px;display:block;overflow:hidden;background:linear-gradient(180deg,rgba(9,21,29,.5),rgba(4,9,13,.8));border:1px solid var(--sct-line)}\n.sct-pulseGroup{transform:translateX(0)}\n.sct-pulseLive{animation:sct-pulse-scroll var(--sct-pulse-period,1000ms) linear infinite;will-change:transform}\n.sct-pulsePath{stroke:var(--sct-emerald);stroke-width:2;fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(56,242,194,.35))}\n.sct-pulseNote{font-size:9.5px;color:var(--sct-ink-3);letter-spacing:.03em}\n@keyframes sct-pulse-scroll{to{transform:translateX(var(--sct-pulse-shift,-88px))}}\n.sct-envGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}\n.sct-envCard{display:flex;flex-direction:column;gap:3px;border:1px solid var(--sct-line);border-top:2px solid var(--sct-cyan-dim);background:rgba(6,12,18,.55);padding:7px 8px;min-width:0;min-height:66px}\n.sct-envLabel{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sct-ink-2)}\n.sct-envValue{font-family:var(--sct-mono);font-size:18px;font-weight:700;color:var(--sct-amber);line-height:1.1;overflow-wrap:anywhere}\n.sct-envSub{font-size:9px;color:var(--sct-ink-3)}\n/* Trends */\n.sct-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}\n.sct-trendCard{border:1px solid var(--sct-line);background:rgba(6,12,18,.55);padding:7px 8px;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative}\n.sct-trendCard::before{content:\"\";position:absolute;left:0;top:-1px;height:2px;width:28px;background:var(--sct-emerald)}\n.sct-trendHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}\n.sct-trendRange{font-family:var(--sct-mono);font-size:9.5px;color:var(--sct-amber)}\n.sct-trendSpark{width:100%;height:48px;display:block;color:var(--sct-emerald)}\n.sct-trendEmpty{padding:14px 0;text-align:center}\n/* Config, credential form, details and debug */\n.sct-details summary{cursor:pointer;color:var(--sct-amber);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 0;list-style:none;display:flex;align-items:center;gap:6px}\n.sct-details summary::before{content:\"▸\";color:var(--sct-emerald);font-size:10px}\n.sct-details[open] summary::before{content:\"▾\"}\n.sct-details summary::-webkit-details-marker{display:none}\n.sct-details[open] summary{margin-bottom:7px}\n.sct-detailBody{display:flex;flex-direction:column;gap:7px}\n.sct-debugBar{display:flex;gap:8px;align-items:center}\n.sct-debugGroup{border:1px solid var(--sct-line);padding:7px 8px;background:rgba(6,12,18,.55)}\n.sct-debugTitle{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sct-amber);margin-bottom:4px}\n.sct-cred{display:flex;flex-direction:column;gap:8px}\n.sct-credState{font-size:11px;color:var(--sct-ink)}\n.sct-credState strong{color:var(--sct-emerald)}\n.sct-credRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}\n.sct-input{flex:1 1 210px;min-width:130px;border:1px solid var(--sct-line-hi);background:#07131a;color:var(--sct-ink);border-radius:1px;padding:6px 9px;font-size:12px;font-family:var(--sct-mono)}\n.sct-input::placeholder{color:var(--sct-ink-3);opacity:1}\n.sct-input:focus-visible{outline:2px solid var(--sct-emerald);outline-offset:1px}\n.sct-credRemember{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--sct-ink-2)}\n.sct-credRemember input{accent-color:var(--sct-emerald)}\n.sct-credRemember input:focus-visible{outline:2px solid var(--sct-amber);outline-offset:1px}\n.sct-credErr{color:var(--sct-crit)}\n.sct-credOk{color:var(--sct-emerald)}\n/* Footer and bottom MFD navigation */\n.sct-footer{margin-top:auto;border-top:1px dotted var(--sct-line-hi);padding-top:8px;color:var(--sct-ink-3);font-size:9.5px;display:flex;flex-direction:column;gap:3px;line-height:1.5}\n.sct-footerNote{opacity:.9}\n.sct-mfdNav{flex:0 0 auto;display:grid;grid-template-columns:46px 1fr 46px;border-top:1px solid var(--sct-line-hi);background:#071016;height:40px}\n.sct-navArrow{cursor:pointer;display:flex;align-items:center;justify-content:center;border:0;border-right:1px solid var(--sct-line-hi);background:transparent;color:var(--sct-cyan);padding:0}\n.sct-navArrow:last-child{border-right:none;border-left:1px solid var(--sct-line-hi)}\n.sct-navArrow:hover{background:var(--sct-emerald-dim);color:var(--sct-emerald)}\n.sct-navArrow:focus-visible{outline:2px solid var(--sct-amber);outline-offset:-2px}\n.sct-mfdTitleBar{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(90deg,rgba(56,242,194,.12),rgba(255,200,87,.08));color:var(--sct-ink);padding:0 10px;min-width:0;border-bottom:1px solid var(--sct-line-soft)}\n.sct-mfdTitleText{font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sct-amber)}\n.sct-mfdTitleCount{font-family:var(--sct-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--sct-ink-2);white-space:nowrap}\n.sct-mfdSteps{display:flex;gap:4px;align-items:center}\n.sct-mfdStep{display:block;width:10px;height:3px;background:var(--sct-line-hi)}\n.sct-mfdStepOn{width:20px;background:var(--sct-emerald);box-shadow:0 0 5px rgba(56,242,194,.4)}\n/* ── Mid-width layout (520–759px): two columns, tiles begin to take over ── */\n@container sct (max-width:759.98px){\n  .sct-bezelTop{padding:5px 8px}\n  .sct-mfdScroll{padding:8px;gap:8px}\n  .sct-flightBoard{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}\n  .sct-nameplate,.sct-flightDeck,.sct-quantumPanel{grid-column:span 2}\n  .sct-gPanel,.sct-fuelPanel,.sct-boostPanel,.sct-shieldSummaryPanel{grid-column:span 1;display:block}\n  .sct-flightBoardNoQt .sct-boostPanel{grid-column:span 1}\n  .sct-flightSpeed{align-items:center}\n  .sct-flightSpeedWide{display:none}\n  .sct-speedArc{display:block}\n  .sct-fuelMatrices{display:none}\n  .sct-fuelSegments{display:flex}\n  .sct-gBody{grid-template-columns:1fr}\n  .sct-gSpark{width:100%}\n  .sct-systemBoard{grid-template-columns:1fr}\n  .sct-systemPower{grid-template-columns:1fr}\n  .sct-pilotBoard{grid-template-columns:1fr}\n}\n/* ── Narrow tiles (<520px): every instrument has a top colour strip ── */\n@container sct (max-width:519.98px){\n  .sct-bezelTop{padding:5px 7px;gap:5px}\n  .sct-title{font-size:12px;letter-spacing:.1em}\n  .sct-subtitle{font-size:9px;letter-spacing:.02em}\n  .sct-headerRight{gap:5px}\n  .sct-btn{padding:3px 7px;font-size:9px;letter-spacing:.07em}\n  .sct-age{display:none}\n  .sct-mfdScroll{padding:6px;gap:7px}\n  .sct-panel{padding:8px 7px 7px;background:linear-gradient(180deg,rgba(14,29,38,.9),rgba(7,13,19,.95))}\n  .sct-panel::after{left:0;top:-1px;width:100%;height:3px;opacity:1;background:var(--sct-panelAccent)}\n  .sct-panelHead{margin-bottom:5px}\n  .sct-panelTitle{font-size:9.5px;letter-spacing:.12em}\n  .sct-flightBoard{gap:6px}\n  .sct-flightGrid{grid-template-columns:1fr 1fr;gap:6px}\n  .sct-flightSpeed,.sct-altitudeCell,.sct-flightAtmo{border:1px solid var(--sct-line);border-top:2px solid var(--sct-amber);background:rgba(6,12,18,.6);padding:6px 5px}\n  .sct-altitudeCell{border-left:1px solid var(--sct-line);border-right:1px solid var(--sct-line)}\n  .sct-flightAtmo{grid-column:1/-1}\n  .sct-speedArc{max-width:150px}\n  .sct-arcGauge{max-width:160px}\n  .sct-arcValue{font-size:25px}\n  .sct-altScale{grid-template-columns:28px minmax(0,1fr) 8px;min-height:104px;gap:1px}\n  .sct-altScale::before{left:-6px}\n  .sct-altScale::after{right:-6px}\n  .sct-altTickLabel{font-size:7.5px}\n  .sct-altValue{font-size:22px}\n  .sct-bigValue{font-size:27px}\n  .sct-bigValueSmall{font-size:19px}\n  .sct-gBody{gap:5px}\n  .sct-arcGauge{max-width:150px}\n  .sct-fuelSegRow{grid-template-columns:minmax(52px,auto) minmax(0,1fr) auto;gap:5px}\n  .sct-shieldSummaryBody{gap:7px;justify-content:center}\n  .sct-shieldBadge{width:72px}\n  .sct-shieldBadgeValue{font-size:20px}\n  .sct-qtMeterGrid{grid-template-columns:1fr;gap:8px}\n  .sct-qtDestName{font-size:14px}\n  .sct-shieldTop{grid-template-columns:1fr}\n  .sct-schCanvas{border-left:none;border-top:1px solid var(--sct-line-soft);padding:8px 0 0}\n  .sct-powerMatrix{grid-template-columns:repeat(2,minmax(0,1fr))}\n  .sct-ifcsList{grid-template-columns:1fr}\n  .sct-powerTile{padding:5px;min-height:32px;gap:5px}\n  .sct-wpnHead{align-items:flex-start}\n  .sct-cmStack{width:100%;align-items:stretch}\n  .sct-cmRow{min-width:0}\n  .sct-vitalsRings{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}\n  .sct-ringValue{font-size:19px}\n  .sct-pulseBpm{font-size:23px}\n  .sct-envValue{font-size:16px}\n  .sct-envCard{padding:6px;min-height:62px}\n  .sct-trends{grid-template-columns:1fr}\n  .sct-mfdTitleBar{gap:7px;padding:0 5px}\n  .sct-mfdTitleText{font-size:10.5px;letter-spacing:.12em}\n  .sct-mfdTitleCount{font-size:9px}\n  .sct-mfdSteps{display:none}\n  .sct-mfdNav{grid-template-columns:40px 1fr 40px;height:38px}\n}\n@container sct (max-width:919.98px){\n  .sct-pilotBoard{grid-template-columns:1fr}\n}\n@media (prefers-reduced-motion:reduce){\n  .sct-pulseLive{animation:none !important}\n  .sct-pulseGroup{transform:translateX(0)}\n}\n";
+    const DICT = {"zh":{"nav":"SC 遥测","title":"星际公民 · 实时遥测","subtitle":"只读 · 本机 127.0.0.1 · 不上传 · 不含任何游戏动作或宏","refresh":"刷新","loading":"正在读取本地遥测…","updated":"更新于 {age} 前 · {fps} 帧/秒","unverified":"未验证","status.live":"实时","status.connecting":"连接中","status.idle":"尚未开始","status.waiting":"等待游戏","status.stale":"数据已过期","status.unauthorized":"口令被拒","status.incompatible":"接口不兼容","status.error":"无法连接插件接口","alerts.none":"当前没有活动告警","alerts.thresholds":"阈值见插件配置；仅基于已确认可靠的字段。","alerts.since":"始于 {time}","alerts.recent":"最近解除 {count} 条：","alerts.fuelLow":"氢燃料偏低 · {v}","alerts.shieldLow":"护盾偏低 · {v}","alerts.highG":"G 值偏高 · {v} g","alerts.shieldHit":"受击警告灯非正常状态 · {v}","alerts.lowAltitudeNoGear":"低空下降且起落架未收起 · 雷达高度 {alt} m，垂直速度 {vs} m/s","ship.noShip":"当前没有舰船数据：可能在徒步、地面载具里、菜单中，或刚坐下尚在加载（约需数秒）。","ship.unnamed":"未命名舰船","ship.masterMode":"主模式","ship.spooled":"已蓄力","ship.landed":"着陆中","ship.airborne":"飞行中","ship.unknown":"着陆状态 —","ship.gear":"起落架","ship.noFaces":"没有护盾面数据","ship.face":"面 {n}","ship.power":"供电","ship.lights":"警告灯","ship.extLights":"外部灯光","ship.transformation":"变形","ship.doors":"舱门","ship.ifcs":"IFCS 飞行辅助","gauge.speed":"速度","gauge.heading":"航向","gauge.altitude":"高度","gauge.radarAltitude":"雷达高度","gauge.verticalSpeed":"垂直速度","gauge.g":"G 值","gauge.peak":"峰值","gauge.atmosphericDensity":"大气密度","gauge.hydrogen":"氢燃料","gauge.quantum":"量子燃料","gauge.shield":"护盾","gauge.hull":"船体","gauge.boost":"加力余量","gauge.boostOn":"启用中","gauge.boostOff":"未启用","power.powerplants":"发电","power.engines":"引擎","power.weapons":"武器","power.coolers":"冷却","power.lifeSupport":"维生","power.gravityGenerators":"重力","power.sensors":"传感器","power.shieldGenerators":"护盾发生器","power.shieldEmitters":"护盾发射器","on":"开","off":"关","empty":"暂无数据","lights.ok":"正常","lights.note":"带 * 的警告灯字段（PWR/COOL/MISL）存在但未验证；其余为实测可靠灯。","ifcs.coupled":"耦合","ifcs.esp":"ESP","ifcs.gravityCompensation":"重力补偿","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"巡航","ifcs.speedLimiter":"限速","ifcs.proximityAssist":"近距辅助","ifcs.proximityAssistLanding":"落地近距辅助","ifcs.stability":"稳定","ifcs.core":"核心","ifcs.windCompensation":"风补偿","ifcs.commandBehaviour":"指令响应","ifcs.active":"启用中","ifcs.standby":"已启用未生效","pilot.title":"角色状态","pilot.noPilot":"当前没有角色数据。","pilot.health":"生命","pilot.heartRate":"心率","pilot.gravity":"重力","pilot.pressure":"气压","pilot.pressureNote":"原始标度","pilot.oxygen":"氧气","pilot.hunger":"饱食","pilot.thirst":"水分","pilot.higherIsBetter":"越高越充足","pilot.bodyTemperature":"体温","pilot.externalTemperature":"舱外温度","pilot.place":"位置 / 座位","trend.title":"最近 {minutes} 分钟趋势（本机内存，不落盘）","trend.error":"趋势暂不可用","trend.speed":"速度","trend.altitude":"高度","trend.shield":"护盾","trend.hydrogen":"氢燃料","trend.g":"G 值","trend.needMore":"至少需要 2 个采样点","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"连接与本地数据详情","details.target":"遥测端口","details.passphrase":"口令","details.recording":"录制","details.decodeErrors":"解码错误","details.passphraseSet":"已配置（不显示值）","details.passphraseMissing":"未配置","details.recordingOn":"本地录制中","details.recordingOff":"未开启","footer":"非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。只读取游戏本机遥测，不发送任何游戏输入，数据全部留在本机。","footerNote":"不提供：上传、云端、队友/军团遥测汇总或转播、自动操作与宏。遥测数据与历史只读，除在口令表单里保存本机口令外不写入任何东西；不可触发游戏动作。基于 Star Citizen 5.0 官方 Telemetry SDK schema 只读实现，不使用其动作写接口；位置/任务/角色事件（含死亡）等字段官方提供但本插件尚未读取；请遵守游戏条款。","mfd.flight":"飞行","mfd.systems":"系统","mfd.weapons":"武备","mfd.pilot":"角色","mfd.trends":"趋势","mfd.config":"设置 / 调试","mfd.prev":"上一页","mfd.next":"下一页","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"去配置口令","qt.title":"量子航行（NAV）","qt.state":"状态","qt.spool":"充能进度","qt.calibration":"校准进度","qt.destination":"目标地点","qt.destinationId":"ID","qt.eta":"预计到达","qt.distance":"剩余距离","qt.state.OFF":"关闭","qt.state.IDLE":"待机","qt.state.ALIGNING":"充能校准中","qt.state.TRAVELING":"航行中","qt.state.COOLDOWN":"冷却中","weapons.title":"武备状态（只读）","weapons.noWeapons":"当前没有武器数据（可能不在驾驶/炮塔位）。","weapons.preset":"当前预设","weapons.decoy":"诱饵 (DECOY)","weapons.noise":"噪声 (NOISE)","weapons.powered":"已通电","weapons.unpowered":"未通电","weapons.ready":"可发射","weapons.notReady":"不可发射","weapons.inPreset":"预设内","weapons.emptyList":"游戏当前未上报各武器条目。","weapons.readOnly":"只读显示：不包含开火、切换预设或投放干扰弹等任何动作。","pilot.operatorMode":"操作模式","debug.summary":"游戏会话与调试信息（默认折叠 / 关闭）","debug.toggleOn":"开启显示","debug.toggleOff":"关闭显示","debug.disabledHint":"默认关闭：不会展示会话调试、网络延迟或分片信息。需要本机性能/延迟时可点击上方按钮开启；同时需在游戏内开启 “Game Telemetry Debug Info”。","debug.noGameDebug":"游戏当前未上报调试信息（请在游戏设置中开启 “Game Telemetry Debug Info”，默认关闭）。","debug.session":"游戏会话","debug.pauseMenu":"暂停菜单","debug.state":"会话状态","debug.menuOpen":"暂停菜单已打开","debug.menuClosed":"暂停菜单已关闭","debug.gameMode":"游戏模式","debug.clientPerf":"客户端性能","debug.clientFps":"客户端 FPS","debug.frameTime":"帧时间","debug.threads":"主线程 / 渲染","debug.gpu":"GPU 耗时","debug.vram":"显存已用 / 预算","debug.serverPerf":"服务器与网络","debug.server":"服务器 FPS","debug.serverRange":"最短 / 最长帧","debug.serverHitch":"卡顿计数","debug.network":"延迟 / 丢包","debug.bitrate":"下行 / 上行","debug.universeTime":"宇宙时间","debug.shard":"分片","enum.INACTIVE":"未激活","enum.FLIGHT":"飞行","enum.COMBAT":"战斗","enum.TURRET":"炮塔","enum.MISSILE":"导弹","enum.SCANNING":"扫描","enum.MINING":"采矿","enum.QUANTUM_NAVIGATION":"量子导航","enum.REFUEL":"加油","enum.SALVAGE":"打捞","enum.FRONT_END":"主菜单","enum.LOADING":"加载中","enum.IN_GAME":"游戏中","mfd.sub.selfStatus":"自检护盾","mfd.sub.powerIfcs":"供电 / IFCS","mfd.shieldFace.front":"前","mfd.shieldFace.back":"后","mfd.shieldFace.left":"左","mfd.shieldFace.right":"右","mfd.shieldFace.bubble":"全向","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"系统供电","mfd.ifcsGroup":"IFCS 飞行辅助","mfd.annunciators":"警告灯矩阵","mfd.hullShort":"船体","mfd.shieldShort":"护盾","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"隐身","enum.RETRACTED":"收起","enum.DEPLOYING":"展开中","enum.DEPLOYED":"已展开","enum.RETRACTING":"收起中","enum.ON_FOOT":"步行","enum.EVA":"EVA","enum.SEATED":"就座","enum.PILOT":"驾驶员","enum.GUNNER":"炮手","enum.CREW":"船员","enum.SPACESHIP":"飞船","enum.GROUND":"地面载具","enum.GRAVLEV":"悬浮载具","enum.BOAT":"船只","enum.NOMINAL":"正常","enum.OFF":"关","enum.MINOR_FLASHING":"轻闪","enum.MINOR_ON":"轻亮","enum.MAJOR_FLASHING":"重闪","enum.MAJOR_ON":"重亮","enum.OPENED":"开","enum.CLOSED":"关","enum.UNLOCKED":"未锁","enum.LOCKED":"锁","enum.DECOY":"诱饵","enum.NOISE":"噪声","gauge.gPeak":"峰值 {v} g","credential.title":"游戏遥测口令","credential.current":"当前来源：","credential.placeholder":"从游戏设置复制当前遥测口令","credential.inputLabel":"星际公民遥测口令","credential.save":"保存口令","credential.saving":"正在保存…","credential.clear":"清除已存口令","credential.remember":"保存到 DSH 凭据（仅本机，由 DSH 管理 .credentials.yaml）","credential.hint":"在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry 复制当前口令。只保存在本机：DSH 凭据由 DSH 管理，插件不写配置、日志或录制；页面不会回显口令。","credential.noStore":"当前 Host 未提供可写的 DSH 凭据服务，点击保存将仅保留在本次运行内存中（重启失效），也可改用环境变量 SC_TELEMETRY_PASSPHRASE。","credential.savedStored":"已保存到 DSH 凭据，插件已立即重新连接。","credential.savedMemory":"已仅保存在本次运行的内存中；重启 DSH 后需要重新填写。","credential.cleared":"已清除已存口令，插件已停止使用该口令。","credential.nothingToClear":"没有可清除的已存口令。","source.env":"环境变量","source.memory":"仅本次运行（内存）","source.credentials":"DSH 凭据","source.none":"未配置","credential.err.empty":"口令不能为空。","credential.err.too-long":"口令过长。","credential.err.too-large":"请求体过大。","credential.err.bad-format":"口令只能包含可见 ASCII 字符，不能有空格。","credential.err.network":"无法连接本机插件接口，请稍后重试。","credential.err.unknown":"保存失败，请稍后重试。","credential.err.save-failed":"DSH 凭据写入失败（请看 DSH 日志）；口令没有保存。","credential.err.remove-failed":"清除 DSH 凭据失败。","credential.err.credentials-unavailable":"当前 Host 没有可写的 DSH 凭据服务。","credential.err.bad-json":"请求格式不正确。","credential.err.bad-action":"不支持的操作。","credential.err.unsupported-media-type":"请求类型必须是 application/json。","credential.err.unsupported":"该 Host 不支持在面板中保存口令。","credential.err.method-not-allowed":"不支持的请求方法。","credential.err.not-found":"接口不存在。","credential.err.internal":"插件内部错误。","credential.err.cross-origin":"已拒绝：请求不是来自本机 DSH 页面。","mfd.shipInfo":"舰船信息","mfd.flightDeck":"飞行仪表","mfd.gLoad":"过载","mfd.reserves":"舰船燃料","mfd.boostTitle":"加力","mfd.vitals":"生命体征","mfd.environment":"环境","pilot.waveNote":"示意波形，非心电数据"},"en":{"nav":"SC telemetry","title":"Star Citizen · live telemetry","subtitle":"Read-only · local 127.0.0.1 · no upload · no game actions or macros","refresh":"Refresh","loading":"Reading local telemetry…","updated":"Updated {age} ago · {fps} fps","unverified":"unverified","status.live":"Live","status.connecting":"Connecting","status.idle":"Idle","status.waiting":"Waiting for game","status.stale":"Stale data","status.unauthorized":"Passphrase rejected","status.incompatible":"Incompatible interface","status.error":"Plugin interface unavailable","alerts.none":"No active alerts","alerts.thresholds":"Thresholds are in the plugin config; only documented, reliable fields are used.","alerts.since":"since {time}","alerts.recent":"Recently cleared ({count}):","alerts.fuelLow":"Low hydrogen · {v}","alerts.shieldLow":"Low shields · {v}","alerts.highG":"High G · {v} g","alerts.shieldHit":"Hit warning light is non-normal · {v}","alerts.lowAltitudeNoGear":"Low altitude descent with gear not deployed · radar alt {alt} m, vertical speed {vs} m/s","ship.noShip":"No ship data right now: you may be on foot, in a ground vehicle, in a menu, or still loading a seat (takes a few seconds).","ship.unnamed":"Unnamed ship","ship.masterMode":"Master mode","ship.spooled":"spooled","ship.landed":"Landed","ship.airborne":"Airborne","ship.unknown":"Landing state —","ship.gear":"Gear","ship.noFaces":"No shield face data","ship.face":"Face {n}","ship.power":"Power","ship.lights":"Warning lights","ship.extLights":"Exterior lights","ship.transformation":"Transform","ship.doors":"Doors","ship.ifcs":"IFCS flight assists","gauge.speed":"Speed","gauge.heading":"Heading","gauge.altitude":"Altitude","gauge.radarAltitude":"Radar altitude","gauge.verticalSpeed":"Vertical speed","gauge.g":"G force","gauge.peak":"peak","gauge.atmosphericDensity":"Atmos density","gauge.hydrogen":"Hydrogen fuel","gauge.quantum":"Quantum fuel","gauge.shield":"Shields","gauge.hull":"Hull","gauge.boost":"Boost reserves","gauge.boostOn":"engaged","gauge.boostOff":"idle","power.powerplants":"Powerplants","power.engines":"Engines","power.weapons":"Weapons","power.coolers":"Coolers","power.lifeSupport":"Life support","power.gravityGenerators":"Gravity","power.sensors":"Sensors","power.shieldGenerators":"Shield generators","power.shieldEmitters":"Shield emitters","on":"on","off":"off","empty":"No data","lights.ok":"normal","lights.note":"* PWR / COOL / MISL lights are present but unverified; the other lights were observed working.","ifcs.coupled":"Coupled","ifcs.esp":"ESP","ifcs.gravityCompensation":"Gravity comp.","ifcs.gSafe":"G-safe","ifcs.cruiseMode":"Cruise","ifcs.speedLimiter":"Speed limiter","ifcs.proximityAssist":"Proximity assist","ifcs.proximityAssistLanding":"Landing proximity assist","ifcs.stability":"Stability","ifcs.core":"Core","ifcs.windCompensation":"Wind comp.","ifcs.commandBehaviour":"Command behaviour","ifcs.active":"active","ifcs.standby":"enabled, not active","pilot.title":"Character","pilot.noPilot":"No character data right now.","pilot.health":"Health","pilot.heartRate":"Heart rate","pilot.gravity":"Gravity","pilot.pressure":"Pressure","pilot.pressureNote":"raw scale","pilot.oxygen":"Oxygen","pilot.hunger":"Hunger","pilot.thirst":"Thirst","pilot.higherIsBetter":"higher is fuller","pilot.bodyTemperature":"Body temperature","pilot.externalTemperature":"Outside temperature","pilot.place":"Place / seat","trend.title":"Last {minutes} minutes (in-memory on this PC only)","trend.error":"Trend unavailable","trend.speed":"Speed","trend.altitude":"Altitude","trend.shield":"Shields","trend.hydrogen":"Hydrogen fuel","trend.g":"G force","trend.needMore":"Needs at least 2 samples","trend.unit.speed":"km/h","trend.unit.altitude":"m","trend.unit.shield":"%","trend.unit.hydrogen":"%","trend.unit.g":"g","details":"Connection and local data details","details.target":"Telemetry endpoint","details.passphrase":"Passphrase","details.recording":"Recording","details.decodeErrors":"Decode errors","details.passphraseSet":"configured (value hidden)","details.passphraseMissing":"not configured","details.recordingOn":"recording locally","details.recordingOff":"off","footer":"Unofficial fan plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It only reads the game's local telemetry, sends no game input, and keeps all data on this machine.","footerNote":"Not provided: uploads, cloud sync, squad/fleet telemetry aggregation or relay, automation or macros. Telemetry data and history are read-only; the only thing the panel writes is the locally saved passphrase from its form. It cannot trigger game actions. Implements a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema; location, contract, and actor events (including death) exist in the official API but are not yet read by this plugin. Follow the game's terms.","mfd.flight":"FLIGHT","mfd.systems":"SYSTEMS","mfd.weapons":"WEAPONS","mfd.pilot":"PILOT","mfd.trends":"TRENDS","mfd.config":"CONFIG / DBG","mfd.prev":"Previous page","mfd.next":"Next page","mfd.pageCounter":"{n} / {total}","mfd.openConfig":"Configure passphrase","qt.title":"Quantum Travel (NAV)","qt.state":"State","qt.spool":"Spool","qt.calibration":"Calibration","qt.destination":"Destination","qt.destinationId":"ID","qt.eta":"ETA","qt.distance":"Remaining","qt.state.OFF":"Off","qt.state.IDLE":"Idle","qt.state.ALIGNING":"Aligning","qt.state.TRAVELING":"Traveling","qt.state.COOLDOWN":"Cooldown","weapons.title":"Weapons (read-only)","weapons.noWeapons":"No weapon data right now (you may not be in a pilot or turret seat).","weapons.preset":"Active preset","weapons.decoy":"Decoy","weapons.noise":"Noise","weapons.powered":"Powered","weapons.unpowered":"Unpowered","weapons.ready":"Ready","weapons.notReady":"Not ready","weapons.inPreset":"In preset","weapons.emptyList":"No individual weapon entries reported.","weapons.readOnly":"Read-only display: no firing, preset switching, or countermeasure actions.","pilot.operatorMode":"Operator mode","debug.summary":"Game session & debug info (collapsed / off by default)","debug.toggleOn":"Enable view","debug.toggleOff":"Disable view","debug.disabledHint":"Disabled by default: session debug, latency, and shard info are hidden. Click the button above to enable; also enable \"Game Telemetry Debug Info\" inside the game.","debug.noGameDebug":"No debug info reported by the game (enable \"Game Telemetry Debug Info\" in game settings; off by default).","debug.session":"Game session","debug.pauseMenu":"Pause menu","debug.state":"State","debug.menuOpen":"Pause menu open","debug.menuClosed":"Pause menu closed","debug.gameMode":"Game mode","debug.clientPerf":"Client performance","debug.clientFps":"Client FPS","debug.frameTime":"Frame time","debug.threads":"Main / Render","debug.gpu":"GPU time","debug.vram":"VRAM used / budget","debug.serverPerf":"Server & network","debug.server":"Server FPS","debug.serverRange":"Min / Max frame","debug.serverHitch":"Hitches","debug.network":"Ping / Loss","debug.bitrate":"Down / Up","debug.universeTime":"Universe time","debug.shard":"Shard","enum.INACTIVE":"Inactive","enum.FLIGHT":"Flight","enum.COMBAT":"Combat","enum.TURRET":"Turret","enum.MISSILE":"Missile","enum.SCANNING":"Scanning","enum.MINING":"Mining","enum.QUANTUM_NAVIGATION":"QT Nav","enum.REFUEL":"Refuel","enum.SALVAGE":"Salvage","enum.FRONT_END":"Front end","enum.LOADING":"Loading","enum.IN_GAME":"In game","mfd.sub.selfStatus":"SELF STATUS","mfd.sub.powerIfcs":"POWER & IFCS","mfd.shieldFace.front":"FWD","mfd.shieldFace.back":"AFT","mfd.shieldFace.left":"PORT","mfd.shieldFace.right":"STBD","mfd.shieldFace.bubble":"BUBBLE","mfd.vel":"VEL","mfd.hdg":"HDG","mfd.alt":"ALT","mfd.ralt":"R-ALT","mfd.vspd":"V-SPD","mfd.atmo":"ATMO","mfd.h2":"H2","mfd.qt":"QT","mfd.aft":"AFT","mfd.powerGroup":"POWER","mfd.ifcsGroup":"IFCS","mfd.annunciators":"ANNUNCIATORS","mfd.hullShort":"HULL","mfd.shieldShort":"SHLD","enum.NAVIGATION":"NAV","enum.SCM":"SCM","enum.STEALTH":"Stealth","enum.RETRACTED":"retracted","enum.DEPLOYING":"deploying","enum.DEPLOYED":"deployed","enum.RETRACTING":"retracting","enum.ON_FOOT":"On foot","enum.EVA":"EVA","enum.SEATED":"Seated","enum.PILOT":"Pilot","enum.GUNNER":"Gunner","enum.CREW":"Crew","enum.SPACESHIP":"Spaceship","enum.GROUND":"Ground vehicle","enum.GRAVLEV":"Gravlev","enum.BOAT":"Boat","enum.NOMINAL":"normal","enum.OFF":"off","enum.MINOR_FLASHING":"minor flashing","enum.MINOR_ON":"minor on","enum.MAJOR_FLASHING":"major flashing","enum.MAJOR_ON":"major on","enum.OPENED":"open","enum.CLOSED":"closed","enum.UNLOCKED":"unlocked","enum.LOCKED":"locked","enum.DECOY":"decoy","enum.NOISE":"noise","gauge.gPeak":"peak {v} g","credential.title":"Game telemetry passphrase","credential.current":"Current source: ","credential.placeholder":"Paste the current passphrase from the game settings","credential.inputLabel":"Star Citizen telemetry passphrase","credential.save":"Save passphrase","credential.saving":"Saving…","credential.clear":"Clear stored passphrase","credential.remember":"Save in DSH credentials (local only, managed by DSH in .credentials.yaml)","credential.hint":"In the game open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry and copy the current passphrase. It stays on this PC: DSH manages the stored credential, the plugin never writes it to config, logs or recordings, and this page never shows it again.","credential.noStore":"This Host does not provide a writable DSH credential service. Saving will keep the passphrase in memory for this run only, or set SC_TELEMETRY_PASSPHRASE in the environment.","credential.savedStored":"Saved in DSH credentials. The plugin reconnected immediately.","credential.savedMemory":"Kept in memory for this run only; you will need to enter it again after DSH restarts.","credential.cleared":"Stored passphrase removed. The plugin no longer uses it.","credential.nothingToClear":"There is no stored passphrase to clear.","source.env":"Environment variable","source.memory":"This run only (memory)","source.credentials":"DSH credentials","source.none":"Not configured","credential.err.empty":"The passphrase cannot be empty.","credential.err.too-long":"The passphrase is too long.","credential.err.too-large":"Request body is too large.","credential.err.bad-format":"The passphrase may contain only visible ASCII characters, with no spaces.","credential.err.network":"Could not reach the local plugin interface. Try again.","credential.err.unknown":"Saving failed. Try again.","credential.err.save-failed":"Writing to DSH credentials failed (see the DSH log); the passphrase was not saved.","credential.err.remove-failed":"Could not remove the DSH credential.","credential.err.credentials-unavailable":"This Host has no writable DSH credential service.","credential.err.bad-json":"Malformed request.","credential.err.bad-action":"Unsupported action.","credential.err.unsupported-media-type":"The request type must be application/json.","credential.err.unsupported":"This Host does not support saving the passphrase from the panel.","credential.err.method-not-allowed":"Method not allowed.","credential.err.not-found":"Endpoint not found.","credential.err.internal":"Internal plugin error.","credential.err.cross-origin":"Rejected: the request did not come from the local DSH page.","mfd.shipInfo":"VESSEL INFO","mfd.flightDeck":"FLIGHT INSTRUMENTS","mfd.gLoad":"G LOAD","mfd.reserves":"FUEL RESERVES","mfd.boostTitle":"BOOST","mfd.vitals":"VITALS","mfd.environment":"ENVIRONMENT","pilot.waveNote":"Illustrative waveform, not ECG data"}};
 /** Locale-neutral view helpers for the DSH sidebar panel. Pure functions. */
 
 const DASH = '—';
@@ -382,8 +382,208 @@ function statusRowsOf(status) {
   ];
 }
 
+/** ---------- MFD instrument helpers (pure, locale-neutral) ---------- */
+
+// Bounded tick generation shared by the heading tape and altitude scale.
+const MFD_MAX_TICKS = 360;
+function mfdFitStep(span, step, maxMarks) {
+  const approx = span / step + 1;
+  if (isNum(approx) && approx <= maxMarks) return step;
+  const factor = isNum(approx) ? Math.ceil(approx / maxMarks) : 0;
+  const widened = factor > 0 ? step * factor : NaN;
+  if (isNum(widened) && widened > 0 && span / widened + 1 <= maxMarks) return widened;
+  return span / Math.max(1, maxMarks - 1);
+}
+
+/** Degrees normalized to [0, 360), rounded to 6 decimals; 360 itself becomes 0. */
+function mfdNormalizeDeg(v) {
+  let d = ((v % 360) + 360) % 360;
+  d = round(d, 6);
+  return d >= 360 ? 0 : d;
+}
+
+/** Heading tape centered on the current heading.
+ * Ticks sit on absolute multiples of stepDeg; `offset` is the signed delta from the heading.
+ * spanDeg is capped at 360 (a full-circle tape is half-open so the ends never duplicate). */
+function headingTapeOf(headingDeg, opts = {}) {
+  if (!isNum(headingDeg)) return { heading: null, marks: [] };
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const heading = mfdNormalizeDeg(headingDeg);
+  const spanRaw = isNum(o.spanDeg) && o.spanDeg > 0 ? o.spanDeg : 80;
+  const stepRaw = isNum(o.stepDeg) && o.stepDeg > 0 ? o.stepDeg : 5;
+  const span = Math.min(spanRaw, 360);
+  const step = mfdFitStep(span, stepRaw, MFD_MAX_TICKS);
+  const half = span / 2;
+  const low = heading - half;
+  const high = heading + half;
+  const eps = 1e-9;
+  const kStart = Math.ceil(low / step - eps);
+  const kEnd = Math.floor(high / step + (span >= 360 ? -eps : eps));
+  const marks = [];
+  const seen = Object.create(null);
+  for (let k = kStart; k <= kEnd; k++) {
+    const raw = k * step;
+    const offRaw = raw - heading;
+    if (offRaw < -half - 1e-6 || offRaw > half + 1e-6) continue;
+    const deg = mfdNormalizeDeg(raw);
+    const key = String(deg);
+    if (seen[key]) continue;
+    seen[key] = true;
+    let x = 50 + (offRaw / span) * 100;
+    if (x < 0) x = 0; else if (x > 100) x = 100;
+    marks.push({
+      key,
+      deg,
+      offset: round(offRaw, 6),
+      x: round(x, 6),
+      major: deg % 15 === 0,
+      cardinal: deg % 45 === 0 ? compassDir(deg) : null,
+    });
+  }
+  return { heading, marks };
+}
+
+/** Vertical altitude scale centered on the current altitude.
+ * Marks are absolute multiples of stepM inside [min, max]; y runs 0 (top, max) .. 100 (bottom, min). */
+function altitudeScaleOf(altitudeM, opts = {}) {
+  if (!isNum(altitudeM)) return { value: null, min: null, max: null, marks: [] };
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const span = isNum(o.spanM) && o.spanM > 0 ? o.spanM : 1000;
+  const stepRaw = isNum(o.stepM) && o.stepM > 0 ? o.stepM : 200;
+  const min = altitudeM - span / 2;
+  const max = altitudeM + span / 2;
+  const step = mfdFitStep(span, stepRaw, MFD_MAX_TICKS);
+  const eps = 1e-9;
+  const outTol = step * 1e-6 + 1e-9;
+  const kStart = Math.ceil(min / step - eps);
+  const kEnd = Math.floor(max / step + eps);
+  const marks = [];
+  const seen = Object.create(null);
+  for (let k = kStart; k <= kEnd; k++) {
+    let m = round(k * step, 6);
+    if (m === 0) m = 0;
+    if (m < min - outTol || m > max + outTol) continue;
+    const key = String(m);
+    if (seen[key]) continue;
+    seen[key] = true;
+    let y = 50 - ((m - altitudeM) / span) * 100;
+    if (y < 0) y = 0; else if (y > 100) y = 100;
+    marks.push({ key, m, y: round(y, 6) });
+  }
+  return { value: altitudeM, min, max, marks };
+}
+
+/** SVG arc from startDeg clockwise by ratio * sweepDeg (defaults: 135° + 270° of a r=74 circle).
+ * A single arc cannot draw 360°; sweepDeg is clamped to 359.999. Coordinates use 2 decimals. */
+function arcPathOf(ratio, opts = {}) {
+  if (!isNum(ratio) || ratio <= 0) return '';
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const cx = isNum(o.cx) ? o.cx : 100;
+  const cy = isNum(o.cy) ? o.cy : 100;
+  const r = isNum(o.r) && o.r > 0 ? o.r : 74;
+  const startDeg = isNum(o.startDeg) ? o.startDeg : 135;
+  let sweepDeg = isNum(o.sweepDeg) && o.sweepDeg > 0 ? o.sweepDeg : 270;
+  if (sweepDeg > 359.999) sweepDeg = 359.999;
+  const clamped = ratio >= 1 ? 1 : ratio;
+  const angle = sweepDeg * clamped;
+  const rad = Math.PI / 180;
+  const x0 = cx + r * Math.cos(startDeg * rad);
+  const y0 = cy + r * Math.sin(startDeg * rad);
+  const x1 = cx + r * Math.cos((startDeg + angle) * rad);
+  const y1 = cy + r * Math.sin((startDeg + angle) * rad);
+  const largeArc = angle > 180 ? 1 : 0;
+  return 'M ' + num(x0, 2) + ' ' + num(y0, 2) + ' A ' + num(r, 2) + ' ' + num(r, 2) + ' 0 ' + largeArc + ' 1 ' + num(x1, 2) + ' ' + num(y1, 2);
+}
+
+/** n LED booleans, left to right: the first round(clamp(ratio) * n) are lit.
+ * n is floored and clamped to 1..128; anything non-numeric or <= 0 yields []. */
+function ledSegmentsOf(ratio, n = 20) {
+  if (!isNum(n)) return [];
+  const count = Math.min(128, Math.floor(n));
+  if (count <= 0) return [];
+  const r = clampRatio(ratio);
+  const lit = r == null ? 0 : Math.round(r * count);
+  return Array.from({ length: count }, (_, i) => i < lit);
+}
+
+function mfdDimension(v, fallback, max) {
+  if (!isNum(v)) return fallback;
+  const n = Math.floor(v);
+  return n <= 0 ? 0 : n > max ? max : n;
+}
+
+/** rows x cols LED booleans (rows top-to-bottom). Lit cells fill from the bottom row upward, left to right.
+ * Non-finite dims fall back to (4, 20); finite dims are floored and clamped to 0..64. */
+function ledMatrixOf(ratio, rows = 4, cols = 20) {
+  const rowCount = mfdDimension(rows, 4, 64);
+  const colCount = mfdDimension(cols, 20, 64);
+  const r = clampRatio(ratio);
+  const total = r == null ? 0 : Math.round(r * rowCount * colCount);
+  const out = [];
+  for (let ri = 0; ri < rowCount; ri++) out.push(Array(colCount).fill(false));
+  let left = total;
+  for (let ri = rowCount - 1; ri >= 0 && left > 0; ri--) {
+    for (let ci = 0; ci < colCount && left > 0; ci++) {
+      out[ri][ci] = true;
+      left--;
+    }
+  }
+  return out;
+}
+
+/** Fixed-shape illustrative pulse waveform (not ECG data), one identical 88px cycle per heartbeat.
+ * The path holds `cycles` copies spanning 0 .. cycles*cycleWidth; a -cycleWidth CSS translate loops seamlessly.
+ * Invalid bpm yields an empty result. width clamps to 1..4096 (default 600); height clamps to 24..512 (default 64). */
+function pulseWaveOf(bpm, width = 600, height = 64) {
+  if (!isNum(bpm) || bpm <= 0) {
+    return { bpm: null, valid: false, periodMs: null, cycleWidth: 0, cycles: 0, path: '' };
+  }
+  const w = isNum(width) && width > 0 ? Math.min(width, 4096) : 600;
+  const hRaw = isNum(height) && height > 0 ? height : 64;
+  const h = Math.min(512, Math.max(24, hRaw));
+  const cycleWidth = 88;
+  const cycles = Math.max(4, Math.ceil(w / cycleWidth) + 1);
+  const yb = h * 0.72;
+  const yp = h * 0.65;
+  const yq = h * 0.78;
+  const yr = h * 0.08;
+  const ys = h * 0.94;
+  const yrb = h * 0.68;
+  const yt = h * 0.55;
+  const f = (v) => num(v, 2);
+  const parts = [];
+  for (let i = 0; i < cycles; i++) {
+    const x = i * cycleWidth;
+    parts.push(
+      'M ' + x + ' ' + f(yb) +
+      ' Q ' + (x + 9) + ' ' + f(yp) + ' ' + (x + 12) + ' ' + f(yp) +
+      ' Q ' + (x + 15) + ' ' + f(yp) + ' ' + (x + 18) + ' ' + f(yb) +
+      ' L ' + (x + 30) + ' ' + f(yb) +
+      ' L ' + (x + 33) + ' ' + f(yq) +
+      ' L ' + (x + 36) + ' ' + f(yr) +
+      ' L ' + (x + 39) + ' ' + f(ys) +
+      ' L ' + (x + 42) + ' ' + f(yrb) +
+      ' L ' + (x + 45) + ' ' + f(yb) +
+      ' L ' + (x + 56) + ' ' + f(yb) +
+      ' Q ' + (x + 61) + ' ' + f(yt) + ' ' + (x + 66) + ' ' + f(yt) +
+      ' Q ' + (x + 71) + ' ' + f(yt) + ' ' + (x + 76) + ' ' + f(yb) +
+      ' L ' + (x + 88) + ' ' + f(yb),
+    );
+  }
+  return {
+    bpm,
+    valid: true,
+    periodMs: 60000 / bpm,
+    cycleWidth,
+    cycles,
+    path: parts.join(' '),
+    width: w,
+    height: h,
+  };
+}
+
 // React factory body for the DSH Web Client plugin (bundled into client.js by scripts/build-client.mjs).
-// Pure view helpers live in src/client-helpers.js; DSH module plumbing sits at the bottom.
+// Unit-testable helpers live in src/client-helpers.js; DSH module plumbing sits at the bottom.
 
 function createClient(React, DICT) {
   const h = (tag, props, ...children) => React.createElement(tag, props, ...children);
@@ -397,12 +597,14 @@ function createClient(React, DICT) {
   function translator(props) {
     const dict = DICT.zh ?? {};
     return (key, vars) => {
-      let s;
-      try { s = typeof props?.t === 'function' ? props.t(key) : undefined; } catch { s = undefined; }
-      if (s == null || s === key) {
-        const en = (typeof navigator !== 'undefined' && navigator.language && !String(navigator.language).toLowerCase().startsWith('zh')) ? DICT.en : null;
-        s = (en && en[key] != null) ? en[key] : (dict[key] ?? key);
-      }
+     let s;
+     try { s = typeof props?.t === 'function' ? props.t(key) : undefined; } catch { s = undefined; }
+      // A valid translation can be identical to its key (English "unverified" / "on" / "off").
+      // Only fall back when the host locale left the slot unresolved; props.t is authoritative otherwise.
+      if (s == null) {
+       const en = (typeof navigator !== 'undefined' && navigator.language && !String(navigator.language).toLowerCase().startsWith('zh')) ? DICT.en : null;
+       s = (en && en[key] != null) ? en[key] : (dict[key] ?? key);
+     }
       return interpolate(s, vars);
     };
   }
@@ -417,12 +619,39 @@ function createClient(React, DICT) {
     );
   }
 
-  function MfdSegBar(props) {
-    if (!isNum(props.ratio)) return null;
-    const width = Math.round(Math.max(0, Math.min(1, props.ratio)) * 100);
-    return h('div', { className: 'sct-segBar', role: 'presentation' },
-      h('span', { className: 'sct-segFill' + (props.tone ? ' sct-tone-' + props.tone : ''), style: { width: width + '%' } }),
-    );
+  const MFD_PANEL_TONES = { emerald: 'sct-panelEmerald', amber: 'sct-panelAmber', cyan: 'sct-panelCyan' };
+  function MfdPanel(props) {
+    const cls = 'sct-panel' + (props.tone && MFD_PANEL_TONES[props.tone] ? ' ' + MFD_PANEL_TONES[props.tone] : '') + (props.className ? ' ' + props.className : '');
+    const head = (props.title || props.aside) ? h('div', { className: 'sct-panelHead' },
+      props.title ? h('h2', { className: 'sct-panelTitle' }, props.title) : null,
+      props.aside ? h('div', { className: 'sct-panelAside' }, props.aside) : null,
+    ) : null;
+    return h('div', { className: cls }, head, props.children);
+  }
+
+  function MfdLedSegments(props) {
+    const count = isNum(props.count) ? Math.max(1, Math.min(128, Math.floor(props.count))) : 20;
+    const cells = ledSegmentsOf(props.ratio, count);
+    const n = Math.max(1, cells.length);
+    return h('div', {
+      className: 'sct-ledSegments' + (props.tone ? ' sct-tone-' + props.tone : '') + (props.skew ? ' sct-ledSegmentsBoost' : ''),
+      style: { gridTemplateColumns: 'repeat(' + n + ', minmax(0, 1fr))' },
+      'aria-hidden': true,
+    }, cells.map((on, i) => h('span', { key: i, className: 'sct-ledSeg' + (on ? ' sct-ledSegOn' : '') })));
+  }
+
+  function MfdLedMatrix(props) {
+    const rows = isNum(props.rows) ? props.rows : 4;
+    const cols = isNum(props.cols) ? props.cols : 24;
+    const matrix = ledMatrixOf(props.ratio, rows, cols);
+    const cells = [];
+    for (const row of matrix) for (const cell of row) cells.push(cell);
+    const n = matrix[0] && matrix[0].length ? matrix[0].length : Math.max(1, Math.floor(cols));
+    return h('div', {
+      className: 'sct-ledMatrix' + (props.tone ? ' sct-tone-' + props.tone : ''),
+      style: { gridTemplateColumns: 'repeat(' + n + ', minmax(0, 1fr))' },
+      'aria-hidden': true,
+    }, cells.map((on, i) => h('span', { key: i, className: 'sct-ledCell' + (on ? ' sct-ledOn' : '') })));
   }
 
   function MfdSubTabs(props) {
@@ -440,7 +669,7 @@ function createClient(React, DICT) {
     );
   }
 
-  // Dotted row with triangle bullet and read-only rectangular slide indicator (span, not an input control).
+  // Read-only row with a dotted separator and a passive rectangular indicator (never an input).
   function MfdToggleRow(props) {
     return h('div', { className: 'sct-row' },
       h('div', { className: 'sct-rowLeft' },
@@ -466,105 +695,53 @@ function createClient(React, DICT) {
         props.sub ? h('span', { className: 'sct-rowSub' }, props.sub) : null,
       ),
       h('div', { className: 'sct-rowRight' },
-        props.ratio != null ? h('div', { className: 'sct-rowBar' }, h(MfdSegBar, { ratio: props.ratio, tone: props.tone })) : null,
+        props.ratio != null ? h('div', { style: { width: '76px', maxWidth: '22vw' } }, h(MfdLedSegments, { ratio: props.ratio, count: 10, tone: props.tone })) : null,
         h('span', { className: 'sct-rowVal' + (props.tone ? ' sct-val-' + props.tone : '') }, props.value),
       ),
     );
   }
 
-  // Tapered wedge ramp gauge with baseline tick marks (low ticks tinted critical) & marker triangle.
-  function TaperedRampGauge(props) {
-    const r = clampRatio(props.ratio);
-    const fillW = rampFillWidth(r, 180);
-    const clipId = 'sct-ramp-' + props.id;
+  const ARC_GEOM = { cx: 100, cy: 100, r: 72, startDeg: 135, sweepDeg: 270 };
+  function arcPoint(radius, deg) {
+    const a = deg * Math.PI / 180;
+    return [100 + radius * Math.cos(a), 100 + radius * Math.sin(a)];
+  }
+
+  // 270° circular instrument used for G load (wide) and speed (narrow tiles).
+  function MfdArcGauge(props) {
+    const ratio = clampRatio(props.ratio);
+    const track = arcPathOf(1, ARC_GEOM);
+    const progress = arcPathOf(ratio, ARC_GEOM);
     const ticks = [];
-    for (let i = 0; i <= 18; i++) {
-      const x = 6 + i * 10;
-      ticks.push(h('line', {
-        key: 't' + i, x1: x, y1: 23, x2: x, y2: i % 6 === 0 ? 29 : 27,
-        stroke: i <= 3 ? 'var(--sct-crit)' : 'currentColor',
-        strokeWidth: i % 6 === 0 ? 1.4 : 1,
-        opacity: i <= 3 ? 0.9 : 0.45,
-      }));
+    for (let i = 0; i < 11; i++) {
+      const angle = ARC_GEOM.startDeg + i * (ARC_GEOM.sweepDeg / 10);
+      const a = arcPoint(ARC_GEOM.r + 9, angle);
+      const b = arcPoint(ARC_GEOM.r + 14, angle);
+      ticks.push(h('line', { key: 't' + i, x1: a[0].toFixed(2), y1: a[1].toFixed(2), x2: b[0].toFixed(2), y2: b[1].toFixed(2), className: 'sct-arcTick' }));
     }
-    const markerX = r == null ? null : 6 + fillW;
-    return h('div', { className: 'sct-ramp' + (props.tone ? ' sct-ramp-' + props.tone : '') },
-      h('div', { className: 'sct-rampLead' },
-        h('span', { className: 'sct-rampPct' }, props.pctText),
-        h('div', { className: 'sct-rampMeta' },
-          h('span', { className: 'sct-rampName' }, props.label),
-          props.unverified ? h('span', { className: 'sct-tag sct-tagUnv' }, props.unverified) : null,
-          props.sub ? h('span', { className: 'sct-rampSub' }, props.sub) : null,
-        ),
-      ),
-      h('svg', { className: 'sct-rampSvg', viewBox: '0 0 194 31', preserveAspectRatio: 'none', role: 'presentation' },
-        h('defs', null,
-          h('clipPath', { id: clipId }, h('polygon', { points: '6,4 186,20 6,20' })),
-        ),
-        // Outline wedge
-        h('polygon', { points: '6,4 186,20 6,20', fill: 'currentColor', fillOpacity: 0.08, stroke: 'currentColor', strokeOpacity: 0.55, strokeWidth: 1 }),
-        // Filled active wedge clipped to width
-        r != null ? h('rect', { x: 6, y: 2, width: fillW, height: 20, fill: 'currentColor', fillOpacity: 0.92, clipPath: 'url(#' + clipId + ')' }) : null,
-        // Baseline
-        h('line', { x1: 6, y1: 21, x2: 186, y2: 21, stroke: 'currentColor', strokeOpacity: 0.65, strokeWidth: 1 }),
-        // End cap vertical tick
-        h('line', { x1: 186, y1: 4, x2: 186, y2: 21, stroke: 'currentColor', strokeOpacity: 0.65, strokeWidth: 1 }),
-        // Baseline ticks
+    return h('div', { className: 'sct-arcGauge' },
+      h('svg', { className: 'sct-arcSvg', viewBox: '0 0 200 174', role: 'img', 'aria-label': props.label + ' ' + props.valueText + (props.unit ? ' ' + props.unit : '') },
+        h('path', { d: track, className: 'sct-arcTrack' }),
+        progress ? h('path', { d: progress, className: 'sct-arcProgress' + (props.tone ? ' sct-tone-' + props.tone : '') }) : null,
         ticks,
-        // Live pointer triangle
-        markerX != null ? h('polygon', { points: (markerX - 3) + ',1 ' + (markerX + 3) + ',1 ' + markerX + ',5', fill: 'var(--sct-warn)' }) : null,
+      ),
+      h('div', { className: 'sct-arcCenter', 'aria-hidden': true },
+        h('span', { className: 'sct-arcValue' }, props.valueText),
+        props.unit ? h('span', { className: 'sct-arcUnit' }, props.unit) : null,
       ),
     );
   }
 
-  // Winged VEL scale with tick marks and live pointer cursor.
-  function VelocityScaleSvg(props) {
-    const spd = isNum(props.speedMps) ? Math.max(0, props.speedMps) : null;
-    const ratio = spd == null ? null : clampRatio(spd / 1200);
-    const ptrX = ratio == null ? null : 10 + ratio * 180;
-    const ticks = [];
-    for (let i = 0; i <= 20; i++) {
-      const x = 10 + i * 9;
-      ticks.push(h('line', {
-        key: 'v' + i, x1: x, y1: 25, x2: x, y2: i % 5 === 0 ? 32 : 30,
-        stroke: (i === 0 || i === 20) ? 'var(--sct-crit)' : 'currentColor',
-        strokeWidth: i % 5 === 0 ? 1.5 : 1,
-        opacity: (i === 0 || i === 20) ? 0.9 : 0.55,
-      }));
-    }
-    return h('div', { className: 'sct-velWrap' },
-      h('svg', { className: 'sct-velSvg', viewBox: '0 0 200 35', preserveAspectRatio: 'xMidYMid meet', role: 'presentation' },
-        h('polygon', { points: '10,8 100,22 10,22', fill: 'currentColor', fillOpacity: 0.24 }),
-        h('polygon', { points: '190,8 100,22 190,22', fill: 'currentColor', fillOpacity: 0.24 }),
-        h('line', { x1: 10, y1: 6, x2: 10, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.75 }),
-        h('line', { x1: 190, y1: 6, x2: 190, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.75 }),
-        h('line', { x1: 10, y1: 23, x2: 190, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.85 }),
-        h('line', { x1: 100, y1: 4, x2: 100, y2: 23, stroke: 'currentColor', strokeWidth: 1.2, opacity: 0.8 }),
-        ticks,
-        ptrX != null ? h('g', null,
-          h('line', { x1: ptrX, y1: 5, x2: ptrX, y2: 24, stroke: 'var(--sct-warn)', strokeWidth: 1.8 }),
-          h('polygon', { points: (ptrX - 3.5) + ',2 ' + (ptrX + 3.5) + ',2 ' + ptrX + ',7', fill: 'var(--sct-warn)' }),
-        ) : null,
-      ),
-      h('span', { className: 'sct-velTag' }, props.label),
+  // Compact using data-driven reticle grid for passive shield faces.
+  function ShieldBadgeSvg(props) {
+    const toneClass = props.tone ? ' sct-tone-' + props.tone : '';
+    return h('svg', { className: 'sct-shieldBadgeSvg', viewBox: '0 0 160 160', role: 'img', 'aria-label': props.label },
+      h('path', { className: 'sct-shieldBadgePath' + toneClass, d: 'M80 10 L132 30 L128 88 C124 112 104 133 80 150 C56 133 36 112 32 88 L28 30 Z' }),
+      h('path', { className: 'sct-shieldBadgeInner', d: 'M80 24 L119 39 L116 86 C112 104 98 119 80 133 C62 119 48 104 44 86 L41 39 Z' }),
     );
   }
 
-  // Compact vertical weapon pips.
-  function WeaponPipsSvg(props) {
-    const list = Array.isArray(props.weapons) ? props.weapons.slice(0, 6) : [];
-    if (!list.length) return null;
-    return h('div', { className: 'sct-wpnPips', 'aria-hidden': true },
-      list.map((w, i) => {
-        const cls = 'sct-wpnPip' + (w.readyToFire ? ' sct-wpnPipReady' : w.isPowered ? ' sct-wpnPipPwr' : '');
-        return h('svg', { key: 'wp' + i, width: 7, height: 18, viewBox: '0 0 8 20', className: cls },
-          h('path', { d: 'M4 1 L7 6 L7 19 L1 19 L1 6 Z', fill: 'currentColor' }),
-        );
-      }),
-    );
-  }
-
-  // Top-down vector ship silhouette surrounded by curved shield arcs (quad/dual/bubble).
+  // Top-down ship silhouette with curved shield arcs (existing schematic retained).
   function ShieldSchematicSvg(props) {
     const { schematic, t } = props;
     const faceMap = {};
@@ -577,11 +754,8 @@ function createClient(React, DICT) {
     ) : null;
 
     return h('svg', { className: 'sct-schSvg', viewBox: '0 0 240 194', role: 'img', 'aria-label': t('mfd.sub.selfStatus') },
-      // Subtle targeting crosshair grid
       h('line', { x1: 120, y1: 12, x2: 120, y2: 182, stroke: 'currentColor', strokeOpacity: 0.1, strokeDasharray: '2 4' }),
       h('line', { x1: 18, y1: 97, x2: 222, y2: 97, stroke: 'currentColor', strokeOpacity: 0.1, strokeDasharray: '2 4' }),
-
-      // Shield arcs
       schematic.layout === 'quad' ? h('g', null,
         h('path', { d: 'M68 42 Q120 14 172 42 L162 56 Q120 35 78 56 Z', fill: colorOf(faceMap.front), fillOpacity: opOf(faceMap.front), stroke: colorOf(faceMap.front), strokeWidth: 1.4 }),
         h('path', { d: 'M68 152 Q120 180 172 152 L162 138 Q120 159 78 138 Z', fill: colorOf(faceMap.back), fillOpacity: opOf(faceMap.back), stroke: colorOf(faceMap.back), strokeWidth: 1.4 }),
@@ -592,20 +766,16 @@ function createClient(React, DICT) {
         arcLabel(faceMap.left, 20, 96, 'middle'),
         arcLabel(faceMap.right, 220, 96, 'middle'),
       ) : null,
-
       schematic.layout === 'dual' ? h('g', null,
         h('path', { d: 'M58 58 Q120 10 182 58 L168 72 Q120 32 72 72 Z', fill: colorOf(faceMap.front), fillOpacity: opOf(faceMap.front), stroke: colorOf(faceMap.front), strokeWidth: 1.4 }),
         h('path', { d: 'M58 136 Q120 184 182 136 L168 122 Q120 162 72 122 Z', fill: colorOf(faceMap.back), fillOpacity: opOf(faceMap.back), stroke: colorOf(faceMap.back), strokeWidth: 1.4 }),
         arcLabel(faceMap.front, 120, 16),
         arcLabel(faceMap.back, 120, 178),
       ) : null,
-
       schematic.layout === 'bubble' ? h('g', null,
         h('ellipse', { cx: 120, cy: 97, rx: 72, ry: 66, fill: colorOf(faceMap.bubble), fillOpacity: opOf(faceMap.bubble), stroke: colorOf(faceMap.bubble), strokeWidth: 1.6 }),
         arcLabel(faceMap.bubble, 120, 18),
       ) : null,
-
-      // Top-down delta fighter silhouette (tinted by hull integrity)
       h('g', { transform: 'translate(120, 97)', className: 'sct-shipSil' },
         h('path', {
           d: 'M0 -42 L9 -24 L13 -4 L38 24 L34 32 L14 20 L10 34 L4 34 L3 26 L-3 26 L-4 34 L-10 34 L-14 20 L-34 32 L-38 24 L-13 -4 L-9 -24 Z',
@@ -614,11 +784,24 @@ function createClient(React, DICT) {
           stroke: schematic.hullTone === 'crit' ? 'var(--sct-crit)' : schematic.hullTone === 'warn' ? 'var(--sct-warn)' : 'var(--sct-accent)',
           strokeWidth: 1.3,
         }),
-        // Cockpit canopy + wing engines
         h('ellipse', { cx: 0, cy: -14, rx: 4, ry: 8, fill: 'currentColor', fillOpacity: 0.35 }),
         h('line', { x1: -10, y1: 6, x2: -10, y2: 24, stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 1.5 }),
         h('line', { x1: 10, y1: 6, x2: 10, y2: 24, stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 1.5 }),
       ),
+    );
+  }
+
+  // Compact vertical weapon pips (passive read-only indicators).
+  function WeaponPipsSvg(props) {
+    const list = Array.isArray(props.weapons) ? props.weapons.slice(0, 6) : [];
+    if (!list.length) return null;
+    return h('div', { className: 'sct-wpnPips', 'aria-hidden': true },
+      list.map((w, i) => {
+        const cls = 'sct-wpnPip' + (w.readyToFire ? ' sct-wpnPipReady' : w.isPowered ? ' sct-wpnPipPwr' : '');
+        return h('svg', { key: 'wp' + i, width: 7, height: 18, viewBox: '0 0 8 20', className: cls },
+          h('path', { d: 'M4 1 L7 6 L7 19 L1 19 L1 6 Z', fill: 'currentColor' }),
+        );
+      }),
     );
   }
 
@@ -639,125 +822,290 @@ function createClient(React, DICT) {
     );
   }
 
-  // ---------------- MFD Pages ----------------
+  // ---------------- Flight / Quantum instruments ----------------
+
+  function HeadingTape(props) {
+    const { t, headingDeg } = props;
+    const tape = headingTapeOf(headingDeg, { spanDeg: 90, stepDeg: 5 });
+    const gauge = props.headingGauge;
+    const readout = gauge ? gauge.value + (gauge.sub ? ' · ' + gauge.sub : '') : headingText(headingDeg) + (isNum(headingDeg) ? ' · ' + compassDir(headingDeg) : '');
+    return h('div', { className: 'sct-headingRow' },
+      h('span', { className: 'sct-label' }, t('gauge.heading')),
+      h('div', { className: 'sct-headingTape', role: 'img', 'aria-label': readout },
+        tape.marks.map((m) => h('span', {
+          key: m.key,
+          className: 'sct-headingMark' + (m.major ? ' sct-headingMarkMajor' : ''),
+          style: { left: m.x + '%' },
+        },
+          h('span', { className: 'sct-headingTick' }),
+          m.major ? h('span', { className: 'sct-headingLabel' }, m.cardinal || String(Math.round(m.deg)).padStart(3, '0')) : null,
+        )),
+        h('span', { className: 'sct-headingPointer', 'aria-hidden': true }),
+        h('div', { className: 'sct-headingReadout' }, readout),
+      ),
+    );
+  }
+
+  function AltitudeScale(props) {
+    const scale = altitudeScaleOf(props.altitudeM, { spanM: 1000, stepM: 200 });
+    const ok = isNum(props.altitudeM);
+    return h('div', { className: 'sct-altScale', role: 'img', 'aria-label': (ok ? num(props.altitudeM, 0) : DASH) + ' m' },
+      h('div', { className: 'sct-altTicks sct-altTicksLeft', 'aria-hidden': true },
+        scale.marks.map((m) => h('span', { key: 'l' + m.key, className: 'sct-altTick', style: { top: m.y + '%' } },
+          h('span', { className: 'sct-altTickLabel' }, num(m.m, 0)),
+          h('span', { className: 'sct-altTickLine' }),
+        )),
+      ),
+      h('div', { className: 'sct-altCenter' },
+        h('span', { className: 'sct-altValue' }, ok ? num(props.altitudeM, 0) : DASH),
+        h('span', { className: 'sct-altUnit' }, 'm'),
+      ),
+      h('div', { className: 'sct-altTicks sct-altTicksRight', 'aria-hidden': true },
+        scale.marks.map((m) => h('span', { key: 'r' + m.key, className: 'sct-altTick', style: { top: m.y + '%' } },
+          h('span', { className: 'sct-altTickLine' }),
+        )),
+      ),
+    );
+  }
+
+  function FlightDeck(props) {
+    const { t, flight, gauges } = props;
+    const f = flight;
+    const g = gauges || {};
+    const spdG = g.speed || {};
+    const raltG = g.radarAltitude || {};
+    const vsG = g.verticalSpeed || {};
+    const hdgG = g.heading || {};
+    const spdKmh = isNum(f?.speedMps) ? num(f.speedMps * 3.6, 0) : DASH;
+    const spdMps = spdG.sub != null ? spdG.sub : DASH;
+    const spdRatio = spdG.ratio != null ? spdG.ratio : null;
+    const atmo = isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) : DASH;
+    return h(MfdPanel, { title: t('mfd.flightDeck'), tone: 'amber', className: 'sct-flightDeck' },
+      h(HeadingTape, { t, headingDeg: f?.headingDeg, headingGauge: hdgG }),
+      h('div', { className: 'sct-flightGrid' },
+        h('div', { className: 'sct-flightSpeed' },
+          h('span', { className: 'sct-label' }, t('gauge.speed')),
+          h('div', { className: 'sct-flightSpeedWide' },
+            h('div', { className: 'sct-bigLine' }, h('span', { className: 'sct-bigValue' }, spdKmh), h('span', { className: 'sct-bigUnit' }, 'km/h')),
+            h('span', { className: 'sct-flightSpeedSub' }, spdMps),
+          ),
+          h('div', { className: 'sct-speedArc' }, h(MfdArcGauge, {
+            label: t('gauge.speed'), valueText: isNum(f?.speedMps) ? num(f.speedMps, 0) : DASH, unit: 'm/s', ratio: spdRatio,
+          })),
+        ),
+        h('div', { className: 'sct-altitudeCell' },
+          h('span', { className: 'sct-label' }, t('gauge.altitude')),
+          h(AltitudeScale, { altitudeM: f?.altitudeM }),
+        ),
+        h('div', { className: 'sct-flightAtmo' },
+          h('div', { className: 'sct-atmoMain' },
+            h('div', { className: 'sct-fuelName' }, h('span', { className: 'sct-label' }, t('gauge.atmosphericDensity')), h('span', { className: 'sct-tag sct-tagUnv' }, t('unverified'))),
+            h('div', { className: 'sct-bigLine' }, h('span', { className: 'sct-bigValue sct-bigValueSmall' }, atmo), h('span', { className: 'sct-bigUnit' }, 'kg/m³')),
+          ),
+          h('div', { className: 'sct-atmoMini' },
+            h('div', { className: 'sct-miniCard' }, h('span', { className: 'sct-label' }, t('gauge.radarAltitude')), h('span', { className: 'sct-miniValue' }, raltG.value || DASH)),
+            h('div', { className: 'sct-miniCard' }, h('span', { className: 'sct-label' }, t('gauge.verticalSpeed')), h('span', { className: 'sct-miniValue' }, vsG.value || DASH)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function GForcePanel(props) {
+    const { t, gauges, points } = props;
+    const gG = gauges?.g || {};
+    const gNow = typeof gG.value === 'string' ? gG.value.replace(/ g$/, '') : DASH;
+    const ratio = gG.ratio != null ? gG.ratio : null;
+    const tone = gG.tone || '';
+    const peak = gG.subKey ? t('gauge.' + gG.subKey, gG.subVars) : null;
+    const spark = sparkSeries(points, 'gCurrent', 260, 44, 0);
+    return h(MfdPanel, { title: t('mfd.gLoad'), tone: 'amber', className: 'sct-gPanel', aside: peak ? h('span', { className: 'sct-sub' }, peak) : null },
+      h('div', { className: 'sct-gBody' },
+        h(MfdArcGauge, { label: t('gauge.g'), valueText: gNow, unit: 'g', ratio, tone }),
+        h('div', { className: 'sct-gSpark' },
+          spark.samples >= 2 ? h('svg', { className: 'sct-sparkSvg', viewBox: '0 0 260 44', preserveAspectRatio: 'none', role: 'img', 'aria-label': t('mfd.gLoad') },
+            h('line', { className: 'sct-sparkGrid', x1: 0, y1: 11, x2: 260, y2: 11, vectorEffect: 'non-scaling-stroke' }),
+            h('line', { className: 'sct-sparkGrid', x1: 0, y1: 22, x2: 260, y2: 22, vectorEffect: 'non-scaling-stroke' }),
+            h('line', { className: 'sct-sparkGrid', x1: 0, y1: 33, x2: 260, y2: 33, vectorEffect: 'non-scaling-stroke' }),
+            h('polyline', { className: 'sct-sparkLine', points: spark.points, vectorEffect: 'non-scaling-stroke' }),
+          ) : h('div', { className: 'sct-sparkEmpty' }, t('trend.needMore')),
+        ),
+      ),
+    );
+  }
+
+  function FuelPanel(props) {
+    const { t, gauges } = props;
+    const g = gauges || {};
+    const h2G = g.hydrogen || {};
+    const qtG = g.quantum || {};
+    const h2Ratio = h2G.ratio != null ? h2G.ratio : null;
+    const qtRatio = qtG.ratio != null ? qtG.ratio : null;
+    const h2Pct = h2Ratio == null ? null : h2Ratio * 100;
+    const h2Tone = h2Pct != null && h2Pct < 5 ? 'crit' : (h2G.tone || '');
+    const h2Text = h2Pct == null ? DASH : pct(h2Pct, 0);
+    const qtText = qtRatio == null ? DASH : pct(qtRatio * 100, 0);
+    return h(MfdPanel, { title: t('mfd.reserves'), tone: 'emerald', className: 'sct-fuelPanel' },
+      h('div', { className: 'sct-fuelMatrices' },
+        h('div', { className: 'sct-fuelCol' },
+          h('div', { className: 'sct-fuelHead' },
+            h('div', { className: 'sct-fuelName' }, h('span', { className: 'sct-label' }, t('gauge.hydrogen'))),
+            h('span', { className: 'sct-fuelPct' + (h2Tone ? ' sct-tone-' + h2Tone : '') }, h2Text),
+          ),
+          h(MfdLedMatrix, { ratio: h2Ratio, rows: 4, cols: 24, tone: h2Tone }),
+        ),
+        h('div', { className: 'sct-fuelCol' },
+          h('div', { className: 'sct-fuelHead' },
+            h('div', { className: 'sct-fuelName' }, h('span', { className: 'sct-label' }, t('gauge.quantum')), h('span', { className: 'sct-tag sct-tagUnv' }, t('unverified'))),
+            h('span', { className: 'sct-fuelPct' }, qtText),
+          ),
+          h(MfdLedMatrix, { ratio: qtRatio, rows: 4, cols: 24 }),
+        ),
+      ),
+      h('div', { className: 'sct-fuelSegments' },
+        h('div', { className: 'sct-fuelSegRow' },
+          h('div', { className: 'sct-fuelSegLabel' }, h('span', { className: 'sct-label' }, t('gauge.hydrogen'))),
+          h(MfdLedSegments, { ratio: h2Ratio, count: 12, tone: h2Tone }),
+          h('span', { className: 'sct-fuelSegValue' + (h2Tone ? ' sct-tone-' + h2Tone : '') }, h2Text),
+        ),
+        h('div', { className: 'sct-fuelSegRow' },
+          h('div', { className: 'sct-fuelSegLabel' }, h('span', { className: 'sct-label' }, t('gauge.quantum')), h('span', { className: 'sct-tag sct-tagUnv' }, t('unverified'))),
+          h(MfdLedSegments, { ratio: qtRatio, count: 12 }),
+          h('span', { className: 'sct-fuelSegValue' }, qtText),
+        ),
+      ),
+    );
+  }
+
+  function BoostPanel(props) {
+    const { t, gauges } = props;
+    const boostG = gauges?.boost || null;
+    const valueText = boostG ? boostG.value : DASH;
+    const ratio = boostG ? boostG.ratio : null;
+    const tone = boostG ? (boostG.tone || '') : '';
+    const subText = boostG && boostG.subKey ? t('gauge.' + boostG.subKey) : DASH;
+    return h(MfdPanel, { title: t('mfd.boostTitle'), tone: 'amber', className: 'sct-boostPanel' },
+      h('div', { className: 'sct-boostBody' },
+        h('div', { className: 'sct-boostHead' },
+          h('div', { className: 'sct-fuelName' }, h('span', { className: 'sct-label' }, t('gauge.boost')), h('span', { className: 'sct-tag sct-tagUnv' }, t('unverified'))),
+          h('span', { className: 'sct-boostValue' + (tone ? ' sct-tone-' + tone : '') }, valueText),
+        ),
+        h(MfdLedSegments, { ratio, count: 16, tone, skew: true }),
+        h('div', { className: 'sct-boostMeta' },
+          h('span', { className: 'sct-boostSub' }, subText),
+        ),
+      ),
+    );
+  }
+
+  function ShieldSummaryCard(props) {
+    const { t, ship } = props;
+    if (!ship) return null;
+    const sch = shieldSchematicOf(ship);
+    const overall = sch.overallRatio == null ? DASH : sch.overallText + '%';
+    const hull = sch.hullRatio == null ? DASH : sch.hullText + '%';
+    return h(MfdPanel, { title: t('mfd.shieldShort'), tone: 'emerald', className: 'sct-shieldSummaryPanel' },
+      h('div', { className: 'sct-shieldSummaryBody' },
+        h('div', { className: 'sct-shieldBadge' },
+          h(ShieldBadgeSvg, { tone: sch.overallTone, label: t('mfd.shieldShort') + ' ' + overall }),
+          h('div', { className: 'sct-shieldBadgeCenter', 'aria-hidden': true },
+            h('span', { className: 'sct-shieldBadgeValue' }, sch.overallText),
+            sch.overallRatio == null ? null : h('span', { className: 'sct-shieldBadgeUnit' }, '%'),
+          ),
+        ),
+        h('div', { className: 'sct-shieldSummaryMeta' },
+          h('div', { className: 'sct-shieldSummaryRow' },
+            h('div', { className: 'sct-fuelHead' },
+              h('span', { className: 'sct-label' }, t('mfd.hullShort')),
+              h('span', { className: 'sct-faceValue' + (sch.hullTone ? ' sct-tone-' + sch.hullTone : '') }, hull),
+            ),
+            h(MfdLedSegments, { ratio: sch.hullRatio, count: 12, tone: sch.hullTone }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function ShipNameplate(props) {
+    const { t, snapshot } = props;
+    const s = snapshot.ship;
+    const titleInfo = shipTitle(s);
+    const indicators = flightIndicatorsOf(s);
+    const masterMode = s.masterMode?.mode ?? null;
+    const spooled = s.masterMode?.spooled === true;
+    const title = titleInfo.name ?? t('ship.unnamed');
+    const meta = [titleInfo.manufacturer, titleInfo.className, enumText(s.type ?? null, t)].filter((x) => x && x !== DASH).join(' · ');
+    const opMode = snapshot.pilot?.operatorMode && snapshot.pilot.operatorMode !== 'UNSPECIFIED' ? enumText(snapshot.pilot.operatorMode, t) : null;
+    const modeClass = masterMode === 'NAVIGATION' ? 'sct-modeNav' : masterMode === 'SCM' ? 'sct-modeScm' : '';
+    return h(MfdPanel, { title: t('mfd.shipInfo'), tone: 'cyan', className: 'sct-nameplate' },
+      h('div', { className: 'sct-shipHead' },
+        h('div', { className: 'sct-shipName' }, title),
+        h('div', { className: 'sct-shipMeta' }, meta || DASH),
+        h('div', { className: 'sct-modeRow' },
+          h('span', { className: 'sct-modeBadge ' + modeClass }, enumText(masterMode, t) + (spooled ? '*' : '')),
+          opMode ? h('span', { className: 'sct-modeSub' }, opMode) : null,
+        ),
+      ),
+      indicators.length ? h('div', { className: 'sct-flightIndicators' },
+        indicators.map((ind) => h('span', { key: ind.key, className: 'sct-flightIndicator' + (ind.on ? ' sct-flightIndicatorOn' : '') },
+          h('span', { className: 'sct-indicatorDot', 'aria-hidden': true }),
+          ind.label,
+        )),
+      ) : null,
+    );
+  }
 
   function QuantumModule(props) {
     const { t, qt } = props;
     if (!qt || !qt.visible) return null;
     const stateLabel = qt.state ? t('qt.state.' + qt.state) : DASH;
-    const stateClass = qt.state === 'TRAVELING' ? 'sct-indActive' : (qt.state === 'ALIGNING' || qt.state === 'COOLDOWN') ? 'sct-indWarn' : '';
-    return h('div', { className: 'sct-mfdBlock sct-qtBlock' },
-      h('div', { className: 'sct-blockHead' },
-        h('span', { className: 'sct-blockTitle' }, '▸ ' + t('qt.title')),
-        h('span', { className: 'sct-ind ' + stateClass }, stateLabel),
+    const stateCls = qt.state === 'TRAVELING' ? ' sct-qtStateActive' : (qt.state === 'ALIGNING' || qt.state === 'COOLDOWN') ? ' sct-qtStateWarn' : '';
+    return h(MfdPanel, {
+      title: t('qt.title'), tone: 'emerald', className: 'sct-quantumPanel',
+      aside: h('span', { className: 'sct-qtState' + stateCls }, stateLabel),
+    },
+      h('div', { className: 'sct-qtMeterGrid' },
+        h('div', { className: 'sct-qtMeterCard' },
+          h('div', { className: 'sct-qtMeterHead' }, h('span', { className: 'sct-label' }, t('qt.spool')), h('span', { className: 'sct-qtMeterValue' }, qt.spoolText)),
+          h(MfdLedSegments, { ratio: qt.spoolRatio, count: 18 }),
+        ),
+        h('div', { className: 'sct-qtMeterCard' },
+          h('div', { className: 'sct-qtMeterHead' }, h('span', { className: 'sct-label' }, t('qt.calibration')), h('span', { className: 'sct-qtMeterValue' }, qt.calibrationText)),
+          h(MfdLedSegments, { ratio: qt.calibrationRatio, count: 18 }),
+        ),
       ),
-      h(MfdDataRow, { label: t('qt.spool'), value: qt.spoolText, ratio: qt.spoolRatio, tone: qt.state === 'TRAVELING' ? '' : 'warn' }),
-      h(MfdDataRow, { label: t('qt.calibration'), value: qt.calibrationText, ratio: qt.calibrationRatio }),
       (qt.showDestination && (qt.destinationName || qt.destinationId)) ? h('div', { className: 'sct-qtDest' },
         h('span', { className: 'sct-label' }, t('qt.destination')),
         h('strong', { className: 'sct-qtDestName' }, qt.destinationName || qt.destinationId),
-        (qt.destinationId && qt.destinationName) ? h('span', { className: 'sct-sub' }, t('qt.destinationId') + ': ' + qt.destinationId) : null,
+        (qt.destinationId && qt.destinationName) ? h('span', { className: 'sct-qtDestId' }, t('qt.destinationId') + ': ' + qt.destinationId) : null,
       ) : null,
       qt.showTravelStats ? h('div', { className: 'sct-qtStats' },
-        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('qt.eta')), h('span', { className: 'sct-tapeVal' }, qt.etaText)),
-        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('qt.distance')), h('span', { className: 'sct-tapeVal' }, qt.distanceText)),
+        h('div', { className: 'sct-qtStat' }, h('span', { className: 'sct-label' }, t('qt.eta')), h('span', { className: 'sct-qtStatValue' }, qt.etaText)),
+        h('div', { className: 'sct-qtStat' }, h('span', { className: 'sct-label' }, t('qt.distance')), h('span', { className: 'sct-qtStatValue' }, qt.distanceText)),
       ) : null,
     );
   }
 
   function FlightPage(props) {
-    const { t, snapshot } = props;
+    const { t, snapshot, points } = props;
     if (!snapshot?.ship) return h('div', { className: 'sct-empty' }, t('ship.noShip'));
     const s = snapshot.ship;
     const f = s.flight;
-    const titleInfo = shipTitle(s);
-    const masterMode = s.masterMode?.mode ?? null;
-    const spooled = s.masterMode?.spooled === true;
+    const gauges = {};
+    for (const gauge of gaugesOf(snapshot)) gauges[gauge.key] = gauge;
     const qt = quantumTravelOf(s);
-    const w = weaponsOf(snapshot);
-    const indicators = flightIndicatorsOf(s);
-    const title = titleInfo.name ?? t('ship.unnamed');
-    const meta = [titleInfo.manufacturer, titleInfo.className, enumText(s.type ?? null, t)].filter((x) => x && x !== DASH).join(' · ');
-    const opMode = snapshot.pilot?.operatorMode && snapshot.pilot.operatorMode !== 'UNSPECIFIED' ? enumText(snapshot.pilot.operatorMode, t) : null;
-    const modeClass = masterMode === 'NAVIGATION' ? 'sct-modeNav' : masterMode === 'SCM' ? 'sct-modeScm' : '';
-    const spdVal = isNum(f?.speedMps) ? num(f.speedMps, 0) : DASH;
-    const spdKmh = isNum(f?.speedMps) ? kmh(f.speedMps) : null;
-    const gVal = isNum(f?.gCurrent) ? num(f.gCurrent, 1) + ' G' : DASH;
-    const gPeak = isNum(f?.gMax) ? t('gauge.gPeak', { v: num(f.gMax, 1) }) : null;
-
-    return h('div', { className: 'sct-stack' },
-      // Ship identity strip
-      h('div', { className: 'sct-idStrip' },
-        h('div', { className: 'sct-idName' }, title),
-        h('div', { className: 'sct-idMeta' }, meta || DASH),
-      ),
-
-      // HUD Flight Cluster
-      h('div', { className: 'sct-hudCluster' },
-        h('div', { className: 'sct-hudLeft' },
-          h('div', { className: 'sct-hudModes' },
-            h('span', { className: 'sct-modeBadge ' + modeClass }, enumText(masterMode, t) + (spooled ? '*' : '')),
-            opMode ? h('span', { className: 'sct-modeSub' }, opMode) : null,
-          ),
-          h(WeaponPipsSvg, { weapons: w.weapons }),
-        ),
-        h(VelocityScaleSvg, { speedMps: f?.speedMps, gCurrent: f?.gCurrent, gMax: f?.gMax, label: t('mfd.vel') }),
-        h('div', { className: 'sct-hudRight' },
-          h('div', { className: 'sct-hudBigRow' },
-            h('span', { className: 'sct-hudUnit' }, 'M/S'),
-            h('span', { className: 'sct-hudBig' }, spdVal),
-          ),
-          h('div', { className: 'sct-hudSubRow' },
-            h('span', { className: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'sct-val-warn' : '' }, gVal),
-            gPeak ? h('span', { className: 'sct-sub' }, gPeak) : null,
-          ),
-          spdKmh ? h('div', { className: 'sct-sub' }, spdKmh) : null,
-        ),
-      ),
-
-      // Compact tape row: HDG / ALT / R-ALT / V-SPD / ATMO
-      h('div', { className: 'sct-tapeGrid' },
-        h('div', { className: 'sct-tapeCell' },
-          h('span', { className: 'sct-label' }, t('mfd.hdg')),
-          h('span', { className: 'sct-tapeVal' }, headingText(f?.headingDeg)),
-          isNum(f?.headingDeg) ? h('span', { className: 'sct-sub' }, compassDir(f.headingDeg)) : null,
-        ),
-        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.alt')), h('span', { className: 'sct-tapeVal' }, metres(f?.altitudeM))),
-        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.ralt')), h('span', { className: 'sct-tapeVal' }, metres(f?.radarAltitudeM))),
-        h('div', { className: 'sct-tapeCell' }, h('span', { className: 'sct-label' }, t('mfd.vspd')), h('span', { className: 'sct-tapeVal' }, mps(f?.verticalSpeedMps, 1))),
-        h('div', { className: 'sct-tapeCell' },
-          h('span', { className: 'sct-label' }, t('mfd.atmo') + '*'),
-          h('span', { className: 'sct-tapeVal' }, isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) : DASH),
-          h('span', { className: 'sct-sub' }, 'kg/m³'),
-        ),
-      ),
-
-      // Tapered reserve gauges
-      h('div', { className: 'sct-mfdBlock' },
-        h(TaperedRampGauge, {
-          id: 'h2', label: t('mfd.h2'), pctText: pct(f?.hydrogenPct, 0), ratio: isNum(f?.hydrogenPct) ? f.hydrogenPct / 100 : null,
-          tone: isNum(f?.hydrogenPct) && f.hydrogenPct < 15 ? 'warn' : '',
-        }),
-        h(TaperedRampGauge, {
-          id: 'qt', label: t('mfd.qt'), pctText: pct(f?.quantumPct, 0), ratio: isNum(f?.quantumPct) ? f.quantumPct / 100 : null,
-          unverified: t('unverified'),
-        }),
-        f?.boost ? h(TaperedRampGauge, {
-          id: 'aft', label: t('mfd.aft'), pctText: pct(isNum(f.boost.reserves) ? f.boost.reserves * 100 : null, 0),
-          ratio: f.boost.reserves, sub: f.boost.engaged ? t('gauge.boostOn') : t('gauge.boostOff'),
-          tone: f.boost.critical ? 'crit' : '', unverified: t('unverified'),
-        }) : null,
-      ),
-
-      // Quantum Travel (strictly NAV mode only)
-      h(QuantumModule, { t, qt }),
-
-      // Bottom flush indicator strip
-      indicators.length ? h('div', { className: 'sct-indStrip' },
-        indicators.map((ind) => h('span', { key: ind.key, className: 'sct-ind' + (ind.on ? ' sct-indOn' : '') }, ind.label)),
-      ) : null,
+    return h('div', { className: 'sct-flightBoard' + (qt.visible ? '' : ' sct-flightBoardNoQt') },
+      h(ShipNameplate, { t, snapshot }),
+      h(FlightDeck, { t, flight: f, gauges }),
+      h(GForcePanel, { t, gauges, points }),
+      h(FuelPanel, { t, gauges }),
+      qt.visible ? h(QuantumModule, { t, qt }) : null,
+      h(BoostPanel, { t, gauges }),
+      h(ShieldSummaryCard, { t, ship: s }),
     );
   }
+
+  // ---------------- Systems ----------------
 
   function SystemsPage(props) {
     const { t, snapshot, sysTab, onSysTab } = props;
@@ -772,6 +1120,8 @@ function createClient(React, DICT) {
     const transformation = s.transformation ?? null;
     const doorsText = doors ? [enumText(doors.openState, t), enumText(doors.lockState, t)].join(' / ') : DASH;
     const extLightsText = lightsOn === true ? t('on') : lightsOn === false ? t('off') : DASH;
+    const shieldText = sch.overallRatio == null ? DASH : sch.overallText + '%';
+    const hullText = sch.hullRatio == null ? DASH : sch.hullText + '%';
 
     return h('div', { className: 'sct-stack' },
       h(MfdSubTabs, {
@@ -782,61 +1132,77 @@ function createClient(React, DICT) {
           { key: 'power', label: t('mfd.sub.powerIfcs') },
         ],
       }),
-
-      sysTab === 'self' ? h('div', { className: 'sct-stack' },
-        // Stacked shield/hull numeric boxes + center vector schematic
-        h('div', { className: 'sct-schStage' },
-          h('div', { className: 'sct-bigStack' },
-            h('div', { className: 'sct-bigBox sct-bigBoxSolid' + (sch.overallTone ? ' sct-tone-' + sch.overallTone : '') },
-              h('span', { className: 'sct-bigNum' }, sch.overallText),
-              h('span', { className: 'sct-bigLbl' }, t('mfd.shieldShort')),
+      sysTab === 'self' ? h('div', { className: 'sct-systemBoard' },
+        h(MfdPanel, { title: t('mfd.sub.selfStatus'), tone: 'emerald', className: 'sct-shieldMain' },
+          h('div', { className: 'sct-shieldTop' },
+            h('div', { className: 'sct-shieldMetrics' },
+              h('div', { className: 'sct-meterRow' },
+                h('div', { className: 'sct-meterHead' },
+                  h('span', { className: 'sct-label' }, t('mfd.shieldShort')),
+                  h('span', { className: 'sct-meterValue' + (sch.overallTone ? ' sct-tone-' + sch.overallTone : '') }, shieldText),
+                ),
+                h(MfdLedSegments, { ratio: sch.overallRatio, count: 24, tone: sch.overallTone }),
+              ),
+              h('div', { className: 'sct-meterRow' },
+                h('div', { className: 'sct-meterHead' },
+                  h('span', { className: 'sct-label' }, t('mfd.hullShort')),
+                  h('span', { className: 'sct-meterValue' + (sch.hullTone ? ' sct-tone-' + sch.hullTone : '') }, hullText),
+                ),
+                h(MfdLedSegments, { ratio: sch.hullRatio, count: 24, tone: sch.hullTone }),
+              ),
+              sch.faces.length ? h('div', { className: 'sct-faceGrid' },
+                sch.faces.map((f) => h('div', { key: f.id, className: 'sct-faceCard' },
+                  h('div', { className: 'sct-faceHead' },
+                    h('span', { className: 'sct-label' }, t('mfd.shieldFace.' + f.id)),
+                    h('span', { className: 'sct-faceValue' + (f.tone ? ' sct-tone-' + f.tone : '') }, f.ratio == null ? DASH : f.text),
+                  ),
+                  h(MfdLedSegments, { ratio: f.ratio, count: 12, tone: f.tone }),
+                )),
+              ) : h('div', { className: 'sct-muted' }, t('ship.noFaces')),
             ),
-            h('div', { className: 'sct-bigBox sct-bigBoxOutline' + (sch.hullTone ? ' sct-tone-' + sch.hullTone : '') },
-              h('span', { className: 'sct-bigNum' }, sch.hullText),
-              h('span', { className: 'sct-bigLbl' }, t('mfd.hullShort')),
-            ),
-          ),
-          h('div', { className: 'sct-schCanvas' },
-            h(ShieldSchematicSvg, { schematic: sch, t }),
+            h('div', { className: 'sct-schCanvas' }, h(ShieldSchematicSvg, { schematic: sch, t })),
           ),
         ),
-
-        // Exterior state row
-        h('div', { className: 'sct-indStrip' },
-          h('span', { className: 'sct-ind' + (doors?.openState === 'OPENED' ? ' sct-indOn' : '') }, t('ship.doors') + ' ' + doorsText),
-          h('span', { className: 'sct-ind' + (lightsOn === true ? ' sct-indOn' : '') }, t('ship.extLights') + ' ' + extLightsText),
-          transformation ? h('span', { className: 'sct-ind' + ((transformation === 'DEPLOYED' || transformation === 'DEPLOYING') ? ' sct-indOn' : '') }, t('ship.transformation') + ' ' + enumText(transformation, t)) : null,
-        ),
-
-        // Annunciator matrix
-        h('div', { className: 'sct-mfdBlock' },
-          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.annunciators')),
+        h(MfdPanel, { title: t('mfd.annunciators'), tone: 'amber', className: 'sct-annPanel' },
+          h('div', { className: 'sct-indStrip' },
+            h('span', { className: 'sct-ind' + (doors?.openState === 'OPENED' ? ' sct-indOn' : '') }, t('ship.doors') + ' ' + doorsText),
+            h('span', { className: 'sct-ind' + (lightsOn === true ? ' sct-indOn' : '') }, t('ship.extLights') + ' ' + extLightsText),
+            transformation ? h('span', { className: 'sct-ind' + ((transformation === 'DEPLOYED' || transformation === 'DEPLOYING') ? ' sct-indOn' : '') }, t('ship.transformation') + ' ' + enumText(transformation, t)) : null,
+          ),
           lights.length ? h('div', { className: 'sct-annGrid' },
-            lights.map((l) => h('div', { key: l.key, className: 'sct-annTile' + (l.on ? ' sct-annOn' : '') },
-              h('span', { className: 'sct-annKey' }, String(l.label || l.key || '').toUpperCase() + (l.unverified ? '*' : '')),
-              h('span', { className: 'sct-annState' }, l.on ? enumText(l.state, t) : t('lights.ok')),
-            )),
+            lights.map((l) => {
+              const major = String(l.state).startsWith('MAJOR');
+              return h('div', { key: l.key, className: 'sct-annTile' + (l.on ? (major ? ' sct-annCrit' : ' sct-annOn') : '') },
+                h('span', { className: 'sct-annKey' }, String(l.label || l.key || '').toUpperCase() + (l.unverified ? '*' : '')),
+                h('span', { className: 'sct-annState' }, l.on ? enumText(l.state, t) : t('lights.ok')),
+              );
+            }),
           ) : h('div', { className: 'sct-muted' }, t('empty')),
           lights.length ? h('div', { className: 'sct-note' }, t('lights.note')) : null,
         ),
-      ) : h('div', { className: 'sct-stack' },
-        // Dotted toggle rows for Power & IFCS
-        h('div', { className: 'sct-mfdBlock' },
-          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.powerGroup')),
-          power.length ? power.map((p) => h(MfdToggleRow, {
-            key: p.key, label: t('power.' + p.key), on: p.on, sub: p.on ? t('on') : t('off'),
-          })) : h('div', { className: 'sct-muted' }, t('empty')),
+      ) : h('div', { className: 'sct-systemPower' },
+        h(MfdPanel, { title: t('mfd.powerGroup'), tone: 'emerald', className: 'sct-powerPanel' },
+          power.length ? h('div', { className: 'sct-powerMatrix', role: 'list' },
+            power.map((p) => h('div', { key: p.key, role: 'listitem', className: 'sct-powerTile' + (p.on ? ' sct-powerTileOn' : '') },
+              h('span', { className: 'sct-powerDot' + (p.on ? ' sct-powerDotOn' : ''), 'aria-hidden': true }),
+              h('span', { className: 'sct-powerName' }, t('power.' + p.key)),
+              h('span', { className: 'sct-powerState' }, p.on ? t('on') : t('off')),
+            )),
+          ) : h('div', { className: 'sct-muted' }, t('empty')),
         ),
-        ifcs.length ? h('div', { className: 'sct-mfdBlock' },
-          h('div', { className: 'sct-blockTitle' }, '▸ ' + t('mfd.ifcsGroup')),
-          ifcs.map((i) => h(MfdToggleRow, {
-            key: i.key, label: t('ifcs.' + i.key), on: i.active, standby: !i.active && i.enabled,
-            sub: i.active ? t('ifcs.active') : i.enabled ? t('ifcs.standby') : t('off'),
-          })),
+        ifcs.length ? h(MfdPanel, { title: t('mfd.ifcsGroup'), tone: 'amber', className: 'sct-ifcsPanel' },
+          h('div', { className: 'sct-ifcsList' },
+            ifcs.map((i) => h(MfdToggleRow, {
+              key: i.key, label: t('ifcs.' + i.key), on: i.active, standby: !i.active && i.enabled,
+              sub: i.active ? t('ifcs.active') : i.enabled ? t('ifcs.standby') : t('off'),
+            })),
+          ),
         ) : null,
       ),
     );
   }
+
+  // ---------------- Weapons ----------------
 
   function WeaponsPage(props) {
     const { t, snapshot } = props;
@@ -844,23 +1210,19 @@ function createClient(React, DICT) {
     if (!w.present) return h('div', { className: 'sct-empty' }, t('weapons.noWeapons'));
     const presetText = w.presetName || (w.presetIndex != null ? '#' + w.presetIndex : DASH);
     return h('div', { className: 'sct-stack' },
-      h('div', { className: 'sct-wpnHead' },
-        h('div', { className: 'sct-wpnHeadLeft' },
-          h('span', { className: 'sct-label' }, t('weapons.preset')),
-          h('div', { className: 'sct-idName' }, presetText),
-          h(WeaponPipsSvg, { weapons: w.weapons }),
-        ),
-        // Stacked right-aligned DECOY / NOISE readouts
-        h('div', { className: 'sct-cmStack' },
-          h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmNum' }, w.decoy != null ? String(w.decoy) : DASH), h('span', { className: 'sct-cmLbl' }, t('weapons.decoy'))),
-          h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmNum' }, w.noise != null ? String(w.noise) : DASH), h('span', { className: 'sct-cmLbl' }, t('weapons.noise'))),
+      h(MfdPanel, { title: t('weapons.preset'), tone: 'amber', className: 'sct-wpnHero' },
+        h('div', { className: 'sct-wpnHead' },
+          h('div', { className: 'sct-wpnHeadLeft' },
+            h('div', { className: 'sct-wpnPreset' }, presetText),
+            h(WeaponPipsSvg, { weapons: w.weapons }),
+          ),
+          h('div', { className: 'sct-cmStack' },
+            h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmLbl' }, t('weapons.decoy')), h('span', { className: 'sct-cmNum' }, w.decoy != null ? String(w.decoy) : DASH)),
+            h('div', { className: 'sct-cmRow' }, h('span', { className: 'sct-cmLbl' }, t('weapons.noise')), h('span', { className: 'sct-cmNum' }, w.noise != null ? String(w.noise) : DASH)),
+          ),
         ),
       ),
-      h('div', { className: 'sct-mfdBlock' },
-        h('div', { className: 'sct-blockHead' },
-          h('span', { className: 'sct-blockTitle' }, '▸ ' + t('weapons.title')),
-          h('span', { className: 'sct-sub' }, t('weapons.readOnly')),
-        ),
+      h(MfdPanel, { title: t('weapons.title'), tone: 'emerald', className: 'sct-wpnPanel', aside: h('span', { className: 'sct-sub' }, t('weapons.readOnly')) },
         w.weapons.length ? w.weapons.map((item) =>
           h('div', { key: item.key, className: 'sct-row' },
             h('div', { className: 'sct-rowLeft' },
@@ -868,7 +1230,7 @@ function createClient(React, DICT) {
               h('span', { className: 'sct-rowLabel sct-wpnName' }, item.name || DASH),
               item.containedInPreset ? h('span', { className: 'sct-tag sct-tagAccent' }, t('weapons.inPreset')) : null,
             ),
-            h('div', { className: 'sct-rowRight' },
+            h('div', { className: 'sct-wpnBadges' },
               h('span', { className: 'sct-ind' + (item.isPowered ? ' sct-indOn' : '') }, item.isPowered ? t('weapons.powered') : t('weapons.unpowered')),
               h('span', { className: 'sct-ind' + (item.readyToFire ? ' sct-indActive' : '') }, item.readyToFire ? t('weapons.ready') : t('weapons.notReady')),
             ),
@@ -878,48 +1240,107 @@ function createClient(React, DICT) {
     );
   }
 
+  // ---------------- Pilot ----------------
+
+  function VitalRing(props) {
+    const r = clampRatio(props.ratio);
+    if (r == null) return null;
+    const radius = 42;
+    const c = 2 * Math.PI * radius;
+    return h('div', { className: 'sct-vital' },
+      h('div', { className: 'sct-ringWrap' },
+        h('svg', { className: 'sct-ringSvg', viewBox: '0 0 112 112', role: 'img', 'aria-label': props.label + ' ' + props.text },
+          h('circle', { cx: 56, cy: 56, r: radius, className: 'sct-ringTrack' }),
+          r > 0 ? h('circle', {
+            cx: 56, cy: 56, r: radius,
+            className: 'sct-ringFill' + (props.tone ? ' sct-tone-' + props.tone : ''),
+            strokeDasharray: (r * c).toFixed(2) + ' ' + c.toFixed(2),
+            transform: 'rotate(-90 56 56)',
+          }) : null,
+        ),
+        h('div', { className: 'sct-ringCenter', 'aria-hidden': true }, h('span', { className: 'sct-ringValue' }, props.text)),
+      ),
+      h('div', { className: 'sct-ringLabel' }, props.label, props.unverified ? h('span', { className: 'sct-tag sct-tagUnv' }, props.unverified) : null),
+      props.sub ? h('span', { className: 'sct-ringSub' }, props.sub) : null,
+    );
+  }
+
   function PilotPage(props) {
-    const { t, snapshot } = props;
+    const { t, snapshot, live } = props;
     const p = snapshot?.pilot;
     if (!p) return h('div', { className: 'sct-empty' }, t('pilot.noPilot'));
     const place = pilotPlaceOf(p);
+    function cardValue(v, digits, unit) { return isNum(v) ? num(v, digits) + unit : DASH; }
+    const vitals = [];
+    if (p.health && isNum(p.health.current) && isNum(p.health.max) && p.health.max > 0) {
+      vitals.push({ key: 'health', ratio: p.health.current / p.health.max, text: pct(p.health.current, 0), tone: p.health.current < 30 ? 'warn' : '' });
+    }
+    if (p.oxygen && isNum(p.oxygen.current)) vitals.push({ key: 'oxygen', ratio: p.oxygen.current, text: pct(p.oxygen.current * 100, 0), unverified: true });
+    if (p.hunger && isNum(p.hunger.current)) vitals.push({ key: 'hunger', ratio: p.hunger.current / 100, text: pct(p.hunger.current, 0), sub: true });
+    if (p.thirst && isNum(p.thirst.current)) vitals.push({ key: 'thirst', ratio: p.thirst.current / 100, text: pct(p.thirst.current, 0), sub: true });
+    const pulse = pulseWaveOf(p.heartRateBpm, 600, 64);
+    const bpmText = pulse.valid ? num(p.heartRateBpm, 0) + ' BPM' : DASH;
+    const env = [
+      { key: 'gravity', label: t('pilot.gravity'), value: cardValue(p.gravityG, 2, ' g') },
+      { key: 'pressure', label: t('pilot.pressure'), value: cardValue(p.pressureAtm, 2, ''), sub: t('pilot.pressureNote') },
+      { key: 'externalTemperature', label: t('pilot.externalTemperature'), value: cardValue(p.environment?.externalTemperatureC, 1, ' °C') },
+      { key: 'bodyTemperature', label: t('pilot.bodyTemperature'), value: cardValue(p.bodyTemperatureC, 1, ' °C'), unverified: true },
+    ];
     return h('div', { className: 'sct-stack' },
-      place.length ? h('div', { className: 'sct-indStrip' },
+      place.length ? h('div', { className: 'sct-indStrip sct-crewStrip' },
         p.locomotion && p.locomotion !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indOn' }, enumText(p.locomotion, t)) : null,
         p.crewRole && p.crewRole !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indOn' }, enumText(p.crewRole, t)) : null,
         p.operatorMode && p.operatorMode !== 'UNSPECIFIED' ? h('span', { className: 'sct-ind sct-indActive' }, t('pilot.operatorMode') + ': ' + enumText(p.operatorMode, t)) : null,
         p.seatName ? h('span', { className: 'sct-ind' }, p.seatName) : null,
       ) : null,
-      h('div', { className: 'sct-mfdBlock' },
-        h('div', { className: 'sct-blockTitle' }, '▸ ' + t('pilot.title')),
-        pilotCardsOf(snapshot).map((c) => h(MfdDataRow, {
-          key: c.key,
-          label: t('pilot.' + c.key),
-          value: c.value,
-          ratio: c.ratio,
-          tone: c.tone,
-          sub: c.subKey ? t('pilot.' + c.subKey) : null,
-          unverified: c.unverified ? t('unverified') : null,
-        })),
+      h('div', { className: 'sct-pilotBoard' },
+        h(MfdPanel, { title: t('mfd.vitals'), tone: 'emerald', className: 'sct-vitalsPanel' },
+          vitals.length ? h('div', { className: 'sct-vitalsRings' },
+            vitals.map((v) => h(VitalRing, {
+              key: v.key, label: t('pilot.' + v.key), text: v.text, ratio: v.ratio, tone: v.tone,
+              unverified: v.unverified ? t('unverified') : null, sub: v.sub ? t('pilot.higherIsBetter') : null,
+            })),
+          ) : h('div', { className: 'sct-muted' }, t('empty')),
+          h('div', { className: 'sct-pulseBlock' },
+            h('div', { className: 'sct-pulseHead' },
+              h('span', { className: 'sct-label' }, t('pilot.heartRate')),
+              h('span', { className: 'sct-pulseBpm' }, bpmText),
+            ),
+            pulse.valid ? h('svg', { className: 'sct-pulseSvg', viewBox: '0 0 600 64', preserveAspectRatio: 'none', role: 'img', 'aria-label': t('pilot.heartRate') + ' ' + bpmText },
+              h('g', {
+                className: 'sct-pulseGroup' + (live ? ' sct-pulseLive' : ''),
+                style: { '--sct-pulse-shift': (-pulse.cycleWidth) + 'px', '--sct-pulse-period': pulse.periodMs + 'ms' },
+              }, h('path', { d: pulse.path, className: 'sct-pulsePath' })),
+            ) : null,
+            h('div', { className: 'sct-pulseNote' }, t('pilot.waveNote')),
+          ),
+        ),
+        h(MfdPanel, { title: t('mfd.environment'), tone: 'cyan', className: 'sct-envPanel' },
+          h('div', { className: 'sct-envGrid' },
+            env.map((c) => h('div', { key: c.key, className: 'sct-envCard' },
+              h('div', { className: 'sct-envLabel' }, c.label, c.unverified ? h('span', { className: 'sct-tag sct-tagUnv' }, t('unverified')) : null),
+              h('span', { className: 'sct-envValue' }, c.value),
+              c.sub ? h('span', { className: 'sct-envSub' }, c.sub) : null,
+            )),
+          ),
+        ),
       ),
     );
   }
+
+  // ---------------- Trends ----------------
 
   function TrendsPage(props) {
     const { t, points, minutes, historyError } = props;
     const cards = trendCards(points);
     const unitOf = (k) => t('trend.unit.' + k);
-    return h('div', { className: 'sct-stack' },
-      h('div', { className: 'sct-blockHead' },
-        h('span', { className: 'sct-blockTitle' }, '▸ ' + t('trend.title', { minutes })),
-        historyError ? h('span', { className: 'sct-note' }, t('trend.error')) : null,
-      ),
-      h('div', { className: 'sct-trends' }, cards.map((c) => h('div', { key: c.key, className: 'sct-mfdBlock sct-trend' },
-        h('div', { className: 'sct-blockHead' },
+    return h(MfdPanel, { title: t('trend.title', { minutes }), tone: 'emerald', className: 'sct-trendPanel', aside: historyError ? h('span', { className: 'sct-sub' }, t('trend.error')) : null },
+      h('div', { className: 'sct-trends' }, cards.map((c) => h('div', { key: c.key, className: 'sct-trendCard' },
+        h('div', { className: 'sct-trendHead' },
           h('span', { className: 'sct-label' }, t('trend.' + c.key)),
-          h('span', { className: 'sct-sub' }, c.samples >= 2 ? c.fmt(c.min) + ' – ' + c.fmt(c.max) + ' ' + unitOf(c.key) : ''),
+          h('span', { className: 'sct-trendRange' }, c.samples >= 2 ? c.fmt(c.min) + ' – ' + c.fmt(c.max) + ' ' + unitOf(c.key) : ''),
         ),
-        c.samples >= 2 ? h('svg', { viewBox: '0 0 260 46', preserveAspectRatio: 'none', className: 'sct-spark', role: 'img', 'aria-label': t('trend.' + c.key) },
+        c.samples >= 2 ? h('svg', { viewBox: '0 0 260 46', preserveAspectRatio: 'none', className: 'sct-trendSpark', role: 'img', 'aria-label': t('trend.' + c.key) },
           h('line', { x1: 0, y1: 12, x2: 260, y2: 12, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
           h('line', { x1: 0, y1: 23, x2: 260, y2: 23, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
           h('line', { x1: 0, y1: 34, x2: 260, y2: 34, stroke: 'currentColor', strokeOpacity: 0.14, strokeDasharray: '2 4', vectorEffect: 'non-scaling-stroke' }),
@@ -929,11 +1350,13 @@ function createClient(React, DICT) {
     );
   }
 
+  // ---------------- Debug / Config ----------------
+
   function GameDebugSection(props) {
     const { t, snapshot, debugEnabled, onToggleDebug } = props;
     const g = gameViewOf(snapshot);
     const d = g.debug;
-    return h('details', { className: 'sct-mfdBlock sct-details' },
+    return h('details', { className: 'sct-panel sct-details' },
       h('summary', null, t('debug.summary')),
       h('div', { className: 'sct-detailBody' },
         h('div', { className: 'sct-debugBar' },
@@ -941,14 +1364,14 @@ function createClient(React, DICT) {
         ),
         !debugEnabled ? h('div', { className: 'sct-note' }, t('debug.disabledHint')) : h('div', { className: 'sct-stack' },
           h('div', { className: 'sct-debugGroup' },
-            h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.session')),
+            h('div', { className: 'sct-debugTitle' }, t('debug.session')),
             h(MfdDataRow, { label: t('debug.state'), value: enumText(g.state, t) }),
             h(MfdDataRow, { label: t('debug.gameMode'), value: g.gameMode ?? DASH }),
             h(MfdDataRow, { label: t('debug.pauseMenu'), value: g.menuOpen === true ? t('debug.menuOpen') : g.menuOpen === false ? t('debug.menuClosed') : DASH }),
           ),
           !d ? h('div', { className: 'sct-note' }, t('debug.noGameDebug')) : h('div', { className: 'sct-stack' },
             h('div', { className: 'sct-debugGroup' },
-              h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.clientPerf')),
+              h('div', { className: 'sct-debugTitle' }, t('debug.clientPerf')),
               h(MfdDataRow, { label: t('debug.clientFps'), value: d.fps }),
               h(MfdDataRow, { label: t('debug.frameTime'), value: d.frameTimeMs }),
               h(MfdDataRow, { label: t('debug.threads'), value: d.mainThreadMs + ' / ' + d.renderThreadMs }),
@@ -956,7 +1379,7 @@ function createClient(React, DICT) {
               h(MfdDataRow, { label: t('debug.vram'), value: d.vram, ratio: d.vramRatio }),
             ),
             h('div', { className: 'sct-debugGroup' },
-              h('div', { className: 'sct-blockTitle' }, '▸ ' + t('debug.serverPerf')),
+              h('div', { className: 'sct-debugTitle' }, t('debug.serverPerf')),
               h(MfdDataRow, { label: t('debug.server'), value: d.serverFps }),
               h(MfdDataRow, { label: t('debug.serverRange'), value: d.serverFrameRange }),
               h(MfdDataRow, { label: t('debug.serverHitch'), value: d.serverHitch }),
@@ -1069,8 +1492,8 @@ function createClient(React, DICT) {
       finally { setSaving(false); }
     };
 
-    const credentialPanel = h('form', { className: 'sct-mfdBlock sct-cred', onSubmit: submit, autoComplete: 'off' },
-      h('div', { className: 'sct-blockTitle' }, '▸ ' + t('credential.title')),
+    const credentialPanel = h('form', { className: 'sct-panel sct-cred', onSubmit: submit, autoComplete: 'off' },
+      h('div', { className: 'sct-panelHead' }, h('h2', { className: 'sct-panelTitle' }, t('credential.title'))),
       h('div', { className: 'sct-credState' },
         h('span', { className: 'sct-label' }, t('credential.current') + ' '),
         h('strong', null, t(passphraseSourceKey(pinfo))),
@@ -1092,7 +1515,7 @@ function createClient(React, DICT) {
       if (page === 'config') {
         return h('div', { className: 'sct-stack' },
           credentialPanel,
-          h('details', { className: 'sct-mfdBlock sct-details' }, h('summary', null, t('details')),
+          h('details', { className: 'sct-panel sct-details' }, h('summary', null, t('details')),
             h('div', { className: 'sct-detailBody' }, status ? statusRowsOf(status).map((row) => h(MfdDataRow, { key: row.labelKey, label: t('details.' + row.labelKey), value: row.isKey ? t('details.' + row.value) : row.value })) : h('div', { className: 'sct-muted' }, t('empty'))),
           ),
           h(GameDebugSection, { t, snapshot, debugEnabled, onToggleDebug: toggleDebug }),
@@ -1102,10 +1525,10 @@ function createClient(React, DICT) {
       if (!data && error) return h('div', { className: 'sct-empty' }, t('status.error'));
       if (data && !status && error) return h('div', { className: 'sct-empty' }, t('status.error'));
       if (!snapshot && live && page !== 'trends') return h('div', { className: 'sct-empty' }, t('empty'));
-      if (page === 'flight') return h(FlightPage, { t, snapshot });
+      if (page === 'flight') return h(FlightPage, { t, snapshot, points });
       if (page === 'systems') return h(SystemsPage, { t, snapshot, sysTab, onSysTab: setSysTab });
       if (page === 'weapons') return h(WeaponsPage, { t, snapshot });
-      if (page === 'pilot') return h(PilotPage, { t, snapshot });
+      if (page === 'pilot') return h(PilotPage, { t, snapshot, live });
       return h(TrendsPage, { t, points, minutes: data?.status?.historyMinutes ?? 15, historyError });
     })();
 
@@ -1131,17 +1554,16 @@ function createClient(React, DICT) {
       ) : null,
       data ? h(AlertBanner, { t, alerts }) : null,
 
-      // Unified MFD Screen Frame
       h('div', { className: 'sct-mfdFrame' },
         h('div', { className: 'sct-mfdScroll sct-mfdScreen' + (page !== 'config' && data && !live ? ' sct-dimmed' : '') },
           pageContent,
           h('footer', { className: 'sct-footer' }, h('div', null, t('footer')), h('div', { className: 'sct-footerNote' }, t('footerNote'))),
         ),
-        // Flush bottom MFD navigation bar: [ < ] [ SOLID INVERTED TITLE ] [ > ]
         h('nav', { className: 'sct-mfdNav', 'aria-label': t('title') },
           h('button', { type: 'button', className: 'sct-navArrow', onClick: goPrev, 'aria-label': t('mfd.prev') }, h(ChevronSvg, { dir: 'left' })),
           h('div', { className: 'sct-mfdTitleBar' },
             h('span', { className: 'sct-mfdTitleText' }, t('mfd.' + page)),
+            h('span', { className: 'sct-mfdSteps', 'aria-hidden': true }, MFD_PAGES.map((k, i) => h('span', { key: k, className: 'sct-mfdStep' + (i === pageIndex ? ' sct-mfdStepOn' : '') }))),
             h('span', { className: 'sct-mfdTitleCount' }, t('mfd.pageCounter', { n: pageIndex + 1, total: MFD_PAGES.length })),
           ),
           h('button', { type: 'button', className: 'sct-navArrow', onClick: goNext, 'aria-label': t('mfd.next') }, h(ChevronSvg, { dir: 'right' })),

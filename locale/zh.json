@@ -283,5 +283,13 @@
   "credential.err.method-not-allowed": "不支持的请求方法。",
   "credential.err.not-found": "接口不存在。",
   "credential.err.internal": "插件内部错误。",
-  "credential.err.cross-origin": "已拒绝：请求不是来自本机 DSH 页面。"
+  "credential.err.cross-origin": "已拒绝：请求不是来自本机 DSH 页面。",
+  "mfd.shipInfo": "舰船信息",
+  "mfd.flightDeck": "飞行仪表",
+  "mfd.gLoad": "过载",
+  "mfd.reserves": "舰船燃料",
+  "mfd.boostTitle": "加力",
+  "mfd.vitals": "生命体征",
+  "mfd.environment": "环境",
+  "pilot.waveNote": "示意波形，非心电数据"
 }
