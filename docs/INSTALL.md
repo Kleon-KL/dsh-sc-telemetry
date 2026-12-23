@@ -7,7 +7,7 @@
 - Star Citizen（支持并已开启 Game Telemetry 的版本），已运行并进入游戏世界（非菜单界面）。
 - 游戏设置里开启 Game Telemetry，并取得当前口令。菜单路径：Options → Comms, FOIP, VR & Head Tracking → Game Telemetry。**不要把口令写进插件配置、仓库文件或日志。**
 - 本机 2942 端口由 `StarCitizen.exe` 监听在回环地址（只读排查：`Get-NetTCPConnection -LocalPort 2942 -State Listen`）。**不要设置 `GRPC_CLIENT_SERVER_EXTERNAL`**（它会把遥测暴露到局域网且没有口令保护）。
-- DSH 0.3.0-rc.4 或兼容版本（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`）。
+- DSH 0.3.0-rc.4 或更新的兼容版本（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4`；已对 0.3.0-rc.5 做过兼容性检查）。
 - Node.js >= 20。
 
 ## 2. 获取插件与依赖

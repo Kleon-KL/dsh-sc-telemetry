@@ -125,7 +125,7 @@ export function normalizeFrame(frame, opts = {}) {
       for (const k of ['pwr', 'wpn', 'thr', 'shld', 'cool', 'qdrv', 'radr', 'prox', 'hit', 'misl']) {
         annunciators[k] = typeof an[k] === 'string' ? an[k] : 'UNSPECIFIED';
       }
-      for (const k of ['pwr', 'cool', 'misl']) if (annunciators[k]) unverified.push(k + 'Light');
+      for (const k of ['pwr', 'cool', 'misl']) if (enumVal(annunciators[k])) unverified.push(k + 'Light');
     }
     let ifcs = null;
     if (fset) {

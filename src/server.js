@@ -14,10 +14,34 @@ function json(res, status, body, extraHeaders) {
   res.end(text);
 }
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function parseLoopbackHost(rawHost, protocol = 'http:') {
+  if (typeof rawHost !== 'string') return null;
+  const trimmed = rawHost.trim();
+  if (!trimmed || /[\s/@?#\\]/.test(trimmed)) return null;
+  try {
+    const u = new URL(protocol + '//' + trimmed);
+    if (u.username || u.password || u.pathname !== '/' || u.search || u.hash) return null;
+    return LOOPBACK_HOSTS.has(u.hostname) ? u : null;
+  } catch { return null; }
+}
+
 function sameOrigin(req) {
-  const origin = req.headers?.origin;
-  if (!origin) return true;
-  try { const o = new URL(origin); return o.host === req.headers?.host; } catch { return false; }
+  const rawHost = req.headers?.host;
+  const rawOrigin = req.headers?.origin;
+  if (rawOrigin !== undefined) {
+    if (typeof rawOrigin !== 'string' || typeof rawHost !== 'string') return false;
+    let o;
+    try { o = new URL(rawOrigin); } catch { return false; }
+    if (o.protocol !== 'http:' && o.protocol !== 'https:') return false;
+    if (o.username || o.password || o.pathname !== '/' || o.search || o.hash) return false;
+    if (!LOOPBACK_HOSTS.has(o.hostname)) return false;
+    const h = parseLoopbackHost(rawHost, o.protocol);
+    return !!h && o.host === h.host;
+  }
+  if (rawHost !== undefined) return !!parseLoopbackHost(rawHost);
+  return true;
 }
 
 /** Read a small JSON body. Destroys oversized streams and returns a structured result. */
@@ -60,8 +84,8 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
       const url = new URL(req.url ?? '/', 'http://dsh.local');
       const path = localPath(url);
       const method = String(req.method ?? 'GET').toUpperCase();
-      // Same-origin guard for browser callers; non-browser local callers without Origin are allowed.
-      if (!sameOrigin(req)) return json(res, 403, { ok: false, code: 'cross-origin', error: 'cross-origin requests are not allowed' });
+      // Same-origin and loopback-host guard against CSRF and DNS rebinding.
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, code: 'cross-origin', error: 'cross-origin or non-loopback requests are not allowed' });
 
       if (path === API_PREFIX + '/credential') {
         if (method !== 'POST') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'POST only' }, { allow: 'POST' });

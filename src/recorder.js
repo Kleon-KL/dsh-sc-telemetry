@@ -138,7 +138,7 @@ export class Recorder {
 
   /** Resolve a caller-supplied recording id strictly inside recordingsDir. */
   resolveId(id) {
-    if (typeof id !== 'string' || !/^[a-z0-9_\-\u4e00-\u9fff]+$/i.test(id) || id.includes('..')) return null;
+    if (typeof id !== 'string' || !id.startsWith('sc-') || !/^sc-[a-z0-9_\-\u4e00-\u9fff]+$/i.test(id) || id.includes('..')) return null;
     const file = join(this.dir, id + RECORD_EXT);
     return isInside(this.dir, file) ? file : null;
   }
@@ -204,11 +204,25 @@ function streamRecordLines(target, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYT
     let gunzipError = false;
     let limitExceeded = false;
     let remainder = '';
+    const decoder = new TextDecoder('utf-8', { fatal: false });
     const src = createReadStream(target);
     const gz = createGunzip();
+    const drainLines = () => {
+      let nl;
+      while ((nl = remainder.indexOf('\n')) !== -1) {
+        const line = remainder.slice(0, nl);
+        remainder = remainder.slice(nl + 1);
+        onLine?.(line);
+      }
+    };
     const finish = (ok) => {
       if (settled) return;
       settled = true;
+      const tail = decoder.decode();
+      if (tail) {
+        remainder += tail;
+        drainLines();
+      }
       if (remainder) { try { onLine?.(remainder); } catch { /* ignore */ } remainder = ''; }
       resolve_({ ok, gunzipError, limitExceeded, totalBytes });
     };
@@ -221,13 +235,8 @@ function streamRecordLines(target, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYT
         finish(true);
         return;
       }
-      remainder += chunk.toString('utf8');
-      let nl;
-      while ((nl = remainder.indexOf('\n')) !== -1) {
-        const line = remainder.slice(0, nl);
-        remainder = remainder.slice(nl + 1);
-        onLine?.(line);
-      }
+      remainder += decoder.decode(chunk, { stream: true });
+      drainLines();
     };
     gz.on('data', handleChunk);
     gz.on('end', () => finish(true));

@@ -12,11 +12,14 @@ export class DecodeError extends Error {
   constructor(message) { super(message); this.name = 'DecodeError'; }
 }
 
+const MAX_FIELD_NUMBER = 0x1fffffffn; // Protobuf max valid field number: (1 << 29) - 1 = 536870911
+
 function readVarint(buf, pos) {
   let result = 0n, shift = 0n, i = pos;
   for (;;) {
     if (i >= buf.length) throw new DecodeError('truncated varint');
     const b = buf[i++];
+    if (shift === 63n && b > 1) throw new DecodeError('varint overflow');
     if (shift > 63n) throw new DecodeError('varint too long');
     result |= BigInt(b & 0x7f) << shift;
     if ((b & 0x80) === 0) return [result, i];
@@ -30,8 +33,9 @@ export function* iterFields(buf) {
   while (i < buf.length) {
     let tag;
     [tag, i] = readVarint(buf, i);
-    const field = Number(tag >> 3n), wt = Number(tag & 7n);
-    if (field === 0) throw new DecodeError('invalid field number 0');
+    const fieldBig = tag >> 3n;
+    if (fieldBig < 1n || fieldBig > MAX_FIELD_NUMBER) throw new DecodeError('invalid field number ' + fieldBig);
+    const field = Number(fieldBig), wt = Number(tag & 7n);
     if (wt === 0) { let v; [v, i] = readVarint(buf, i); yield [field, wt, v]; }
     else if (wt === 1) { if (i + 8 > buf.length) throw new DecodeError('truncated fixed64'); yield [field, wt, buf.subarray(i, i + 8)]; i += 8; }
     else if (wt === 2) { let len; [len, i] = readVarint(buf, i); const n = Number(len); if (!Number.isSafeInteger(n) || n < 0 || i + n > buf.length) throw new DecodeError('truncated length-delimited field'); yield [field, wt, buf.subarray(i, i + n)]; i += n; }

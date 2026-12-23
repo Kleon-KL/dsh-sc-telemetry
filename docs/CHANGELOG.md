@@ -2,8 +2,41 @@
 
 记录 `dsh-sc-telemetry` 的功能、修复与文档变更。条目中提到的 `test/` 与 `scripts/audit-boundaries.mjs` 只在开发环境中使用，不随本仓库发布。
 
+- **v0.2.1**：包含下方第七轮的全部改动。
 - **v0.2.0**：包含下方「文档事实更新」与第四、五、六轮的全部改动。
 - **v0.1.0**：包含第三轮及更早的改动。
+
+## 2026-12-23（第七轮：6 项安全/解析缺陷修复 + DSH `v0.3.0-rc.5` RC 兼容性审查）
+
+### 缺陷修复
+- **【安全】DNS 重绑定绕过防护**（`src/server.js`、`scripts/audit-boundaries.mjs`）：新增 `LOOPBACK_HOSTS`（`localhost` / `127.0.0.1` / `[::1]`）与 `parseLoopbackHost()`，`sameOrigin()` 除比对 `Origin` 与 `Host` 一致外，强制校验 `Host` 与 `Origin` 均为合法回环地址且协议仅限 `http:`/`https:`、不含 userinfo/path/search/hash；无 `Origin` 但带非回环 `Host` 的请求同样返回 `403`。`audit-boundaries.mjs` 新增回环白名单守卫回归检查。
+- **【状态合并】部分 Actor 帧误清舰船状态**（`src/service.js`）：`_onFrame` 中 `decoded.actor` 改为增量合并（当新帧 `locomotion === 'UNSPECIFIED'` 时保留既有 `vitals`/`environment` 与 `state` 字段，避免丢失 `seatName` 触发 `ownerKey` 误变）；离座清理守卫改为 `loco && loco !== 'UNSPECIFIED' && loco !== 'SEATED' && !decoded.vehicle`，防止仅含 `operatorMode` 的部分帧误清 `ship` 与活动告警。
+- **【编码】UTF-8 多字节字符跨 16KB 解压边界乱码**（`src/recorder.js`）：`streamRecordLines()` 由逐分片 `chunk.toString('utf8')` 改为流式 `TextDecoder('utf-8', { fatal: false })`（`decode(chunk, { stream: true })` 并在结束时冲刷尾字节），避免 `'舰'` 等多字节字符跨 16KB 分片边界时损坏为 `\uFFFD`。
+- **【解码校验】严格校验 10 字节 varint 与字段号上限**（`src/codec.js`）：`readVarint()` 在 `shift === 63n` 时拒绝 `b > 1`（合法 10 字节补码 `-1` 仍可解码），`iterFields()` 先用 `BigInt` 校验字段号处于 `[1, 0x1fffffff]`（即 `1` 至 `(1 << 29) - 1 = 536870911`），拒绝 `0`、`1 << 29`、`1 << 30` 等非法字段号。
+- **【数据标记】警告灯全为 `UNSPECIFIED` 时不再误标未验证**（`src/normalize.js`）：`for (const k of ['pwr', 'cool', 'misl'])` 改为仅在 `enumVal(annunciators[k])` 为真（非 `UNSPECIFIED`）时才加入 `unverified[]`。
+- **【路径一致性】录制 ID 强制 `sc-` 前缀**（`src/recorder.js`）：`resolveId()` 与 `list()` / `start()` 对齐，增加 `id.startsWith('sc-')` 与 `/^sc-[a-z0-9_\-\u4e00-\u9fff]+$/i` 校验，拦截 `'not-a-recording'`、`'SC-upper'`、`'sc-'` 等非法 ID。
+
+### DSH RC 兼容性检查与隔离集成测试（`dsh-v0.3.0-rc.5`）
+- 仅针对官方 RC 版本核查（`deepseek-ai/deepseek-harness` `dsh-v0.3.0-rc.4...dsh-v0.3.0-rc.5`，2026-12-23 发布，共 7 个提交）：变更仅涉及 `pwsh` 工具执行期允许省略 `description` 及前台命令超时转后台的 Web 卡片显示，**无任何** `cordis`、`tools`、`webServer`、`credentials`、`slots`、`locale`、`__ModuleLoader__` 或插件清单破坏性变更。
+- **本机 DSH `0.3.0-rc.5` 实机运行时隔离集成验证**（使用 DSH 安装目录自带的 Node **`v24.22.3`**，从 `app.asar` 只读提取真实 `@deepseek-ai/cordis`、`dsh-tools`、`dsh-host-webserver`、`dsh-credentials-local`、`semver` 至临时目录 + 进程内 mock gRPC；**未触碰用户 `~/.dsh`、未改运行中 DSH**）：
+  - DSH 内置 `Node v24.22.3` 下 `npm test` **57 / 57** 全过、`audit-boundaries.mjs` 输出 `AUDIT PASSED`。
+  - `semver.satisfies('0.3.0-rc.5', pkg.engines.dsh, { includePrerelease: true })` → `true`（`engines.dsh: "^0.3.0-rc.4"` 无需修改）。
+  - 延迟注入通过：插件先于 `webServer`、`credentials` 挂载，5 个工具通过真实 `ToolsService.register()` 校验。
+  - 真实 `dsh-host-webserver` 实测确认：传给 `kind: 'prefix'` handler 的 `req.url` 保留完整前缀 `/api/sc-telemetry/snapshot`；无鉴权提供方时宿主自身默认返回 `503 authentication unavailable`（运行中桌面端返回 `401 unauthorized`），即插件路由继承了 DSH 内建鉴权。
+  - 隔离放行宿主鉴权后实测：回环 `GET /snapshot` 与 `localhost` 同源 → `200`（无 CORS）；DNS 重绑定 `Host+Origin: evil.example:8080`、无 `Origin` 的 `Host: evil.example:8080`、`POST /credential` 伪造同源及 `localhost`/`127.0.0.1` 混搭 → 均 `403`；`POST /snapshot` → `405`；`GET /unknown` → `404`。
+  - 真实 `dsh-credentials-local` 写入隔离 `.credentials.yaml`、`credentials/reference-updated` 触发热重连至 `live`（`source: 'credentials:file'`），`?debug=1` 与 `/history` 正常，5 工具（含中文标签 `RC5测试` 录制/停止/列表/复盘）全部通过，响应/快照/日志均无口令或余额泄漏。
+  - `POST /credential { action: 'clear' }` 正确调用 `unset()` 并返回 `cleared: true, configured: false`；**观察到的细节**：随后立即请求 `GET /snapshot` 会触发 `service.ensureStarted()`，使状态从 `idle` 立即重新进入 `connecting`（进而因无口令回到 `unauthorized`），与 `LIMITATIONS.md` 既有行为一致。
+  - 只读核对 `app.asar` 内客户端包：`dsh-client-locale` 含 `register`/`bind`，`dsh-client-ui-sidebar` 使用 `ctx.slots.inject` 与 `sidebar.panellist`，`dsh-client-ui-layout` / `dsh-client-ui-sidebar` / `dsh-client-connection` 均保留 `__ModuleLoader__` 契约。
+- **仍未验证**：真实 Electron 桌面界面渲染/点击口令表单、以及真实 `StarCitizen.exe` 端到端冒烟（本机游戏 2942 端口未运行）。
+
+### 测试与验证
+- `test/service-host.test.mjs`（17 项）：补充 DNS 重绑定拒绝/回环放行矩阵与部分 `ActorFrame`（仅 `operatorMode`）保留舰船/告警/历史测试。
+- `test/host-entry.test.mjs`（6 项）：补充 `POST /credential` 伪造同源 `evil.example:8080` 返回 `403` 断言。
+- `test/recorder-client.test.mjs`（11 项）：新增 `'AA舰船测试'` 在字节偏移 `16383`（1+2 拆分）与 `32766`（2+1 拆分）跨 16KB 边界的流式解压测试，以及 `resolveId` 强制小写 `sc-` 前缀正反断言。
+- `test/codec-normalize.test.mjs`（15 项）：新增 10/11 字节 varint、字段号上限与警告灯 `UNSPECIFIED` 标记测试。
+- `npm test`：6 个测试文件 **57 / 57** 全过；`node scripts/audit-boundaries.mjs`：`AUDIT PASSED`；`node --check index.js; node --check client.js` 通过。
+
+---
 
 ## 2026-12-20（第六轮：全面审查后的 10 项 Bug 修复与 5 项测试/审计加固）
 

@@ -235,7 +235,23 @@ export class TelemetryService extends EventEmitter {
     if (!decoded.actor && !decoded.vehicle && !decoded.weapons && !decoded.game) return; // nothing allowlisted in this message
     const prev = this._merged ?? {};
     const next = { ...prev };
-    if (decoded.actor) next.actor = decoded.actor;
+    if (decoded.actor) {
+      const prevActor = prev.actor ?? {};
+      const nextActor = { ...prevActor, ...decoded.actor };
+      if (decoded.actor.state && prevActor.state && decoded.actor.state.locomotion === 'UNSPECIFIED') {
+        const ps = prevActor.state;
+        const ds = decoded.actor.state;
+        nextActor.state = {
+          ...ds,
+          locomotion: ps.locomotion ?? ds.locomotion,
+          crewRole: ds.crewRole !== 'UNSPECIFIED' ? ds.crewRole : (ps.crewRole ?? ds.crewRole),
+          seatName: ds.seatName || ps.seatName || '',
+          operatorMode: ds.operatorMode !== 'UNSPECIFIED' ? ds.operatorMode : (ps.operatorMode ?? ds.operatorMode),
+          uecBalance: ds.uecBalance || ps.uecBalance || 0,
+        };
+      }
+      next.actor = nextActor;
+    }
     if (decoded.vehicle) next.vehicle = decoded.vehicle;
     if (decoded.weapons) next.weapons = decoded.weapons;
     if (decoded.game) next.game = decoded.game;
@@ -246,7 +262,8 @@ export class TelemetryService extends EventEmitter {
       next.vehicle = undefined;
       next.weapons = undefined;
     }
-    if (decoded.actor?.state?.locomotion && decoded.actor.state.locomotion !== 'SEATED' && !decoded.vehicle) {
+    const loco = decoded.actor?.state?.locomotion;
+    if (loco && loco !== 'UNSPECIFIED' && loco !== 'SEATED' && !decoded.vehicle) {
       next.vehicle = undefined;
       next.weapons = undefined;
     }
