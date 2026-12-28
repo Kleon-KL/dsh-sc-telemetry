@@ -17,14 +17,15 @@ function pickPoint(snapshot, t) {
     hydrogenPct: fl?.hydrogenPct ?? null,
     quantumPct: fl?.quantumPct ?? null,
     hullPct: s?.hull != null ? s.hull * 100 : null,
-    healthPct: p?.health?.current ?? null,
+    healthPct: p?.health && Number.isFinite(p.health.current) && Number.isFinite(p.health.max) && p.health.max > 0 ? (p.health.current / p.health.max) * 100 : (p?.health?.current ?? null),
     heartRateBpm: p?.heartRateBpm ?? null,
   };
 }
 
 export class History {
   constructor({ minutes = DEFAULT_HISTORY_MINUTES } = {}) {
-    this.windowMs = Math.max(1, Math.round(minutes)) * 60 * 1000;
+    const mins = Number.isFinite(minutes) ? Math.max(1, Math.round(minutes)) : DEFAULT_HISTORY_MINUTES;
+    this.windowMs = mins * 60 * 1000;
     this.points = [];
     this.lastSampleAt = -Infinity;
   }
@@ -32,6 +33,12 @@ export class History {
   /** Append at most one sample per second of sample time; stale snapshots are never recorded. */
   push(snapshot, now, intervalMs = 1000) {
     if (!snapshot || snapshot.stale === true) return false;
+    if (now < this.lastSampleAt) {
+      // The wall clock stepped back (e.g. a time-sync correction). Without this, sampling would stall
+      // until the clock caught up again; drop samples from the abandoned "future" so times stay ordered.
+      this.points = this.points.filter((p) => p.t <= now);
+      this.lastSampleAt = -Infinity;
+    }
     if (now - this.lastSampleAt < intervalMs) return false;
     this.lastSampleAt = now;
     this.points.push(pickPoint(snapshot, now));
@@ -48,7 +55,7 @@ export class History {
 
   snapshot(now) { this.trim(now); return this.points.map((p) => ({ ...p })); }
 
-  /** Force a sample right now regardless of the 1 s interval (used by recorder tick). */
+  /** Force a sample right now regardless of the 1 s interval (used by the recorder tick). */
   lastIsRecent(now, intervalMs = 1000) { return now - this.lastSampleAt < intervalMs; }
   clear() { this.points = []; this.lastSampleAt = -Infinity; }
 }

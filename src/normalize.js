@@ -4,7 +4,9 @@
 export const SCHEMA = 1;
 export const STALE_AFTER_MS = 3000;
 export const SEAT_RAW = Symbol.for('dsh-sc-telemetry.seatRaw');
-const ABSENT_ALTITUDE = 1e30;
+const ABSENT_SENTINEL = 1e30;
+const ABSENT_ALTITUDE = ABSENT_SENTINEL;
+const MAX_DATE_MS = 8640000000000000;
 
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 const nonNeg = (v, max = Number.MAX_SAFE_INTEGER) => (finite(v) && v >= 0 && v <= max ? v : null);
@@ -30,10 +32,10 @@ function availability(a) {
   if (!a) return null;
   return { enabled: a.enabled === true, active: a.active === true };
 }
-function finOrNull(v) { return finite(v) ? v : null; }
+function finOrNull(v) { return finite(v) && Math.abs(v) < ABSENT_SENTINEL ? v : null; }
 
 /** @param {object} frame decoded by codec.decodeStreamResponse
- *  @param {{receivedAt?: number}} opts */
+ *  @param {{receivedAt?: number, ownerSeat?: string}} opts */
 export function normalizeFrame(frame, opts = {}) {
   const receivedAt = opts.receivedAt ?? Date.now();
   const raw = frame ?? {};
@@ -49,7 +51,7 @@ export function normalizeFrame(frame, opts = {}) {
     const en = a.environment ?? {};
     const oxygen = gaugeUnit(vi.oxygen);
     if (oxygen) unverified.push('oxygen');
-    const bodyTemperatureC = finite(vi.bodyTemperature?.current) ? vi.bodyTemperature.current : null;
+    const bodyTemperatureC = finOrNull(vi.bodyTemperature?.current);
     if (bodyTemperatureC != null) unverified.push('bodyTemperature');
     const intoxicationLevel = Number.isInteger(vi.intoxicationLevel) ? vi.intoxicationLevel : null;
     if (intoxicationLevel != null && intoxicationLevel > 0) unverified.push('intoxication');
@@ -98,14 +100,14 @@ export function normalizeFrame(frame, opts = {}) {
       if (quantumFuel != null) unverified.push('quantumFuel');
       const atmosphericDensity = nonNeg(ins.atmosphericDensity, 1e9);
       if (atmosphericDensity != null) unverified.push('atmosphericDensity');
-      const headingDeg = finite(ins.heading) && ins.heading >= -1e30 && ins.heading <= 1e30 ? ((ins.heading % 360) + 360) % 360 : null;
+      const headingDeg = finite(ins.heading) && Math.abs(ins.heading) < ABSENT_SENTINEL ? ((ins.heading % 360) + 360) % 360 : null;
       const boostRaw = ins.boost ?? null;
       flight = {
         speedMps: nonNeg(ins.speed, 1e6),
         hydrogenFuel, hydrogenPct: hydrogenFuel == null ? null : hydrogenFuel * 100,
         quantumFuel, quantumPct: quantumFuel == null ? null : quantumFuel * 100,
-        gCurrent: finite(ins.gMeter?.current) ? ins.gMeter.current : null,
-        gMax: finite(ins.gMeter?.max) ? ins.gMeter.max : null,
+        gCurrent: finOrNull(ins.gMeter?.current),
+        gMax: finOrNull(ins.gMeter?.max),
         boost: boostRaw ? {
           engaged: boostRaw.engaged === true,
           output: ratio(boostRaw.output),
@@ -208,7 +210,7 @@ export function normalizeFrame(frame, opts = {}) {
     const d = g.debug ?? null;
     let debug = null;
     if (d) {
-      const uniMs = Number.isSafeInteger(d.universeTimeUnixMs) && d.universeTimeUnixMs > 0 ? d.universeTimeUnixMs : null;
+      const uniMs = Number.isSafeInteger(d.universeTimeUnixMs) && d.universeTimeUnixMs > 0 && d.universeTimeUnixMs <= MAX_DATE_MS ? d.universeTimeUnixMs : null;
       debug = {
         fps: nonNeg(d.fps, 1e4),
         frameTimeMs: nonNeg(d.frameTimeMs, 1e6),
@@ -244,7 +246,7 @@ export function normalizeFrame(frame, opts = {}) {
 
   // Balance is account-linked: kept out of publicSnapshot, recordings, history and panels.
   const auec = Number.isSafeInteger(a?.state?.uecBalance) && a.state.uecBalance >= 0 ? a.state.uecBalance : null;
-  return {
+  const out = {
     schema: SCHEMA,
     asOf: new Date(receivedAt).toISOString(),
     stale: false,
@@ -255,6 +257,11 @@ export function normalizeFrame(frame, opts = {}) {
     account: auec == null ? null : { auec },
     unverified,
   };
+  // Seat the ship data still belongs to while the character data is missing (ownerKey only; never serialized).
+  if (!pilot && typeof opts.ownerSeat === 'string' && opts.ownerSeat) {
+    Object.defineProperty(out, SEAT_RAW, { value: opts.ownerSeat, enumerable: false, configurable: false });
+  }
+  return out;
 }
 
 /** Snapshot safe for recordings, panels and tools: no per-account balance and no debug/shard info. */
@@ -271,7 +278,9 @@ export function publicSnapshot(snapshot) {
 /** Identity used to detect a seat / ship instance change (uses raw seat entity id when available). */
 export function ownerKey(snapshot) {
   if (!snapshot?.ship) return null;
-  const rawSeat = snapshot.pilot?.[SEAT_RAW] ?? snapshot.pilot?.seatName ?? '';
+  const rawSeat = snapshot.pilot
+    ? (snapshot.pilot[SEAT_RAW] ?? snapshot.pilot.seatName ?? '')
+    : (snapshot[SEAT_RAW] ?? '');
   return (snapshot.ship.className ?? snapshot.ship.name ?? 'ship') + '|' + rawSeat;
 }
 

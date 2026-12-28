@@ -23,11 +23,11 @@ export function evaluateRules(snapshot, t) {
   const landed = ship?.landed === true;
   const lowAltEnter = radarAlt != null && radarAlt >= 0 && radarAlt < t.altitudeLowM && vs != null && vs < -0.5 && !landed && !isGearDown(gear);
   return {
-    fuelLow: { enter: fuelPct != null && fuelPct < t.fuelLowPct, clear: fuelPct == null || fuelPct >= t.fuelLowPct + 2, value: fuelPct == null ? null : Math.round(fuelPct * 10) / 10 },
-    shieldLow: { enter: shieldPct != null && shieldPct < t.shieldLowPct, clear: shieldPct == null || shieldPct >= t.shieldLowPct + 5, value: shieldPct == null ? null : Math.round(shieldPct * 10) / 10 },
+    fuelLow: { enter: fuelPct != null && fuelPct < t.fuelLowPct, clear: fuelPct == null || fuelPct >= Math.min(100, t.fuelLowPct + 2), value: fuelPct == null ? null : Math.round(fuelPct * 10) / 10 },
+    shieldLow: { enter: shieldPct != null && shieldPct < t.shieldLowPct, clear: shieldPct == null || shieldPct >= Math.min(100, t.shieldLowPct + 5), value: shieldPct == null ? null : Math.round(shieldPct * 10) / 10 },
     shieldHit: { enter: isWarning(hit), clear: hit == null || !isWarning(hit), value: hit },
     highG: { enter: g != null && g > t.highG, clear: g == null || g <= t.highG - 1, value: g == null ? null : Math.round(g * 100) / 100 },
-    lowAltitudeNoGear: { enter: lowAltEnter, clear: radarAlt == null || radarAlt >= t.altitudeLowM * 1.2 || vs == null || vs >= -0.1 || isGearDown(gear) || landed, value: radarAlt == null ? null : { radarAltitudeM: Math.round(radarAlt), verticalSpeedMps: vs == null ? null : Math.round(vs * 10) / 10 } },
+    lowAltitudeNoGear: { enter: lowAltEnter, clear: radarAlt == null || radarAlt < 0 || radarAlt >= t.altitudeLowM * 1.2 || vs == null || vs >= -0.1 || isGearDown(gear) || landed, value: radarAlt == null ? null : { radarAltitudeM: Math.round(radarAlt), verticalSpeedMps: vs == null ? null : Math.round(vs * 10) / 10 } },
   };
 }
 
@@ -62,7 +62,8 @@ export class AlertTracker {
       if (j.value !== null && j.value !== undefined) r.value = j.value;
       if (!r.active) {
         if (j.enter) {
-          if (r.pendingSince == null) r.pendingSince = now;
+          // pendingSince > now only after the wall clock stepped back: restart the debounce from now.
+          if (r.pendingSince == null || r.pendingSince > now) r.pendingSince = now;
           if (now - r.pendingSince >= this.holdMs) {
             r.active = true; r.since = now; r.pendingSince = null;
             transitions.push({ kind: 'activated', id, severity: SEVERITY[id], since: now, value: r.value });

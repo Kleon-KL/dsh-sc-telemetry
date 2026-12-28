@@ -36,7 +36,7 @@ export function headingText(deg) {
   return String(norm).padStart(3, '0') + '°';
 }
 export function distanceText(m) {
-  if (!isNum(m)) return DASH;
+  if (!isNum(m) || m < 0) return DASH;
   const a = Math.abs(m);
   if (a >= 1e9) return num(m / 1e9, 2) + ' Gm';
   if (a >= 1e6) return num(m / 1e6, 2) + ' Mm';
@@ -86,6 +86,29 @@ export function connectionOf(data) {
   return { code: map[st.state] ?? 'waiting', live: false, waiting: ['connecting', 'idle', 'waiting'].includes(st.state), canShow: hasSnapshot, ageMs: st.lastFrameAgeMs ?? null, fps: st.fps ?? null, reason: st.reason ?? null, state: st.state };
 }
 
+/** Host reasonCode values that have a `reason.<code>` dictionary entry. */
+export const REASON_CODES = ['missing', 'rejected', 'unimplemented', 'decode-failed', 'unavailable', 'stream-ended', 'open-failed', 'no-frames'];
+
+/** Dictionary key for the status label: an `unauthorized` state caused by no passphrase at all
+ *  reads "no passphrase" instead of "passphrase rejected"; the colors and actions stay the same. */
+export function statusLabelKey(code, status) {
+  if (code === 'unauthorized' && status?.reasonCode === 'missing') return 'status.noPassphrase';
+  return 'status.' + code;
+}
+
+/** Banner explanation for a status: a dictionary key + vars when the Host sent a known reasonCode,
+ *  otherwise the Host's own fallback text. `detail` is scrubbed technical text shown as-is. */
+export function reasonOf(status) {
+  if (!status) return null;
+  const detail = typeof status.reasonDetail === 'string' && status.reasonDetail ? status.reasonDetail : null;
+  if (typeof status.reasonCode === 'string' && REASON_CODES.includes(status.reasonCode)) {
+    const seconds = isNum(status.staleAfterMs) && status.staleAfterMs > 0 ? Math.round(status.staleAfterMs / 1000) : 3;
+    return { key: 'reason.' + status.reasonCode, vars: { seconds }, text: null, detail };
+  }
+  if (typeof status.reason === 'string' && status.reason) return { key: null, vars: null, text: status.reason, detail: null };
+  return null;
+}
+
 export function shipTitle(ship) {
   if (!ship) return { name: null, className: null, manufacturer: null };
   const name = typeof ship.name === 'string' && ship.name.trim() ? ship.name.split(String.fromCharCode(10)).map((s) => s.trim()).filter(Boolean).join(' / ') : null;
@@ -100,7 +123,7 @@ export function gaugesOf(snapshot) {
     { key: 'altitude', value: metres(f?.altitudeM), sub: null, ratio: null, tone: '' },
     { key: 'radarAltitude', value: metres(f?.radarAltitudeM), sub: null, ratio: null, tone: '' },
     { key: 'verticalSpeed', value: mps(f?.verticalSpeedMps, 1), sub: null, ratio: isNum(f?.verticalSpeedMps) ? clampRatio(f.verticalSpeedMps / 400 + 0.5) : null, tone: '' },
-    { key: 'g', value: num(f?.gCurrent, 2) + ' g', sub: null, subKey: isNum(f?.gMax) ? 'gPeak' : null, subVars: { v: num(f?.gMax, 2) }, ratio: isNum(f?.gCurrent) ? clampRatio(f.gCurrent / 10) : null, tone: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'warn' : '' },
+    { key: 'g', value: isNum(f?.gCurrent) ? num(f.gCurrent, 2) + ' g' : DASH, sub: null, subKey: isNum(f?.gMax) ? 'gPeak' : null, subVars: { v: num(f?.gMax, 2) }, ratio: isNum(f?.gCurrent) ? clampRatio(f.gCurrent / 10) : null, tone: isNum(f?.gCurrent) && f.gCurrent > 8 ? 'warn' : '' },
     { key: 'atmosphericDensity', value: isNum(f?.atmosphericDensity) ? num(f.atmosphericDensity, 4) + ' kg/m³' : DASH, sub: null, ratio: null, tone: '', unverified: true },
     { key: 'hydrogen', value: pct(f?.hydrogenPct, 1), sub: null, ratio: isNum(f?.hydrogenPct) ? clampRatio(f.hydrogenPct / 100) : null, tone: isNum(f?.hydrogenPct) && f.hydrogenPct < 15 ? 'warn' : '' },
     { key: 'quantum', value: pct(f?.quantumPct, 1), sub: null, ratio: isNum(f?.quantumPct) ? clampRatio(f.quantumPct / 100) : null, tone: '', unverified: true },
@@ -218,7 +241,11 @@ export function lightsOf(ship) {
 export function pilotCardsOf(snapshot) {
   const p = snapshot?.pilot; if (!p) return [];
   const cards = [];
-  if (p.health) cards.push({ key: 'health', value: num(p.health.current, 0) + ' / ' + num(p.health.max, 0), ratio: isNum(p.health.max) && p.health.max > 0 ? clampRatio(p.health.current / p.health.max) : null, tone: p.health.current < 30 ? 'warn' : '' });
+  if (p.health) {
+    const hr = isNum(p.health.max) && p.health.max > 0 ? clampRatio(p.health.current / p.health.max) : null;
+    const low = hr != null ? hr < 0.3 : p.health.current < 30;
+    cards.push({ key: 'health', value: num(p.health.current, 0) + ' / ' + num(p.health.max, 0), ratio: hr, tone: low ? 'warn' : '' });
+  }
   if (p.heartRateBpm != null) cards.push({ key: 'heartRate', value: num(p.heartRateBpm, 0) + ' bpm' });
   if (p.gravityG != null) cards.push({ key: 'gravity', value: num(p.gravityG, 2) + ' g' });
   if (p.pressureAtm != null) cards.push({ key: 'pressure', value: num(p.pressureAtm, 2), subKey: 'pressureNote' });
@@ -248,13 +275,15 @@ export function alertVars(a) {
 }
 
 export function sparkSeries(points, key, width = 260, height = 46, min = null, max = null) {
-  const rows = Array.isArray(points) ? points.filter((p) => p && isNum(p[key])) : [];
+  const rows = Array.isArray(points) ? points.filter((p) => p && isNum(p.t) && isNum(p[key])) : [];
   if (rows.length < 2) return { points: '', path: '', min: null, max: null, samples: rows.length };
   let lo = min ?? Infinity, hi = max ?? -Infinity;
   for (const p of rows) { if (p[key] < lo) lo = p[key]; if (p[key] > hi) hi = p[key]; }
-  if (!(hi > lo)) hi = lo + 1;
+  // A flat series is drawn as a flat line at the bottom; the reported min/max stay the true range
+  // (widening hi here used to show a parked ship as "0 – 1 km/h" and full shields as "100 – 101 %").
+  const vspan = hi > lo ? hi - lo : 1;
   const t0 = rows[0].t, t1 = rows[rows.length - 1].t, span = Math.max(1, t1 - t0);
-  const xy = rows.map((p) => [3 + ((p.t - t0) / span) * (width - 6), height - 4 - ((p[key] - lo) / (hi - lo)) * (height - 8)]);
+  const xy = rows.map((p) => [3 + ((p.t - t0) / span) * (width - 6), height - 4 - ((p[key] - lo) / vspan) * (height - 8)]);
   return { points: xy.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '), path: 'M' + xy.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'), min: lo, max: hi, samples: rows.length };
 }
 
@@ -292,7 +321,7 @@ export function passphraseProblem(value) {
   if (typeof value !== 'string' || !value.trim()) return 'empty';
   const v = value.trim();
   if (v.length > 1024) return 'too-long';
-  if (!/^[\x21-\x7E]+$/.test(v)) return 'bad-format';
+  if (!/^[\x20-\x7E]+$/.test(v)) return 'bad-format'; // printable ASCII; inner spaces allowed (edges trimmed)
   return null;
 }
 
@@ -367,7 +396,7 @@ export function statusRowsOf(status) {
   return [
     { labelKey: 'target', value: status.target ?? DASH },
     { labelKey: 'passphrase', value: status.hasPassphrase ? 'passphraseSet' : 'passphraseMissing', isKey: true },
-    { labelKey: 'recording', value: status.recording?.active ? 'recordingOn' : 'recordingOff', isKey: true },
+    { labelKey: 'recording', value: status.recording?.active ? 'recordingOn' : status.recording?.failed ? 'recordingFailed' : 'recordingOff', isKey: true },
     { labelKey: 'decodeErrors', value: String(status.decodeErrors ?? 0) },
   ];
 }

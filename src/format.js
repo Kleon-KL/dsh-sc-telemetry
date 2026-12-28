@@ -20,19 +20,41 @@ export const label = (v) => (v == null || v === 'UNSPECIFIED' ? DASH : (ENUM_ZH[
 const onOff = (b) => (b === true ? '开' : b === false ? '关' : DASH);
 const avail = (a) => (a ? (a.active ? '启用中' : a.enabled ? '已启用但未生效' : '关闭') : DASH);
 
+const STATE_ZH = { live: '实时', connecting: '连接中', idle: '尚未开始', waiting: '等待游戏', stale: '数据已过期', unauthorized: '口令被拒', incompatible: '接口不兼容' };
+const REASON_ZH = {
+  missing: () => '还没有配置遥测口令，游戏要求口令才能读取遥测。请在 Star Citizen 里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry，复制口令，在 SC 遥测面板里保存。',
+  rejected: () => '游戏拒绝了遥测口令。请在 Star Citizen 里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry，复制当前口令（可能已重新生成），在 SC 遥测面板里重新保存。',
+  unimplemented: () => '当前游戏版本没有在本机回环地址提供遥测流（UNIMPLEMENTED），插件已停止尝试。',
+  'decode-failed': () => '游戏发来的帧无法按已知字段表解码（游戏可能已更新），已停止读取；此前显示的数据不再更新。',
+  unavailable: () => '还没有遥测流。可能是：游戏没有运行；游戏设置里没有开启 Game Telemetry（默认关闭）或还没有生成口令；角色尚未进入游戏世界；本地遥测仍在启动。',
+  'stream-ended': () => '遥测流已结束，正在重试。',
+  'open-failed': () => '无法打开本地遥测流，正在重试。',
+  'no-frames': (st) => '超过 ' + (Number.isFinite(st?.staleAfterMs) ? Math.round(st.staleAfterMs / 1000) : 3) + ' 秒没有收到遥测帧，数据已过期。',
+};
+
+/** Chinese explanation for status.reasonCode plus the scrubbed technical detail; falls back to the English reason. */
+export function reasonText(status) {
+  const make = REASON_ZH[status?.reasonCode];
+  if (!make) return status?.reason ?? '';
+  return make(status) + (status.reasonDetail ? '（技术细节：' + status.reasonDetail + '）' : '');
+}
+export const stateLabel = (state) => STATE_ZH[state] ?? String(state ?? DASH);
+/** Like stateLabel, but an `unauthorized` state caused by no passphrase at all reads 未配置口令. */
+export const statusLabel = (status) => (status?.state === 'unauthorized' && status?.reasonCode === 'missing' ? '未配置口令' : stateLabel(status?.state));
+
 export function headerLines(status, now = Date.now()) {
   const lines = [];
   if (status.state === 'live' && !status.stale) {
     const age = status.lastFrameAgeMs == null ? 0 : Math.round(status.lastFrameAgeMs);
     lines.push('遥测：实时（最后帧 ' + age + ' ms 前，约 ' + status.fps + ' 帧/秒）');
   } else if (status.state === 'waiting' || status.state === 'connecting' || status.state === 'idle') {
-    lines.push('遥测：' + (status.state === 'connecting' ? '连接中' : '等待游戏遥测') + '。' + (status.reason ?? '需要游戏运行、角色已进入游戏世界，并开启游戏遥测。'));
+    lines.push('遥测：' + (status.state === 'connecting' ? '连接中' : '等待游戏遥测') + '。' + (reasonText(status) || '需要游戏运行、角色已进入游戏世界，并开启游戏遥测。'));
   } else if (status.state === 'unauthorized') {
-    lines.push('遥测：口令被拒。' + (status.reason ?? ''));
+    lines.push('遥测：' + statusLabel(status) + '。' + reasonText(status));
   } else if (status.state === 'incompatible') {
-    lines.push('遥测：接口不兼容。' + (status.reason ?? ''));
+    lines.push('遥测：接口不兼容。' + reasonText(status));
   } else {
-    lines.push('遥测：数据已过期。' + (status.reason ?? ''));
+    lines.push('遥测：数据已过期。' + reasonText(status));
   }
   return lines;
 }
@@ -58,7 +80,13 @@ export function formatPilot(snapshot) {
     out.push('- 状态 ' + parts.join(' / '));
   }
   const e = p.environment;
-  if (e && (e.externalTemperatureC != null || e.breathableAtmosphere != null)) out.push('- 舱外温度 ' + n(e.externalTemperatureC, 1) + ' °C，大气可呼吸 ' + (e.breathableAtmosphere === true ? '是' : e.breathableAtmosphere === false ? '否' : DASH) + (e.ambientRadiationRate != null ? '，辐射 ' + n(e.ambientRadiationRate, 2) + UN : ''));
+  if (e && (e.externalTemperatureC != null || e.breathableAtmosphere != null || e.ambientRadiationRate != null)) {
+    if (e.externalTemperatureC != null || e.breathableAtmosphere != null) {
+      out.push('- 舱外温度 ' + n(e.externalTemperatureC, 1) + ' °C，大气可呼吸 ' + (e.breathableAtmosphere === true ? '是' : e.breathableAtmosphere === false ? '否' : DASH) + (e.ambientRadiationRate != null ? '，辐射 ' + n(e.ambientRadiationRate, 2) + UN : ''));
+    } else {
+      out.push('- 辐射 ' + n(e.ambientRadiationRate, 2) + UN);
+    }
+  }
   return out;
 }
 
@@ -82,7 +110,7 @@ export function formatShip(snapshot) {
     }
     out.push('- ' + parts.join('；'));
   }
-  if (s.landed != null || s.transformation) out.push('- 已着陆 ' + (s.landed ? '是' : s.landed === false ? '否' : DASH) + '；起落架 ' + label(s.gear) + '；VTOL ' + label(s.vtol) + (s.transformation ? '；变形 ' + label(s.transformation) : ''));
+  if (s.landed != null || s.gear != null || s.vtol != null || s.transformation) out.push('- 已着陆 ' + (s.landed ? '是' : s.landed === false ? '否' : DASH) + '；起落架 ' + label(s.gear) + '；VTOL ' + label(s.vtol) + (s.transformation ? '；变形 ' + label(s.transformation) : ''));
   if (fl) {
     out.push('- 速度 ' + msTokmh(fl.speedMps) + (fl.speedMps != null ? '（' + n(fl.speedMps, 2) + ' m/s）' : '') + '；垂直速度 ' + mps(fl.verticalSpeedMps));
     out.push('- 高度 ' + (fl.altitudeM == null ? DASH : n(fl.altitudeM) + ' m') + '；雷达高度 ' + (fl.radarAltitudeM == null ? DASH : n(fl.radarAltitudeM) + ' m') + '；航向 ' + (fl.headingDeg == null ? DASH : n(fl.headingDeg) + '°') + '；大气密度 ' + (fl.atmosphericDensity == null ? DASH : n(fl.atmosphericDensity, 5) + UN));
@@ -99,7 +127,7 @@ const ANN_ZH = { pwr: 'PWR', wpn: 'WPN', thr: 'THR', shld: 'SHLD', cool: 'COOL',
 export function formatSystems(snapshot) {
   const s = snapshot?.ship; if (!s) return ['系统：当前没有舰船数据。'];
   const out = ['系统与状态：'];
-  if (s.shields) out.push('- 护盾 ' + pct(s.shields.level != null ? s.shields.level * 100 : null) + (s.shields.faces?.length ? '；各面 ' + s.shields.faces.map((x) => pct(x != null ? x * 100 : null)).join(' / ') : '') + '；船体 ' + pct(s.hull != null ? s.hull * 100 : null));
+  if (s.shields || s.hull != null) out.push('- 护盾 ' + pct(s.shields?.level != null ? s.shields.level * 100 : null) + (s.shields?.faces?.length ? '；各面 ' + s.shields.faces.map((x) => pct(x != null ? x * 100 : null)).join(' / ') : '') + '；船体 ' + pct(s.hull != null ? s.hull * 100 : null));
   if (s.power) out.push('- 供电：' + Object.entries(POWER_ZH).map(([k, v]) => v + ' ' + onOff(s.power[k])).join('，'));
   if (s.annunciators) {
     const lit = Object.entries(s.annunciators).filter(([, v]) => typeof v === 'string' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(v));
@@ -189,18 +217,43 @@ export function formatRecap(rec) {
   if (w.length) out.push('- 出现过的非正常警告灯（按采样数）' + w.map(([k, v]) => ANN_ZH[k] + '×' + v).join('，'));
   if (r.pilot?.heartRateBpm) out.push('- 心率范围 ' + n(r.pilot.heartRateBpm.min, 0) + '–' + n(r.pilot.heartRateBpm.max, 0) + ' bpm' + (r.pilot.healthMin != null ? '；最低生命 ' + n(r.pilot.healthMin) : ''));
   if (r.alerts?.length) out.push('- 告警记录 ' + r.alerts.length + ' 条：' + r.alerts.slice(-8).map((a) => (a.kind === 'cleared' ? '解除 ' : '触发 ') + (ALERT_ZH[a.id] ?? a.id)).join('；'));
-  if (r.truncated || r.skippedLines) out.push('- 注意：录制文件不完整，跳过了 ' + r.skippedLines + ' 行无法解析的内容。');
-  out.push('- 不统计位置、目标、击杀、死亡或命中：官方接口提供部分位置与角色事件，但本插件尚未读取。');
+  if (r.skippedLines > 0) out.push('- 注意：录制文件不完整，跳过了 ' + r.skippedLines + ' 行无法解析的内容。');
+  else if (r.truncated) out.push('- 注意：录制文件不完整（数据流被截断或达到读取上限）。');
+  out.push('- 不统计位置、目标、击杀、死亡或命中：本插件不读取位置；角色事件只用于清除座位与舰船状态，不记录。');
   return out.join('\n');
+}
+
+/** Chinese name of a passphrase source id (same grouping as the panel's passphraseSourceKey). */
+export function sourceLabel(src) {
+  const s = String(src ?? 'none');
+  if (s === 'env' || s === 'credentials:env' || s === 'credentials:project-env' || s === 'credentials:user-env') return '环境变量';
+  if (s === 'memory') return '仅本次运行（内存）';
+  if (s === 'credentials' || s.startsWith('credentials:')) return 'DSH 凭据';
+  return '未配置';
+}
+
+/** Lines for a recording that ended early on a write or compression error (sc_record stop). */
+export function recordingFailedText(f) {
+  return [
+    '录制已因' + (f?.stage === 'compression' ? '压缩' : '写入') + '失败提前结束' + (f?.errorCode ? '（' + f.errorCode + '）' : '') + '，没有正常保存。',
+    '文件：' + (f?.file ?? DASH),
+    '失败前已采样 ' + (Number.isFinite(f?.samples) ? f.samples : 0) + ' 条，文件可能不完整或为空。请检查磁盘空间和录制目录的写入权限。',
+  ];
 }
 
 export function formatStatus(st, extra = {}) {
   const out = [];
   out.push('Star Citizen 本地遥测状态（仅 ' + st.target + '，只读，零上传）：');
-  out.push('- 连接状态：' + st.state + (st.reason ? ' — ' + st.reason : ''));
+  const why = reasonText(st);
+  out.push('- 连接状态：' + statusLabel(st) + '（' + st.state + '）' + (why ? ' — ' + why : ''));
   out.push('- 最近帧：' + (st.lastFrameAt ? st.lastFrameAt + '（' + st.lastFrameAgeMs + ' ms 前）' : '尚未收到') + '；累计 ' + st.frames + ' 帧，约 ' + st.fps + ' 帧/秒；解码错误 ' + st.decodeErrors);
-  out.push('- 口令：' + (st.hasPassphrase ? '已配置（来源：' + st.passphraseSource + '；不在输出中显示）' : '未配置。可在侧边栏 SC 遥测面板中填写并保存到 DSH 凭据（立即生效），或设置环境变量 SC_TELEMETRY_PASSPHRASE 后重启 DSH'));
-  out.push('- 录制：' + (st.recording?.active ? '进行中，已写 ' + st.recording.samples + ' 条采样' : '未开启（只有显式调用 sc_record start 才会写本地文件）'));
+  out.push('- 口令：' + (st.hasPassphrase ? '已配置（来源：' + sourceLabel(st.passphraseSource) + '（' + st.passphraseSource + '）；不在输出中显示）' :'未配置。可在侧边栏 SC 遥测面板中填写并保存到 DSH 凭据（立即生效），或设置环境变量 SC_TELEMETRY_PASSPHRASE 后重启 DSH'));
+  const failed = st.recording?.failed;
+  out.push('- 录制：' + (st.recording?.active
+    ? '进行中，已写 ' + st.recording.samples + ' 条采样'
+    : failed
+      ? '上一次录制因' + (failed.stage === 'compression' ? '压缩' : '写入') + '失败提前结束' + (failed.errorCode ? '（' + failed.errorCode + '）' : '') + '，文件可能不完整：' + failed.file
+      : '未开启（只有显式调用 sc_record start 才会写本地文件）'));
   out.push('- 活动告警：' + st.activeAlerts + ' 条');
   out.push('- 写入目录：' + (extra.dataDir ?? '（不可用）'));
   return out;
@@ -223,7 +276,7 @@ export function formatLive(snapshot, status, sections, now = Date.now()) {
       const h = snapshot.pilot?.health;
       if (h) lines.push('- 角色生命 ' + n(h.current) + '/' + n(h.max));
       const st = snapshot.ship;
-      if (st?.shields) lines.push('- 护盾 ' + pct(st.shields.level != null ? st.shields.level * 100 : null) + '；船体 ' + pct(st.hull != null ? st.hull * 100 : null) + '；氢燃料 ' + pct(st.flight?.hydrogenPct) + (st.landed === true ? '；着陆中' : ''));
+      if (st && (st.shields || st.hull != null || st.flight?.hydrogenPct != null || st.landed === true)) lines.push('- 护盾 ' + pct(st.shields?.level != null ? st.shields.level * 100 : null) + '；船体 ' + pct(st.hull != null ? st.hull * 100 : null) + '；氢燃料 ' + pct(st.flight?.hydrogenPct) + (st.landed === true ? '；着陆中' : ''));
       const lit = st?.annunciators ? Object.entries(st.annunciators).filter(([, v]) => typeof v === 'string' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(v)) : [];
       lines.push('- 非正常警告灯：' + (lit.length ? lit.map(([k, v]) => ANN_ZH[k] + '=' + label(v)).join('，') : '无'));
       lines.push('（需要更多字段可用 sections：pilot / ship / systems / weapons / debug / account）');

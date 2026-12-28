@@ -87,7 +87,7 @@ function frameMessage(payload) {
 
 function decompress(payload, encoding, maxOutputLength) {
   const enc = String(encoding ?? 'identity').toLowerCase().trim();
-  if (!enc || enc === 'identity') return payload;
+  if (!enc || enc === 'identity') throw new Error('compressed flag set with identity encoding');
   if (enc === 'gzip') return gunzipSync(payload, { maxOutputLength });
   if (enc === 'deflate') return inflateSync(payload, { maxOutputLength });
   throw new Error('unsupported grpc-encoding: ' + enc);
@@ -101,6 +101,7 @@ export class Client {
     const maxLen = Number(options?.['grpc.max_receive_message_length']);
     this._maxReceiveLength = Number.isInteger(maxLen) && maxLen > 0 ? maxLen : DEFAULT_MAX_RECEIVE_LENGTH;
     this._session = null;
+    this._sessions = new Set();
     this._activeCalls = new Set();
     this._closed = false;
   }
@@ -113,6 +114,7 @@ export class Client {
     if (this._session && !this._session.closed && !this._session.destroyed) return this._session;
     const session = http2.connect('http://127.0.0.1:' + this._port);
     this._session = session;
+    this._sessions.add(session);
     const failSession = (err) => {
       if (this._session === session) this._session = null;
       const details = err?.message ? String(err.message) : 'telemetry connection unavailable';
@@ -123,8 +125,18 @@ export class Client {
     session.on('error', (err) => failSession(err));
     session.on('goaway', () => {
       if (this._session === session) this._session = null;
+      let hasActive = false;
+      for (const entry of this._activeCalls) {
+        if (entry.session === session) { hasActive = true; break; }
+      }
+      if (!hasActive) {
+        try { session.close(); } catch { /* already closed */ }
+      }
     });
-    session.on('close', () => failSession(null));
+    session.on('close', () => {
+      this._sessions.delete(session);
+      failSession(null);
+    });
     return session;
   }
 
@@ -172,7 +184,17 @@ export class Client {
     const entry = {
       session: null,
       fail(code, details, err) {
+        if (trailerStatus !== null) { settle(trailerStatus, trailerMessage); return; }
+        if (httpStatus !== null && httpStatus !== 200) { settle(mapHttpStatus(httpStatus), 'HTTP status ' + httpStatus); return; }
         settle(code, details, err);
+      },
+      cancel(reason = 'cancelled by client') {
+        if (settled) return;
+        cancelled = true;
+        try {
+          if (stream && !stream.closed && !stream.destroyed) stream.close(http2.constants.NGHTTP2_CANCEL);
+        } catch { /* already closed */ }
+        settle(status.CANCELLED, reason);
       },
     };
 
@@ -182,9 +204,10 @@ export class Client {
       this._activeCalls.delete(entry);
       const finalDetails = String(details ?? '');
       if (code !== status.OK && call.listenerCount('error') > 0) {
-        const errorObj = err && typeof err === 'object' ? err : new Error(finalDetails || ('gRPC status ' + code));
-        if (errorObj.code === undefined) errorObj.code = code;
-        if (errorObj.details === undefined) errorObj.details = finalDetails;
+        const errorObj = new Error(finalDetails || ('gRPC status ' + code));
+        errorObj.code = code;
+        errorObj.details = finalDetails;
+        if (err && typeof err === 'object') errorObj.cause = err;
         call.emit('error', errorObj);
       }
       call.emit('status', { code, details: finalDetails });
@@ -198,12 +221,7 @@ export class Client {
     };
 
     call.cancel = () => {
-      if (settled) return;
-      cancelled = true;
-      try {
-        if (stream && !stream.closed && !stream.destroyed) stream.close(http2.constants.NGHTTP2_CANCEL);
-      } catch { /* already closed */ }
-      settle(status.CANCELLED, 'cancelled by client');
+      entry.cancel('cancelled by client');
     };
 
     const consume = (chunk) => {
@@ -230,7 +248,11 @@ export class Client {
           try {
             payload = decompress(rawPayload, grpcEncoding, maxLen);
           } catch (err) {
-            abortStream(status.INTERNAL, 'failed to decompress gRPC message: ' + (err?.message ?? err));
+            if (err?.code === 'ERR_BUFFER_TOO_LARGE') {
+              abortStream(status.RESOURCE_EXHAUSTED, 'decompressed gRPC message exceeds max receive length');
+            } else {
+              abortStream(status.INTERNAL, 'failed to decompress gRPC message: ' + (err?.message ?? err));
+            }
             return;
           }
         }
@@ -282,7 +304,14 @@ export class Client {
     stream.on('end', () => {
       if (settled) return;
       if (cancelled) { settle(status.CANCELLED, 'cancelled by client'); return; }
-      if (trailerStatus !== null) { settle(trailerStatus, trailerMessage); return; }
+      if (trailerStatus !== null) {
+        if (trailerStatus === status.OK && pending.length > 0) {
+          settle(status.INTERNAL, 'incomplete gRPC frame at end of stream');
+          return;
+        }
+        settle(trailerStatus, trailerMessage);
+        return;
+      }
       if (httpStatus !== null && httpStatus !== 200) {
         settle(mapHttpStatus(httpStatus), 'HTTP status ' + httpStatus);
         return;
@@ -324,13 +353,15 @@ export class Client {
     if (this._closed) return;
     this._closed = true;
     for (const entry of [...this._activeCalls]) {
-      entry.fail(status.CANCELLED, 'client closed');
+      entry.cancel('client closed');
     }
-    const session = this._session;
     this._session = null;
-    if (session && !session.destroyed) {
-      try { session.destroy(); } catch { /* already closed */ }
+    for (const session of [...this._sessions]) {
+      if (!session.destroyed) {
+        try { session.destroy(); } catch { /* already closed */ }
+      }
     }
+    this._sessions.clear();
   }
 }
 

@@ -3,12 +3,17 @@
 import { createReadStream, createWriteStream, existsSync } from 'node:fs';
 import { mkdir, readdir, stat, unlink } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
-import { createGunzip, createGzip } from 'node:zlib';
-import { publicSnapshot } from './normalize.js';
+import { constants as zlibConstants, createGunzip, createGzip } from 'node:zlib';
+import { publicSnapshot, STALE_AFTER_MS } from './normalize.js';
 
 export const RECORD_SCHEMA = 1;
 export const RECORD_EXT = '.jsonl.gz';
 const SAMPLE_INTERVAL_MS = 1000;
+// Without a flush, deflate keeps a whole recording in memory and only the 10-byte gzip header reaches
+// the disk until stop(): a crash or forced exit of DSH would lose everything. A sync flush keeps the
+// compression dictionary, so flushing every 5 s costs ~14% size (measured: 54 -> 62 bytes/sample) and
+// bounds what a crash can lose to the last ~5 s. The unterminated file still yields a partial recap.
+export const FLUSH_INTERVAL_MS = 5000;
 const MAX_RECAP_BYTES = 256 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
 
@@ -23,6 +28,11 @@ function safeLabel(label) {
 function isInside(dir, p) {
   const r = resolve(dir), q = resolve(p);
   return q.startsWith(r + sep);
+}
+
+const WRITE_FAILED_MESSAGE = 'The recording ended early because writing the file failed; it may be incomplete or empty.';
+function failureInfo(s) {
+  return { file: s.file, samples: s.samples, startedAt: new Date(s.startedAt).toISOString(), stage: s.failed?.stage ?? 'write', errorCode: s.failed?.code ?? null };
 }
 
 function closeStream(stream) {
@@ -41,8 +51,10 @@ export class Recorder {
     this.dir = recordingsDir(dataDir);
     this.log = log;
     this.session = null;
+    this.lastFailure = null; // a recording that ended on a write/compression error, until reported by stop() or replaced by start()
     this._starting = false;
     this._startPromise = null;
+    this._finishPromise = null;
     this._disposed = false;
     this._disposePromise = null;
   }
@@ -69,6 +81,7 @@ export class Recorder {
 
   async _startImpl({ label = '', now = Date.now(), firstSnapshot = null } = {}) {
     let stream = null;
+    let gz = null;
     let file = null;
     let opened = false;
     try {
@@ -87,43 +100,79 @@ export class Recorder {
         await unlink(file).catch(() => {});
         return { ok: false, code: 'disposed', message: 'Recorder has been disposed.' };
       }
-      const gz = createGzip();
+      gz = createGzip();
       gz.pipe(stream);
-      gz.on('error', (e) => this.log('record compression failed: ' + e.message));
-      stream.on('error', (e) => this.log('record write failed: ' + e.message));
       const startedAt = now;
-      this.session = { file, stream, gz, startedAt, lastSampleAt: -Infinity, samples: 0, gapStartedAt: null, closed: false };
+      const session = { file, stream, gz, startedAt, lastSampleAt: -Infinity, lastFlushAt: startedAt, samples: 0, gapStartedAt: null, closed: false, failed: null };
+      gz.on('error', (e) => this._fail(session, 'compression', e));
+      stream.on('error', (e) => this._fail(session, 'write', e));
+      this.session = session;
+      this.lastFailure = null;
       this._line({ type: 'header', schema: RECORD_SCHEMA, app: 'dsh-sc-telemetry', startedAt: new Date(startedAt).toISOString(), sampleIntervalMs: SAMPLE_INTERVAL_MS, redaction: 'normalized; no balance, credentials or raw frames' });
       if (firstSnapshot) this.sample(firstSnapshot, now);
+      this._flush(session, now); // the header (and first sample) reach the disk right away
       return { ok: true, file, startedAt: new Date(startedAt).toISOString() };
     } catch (err) {
+      // Disk/permission problems (mkdir or open failing) are reported as a result, not thrown into the tool pipeline.
+      if (file && this.session?.file === file) this.session = null;
+      if (gz && !gz.destroyed) { try { gz.unpipe(stream); gz.destroy(); } catch { /* already gone */ } }
       if (stream) await closeStream(stream);
       if (opened && file) await unlink(file).catch(() => {});
-      throw err;
+      this.log('record start failed: ' + (err?.message ?? err));
+      return { ok: false, code: 'start-failed', message: 'Could not create the recording file: ' + (err?.message ?? err), errorCode: typeof err?.code === 'string' ? err.code : null, dir: this.dir };
     }
   }
 
   _line(obj) {
     const s = this.session;
-    if (!s || s.closed) return;
+    if (!s || s.closed || s.failed) return;
     try { s.gz.write(JSON.stringify(obj) + String.fromCharCode(10)); }
-    catch (e) { this.log('record write failed: ' + e.message); }
+    catch (e) { this._fail(s, 'write', e); }
+  }
+
+  /** A write or compression error ends the recording at once. Both streams are torn down so nothing
+   *  keeps buffering in memory and stop()/dispose() never wait on a pipe that can no longer close.
+   *  The outcome is reported as a failure (never as a normal save) by stop() and status. */
+  _fail(s, stage, error) {
+    if (s.failed) return;
+    s.failed = { stage, code: typeof error?.code === 'string' ? error.code : null };
+    this.log('record ' + stage + ' failed: ' + (error?.message ?? error));
+    try { s.gz.unpipe(s.stream); } catch { /* already unpiped */ }
+    try { if (!s.gz.destroyed) s.gz.destroy(); } catch { /* already destroyed */ }
+    try { if (!s.stream.destroyed) s.stream.destroy(); } catch { /* already destroyed */ }
+    if (s.closed) return; // stop() is already finishing this session and reports the failure itself
+    s.closed = true;
+    if (this.session === s) this.session = null;
+    this.lastFailure = failureInfo(s);
   }
 
   /** Write one sanitized snapshot at most once per second. */
   sample(snapshot, now = Date.now()) {
     const s = this.session;
     if (!s || s.closed || !snapshot || snapshot.stale === true) return false;
-    if (now - s.lastSampleAt < SAMPLE_INTERVAL_MS) return false;
+    // A backward wall-clock step must not stall sampling until the clock catches up again.
+    if (now >= s.lastSampleAt && now - s.lastSampleAt < SAMPLE_INTERVAL_MS) return false;
     s.lastSampleAt = now; s.samples++;
     if (s.gapStartedAt != null) { this._line({ type: 'gap', from: new Date(s.gapStartedAt).toISOString(), to: new Date(now).toISOString() }); s.gapStartedAt = null; }
     this._line({ type: 'sample', at: new Date(now).toISOString(), snapshot: publicSnapshot(snapshot) });
+    if (now - s.lastFlushAt >= FLUSH_INTERVAL_MS || now < s.lastFlushAt) this._flush(s, now);
     return true;
+  }
+
+  /** Push everything written so far through deflate to the file (Z_SYNC_FLUSH keeps the dictionary). */
+  _flush(s, now) {
+    if (!s || s.closed || s.failed) return;
+    s.lastFlushAt = now;
+    try { s.gz.flush(zlibConstants.Z_SYNC_FLUSH); }
+    catch (e) { this._fail(s, 'compression', e); }
   }
 
   noteGap(now = Date.now()) {
     const s = this.session;
-    if (s && !s.closed && s.gapStartedAt == null) s.gapStartedAt = now;
+    if (s && !s.closed && s.gapStartedAt == null) {
+      s.gapStartedAt = now;
+      this._flush(s, now); // alert clears written just before a gap reach the disk even if no sample follows
+    }
   }
   noteAlert(t) {
     const s = this.session;
@@ -136,8 +185,20 @@ export class Recorder {
   }
 
   async stop(reason = 'user', now = Date.now()) {
+    // A stop requested while start() is still creating the file applies to that recording.
+    if (!this.session && this._startPromise) await this._startPromise.catch(() => {});
     const s = this.session;
-    if (!s) return { ok: false, code: 'not-recording', message: 'No recording is running.' };
+    if (!s) {
+      const failure = this.lastFailure;
+      if (!failure) return { ok: false, code: 'not-recording', message: 'No recording is running.' };
+      this.lastFailure = null; // reported once
+      return { ok: false, code: 'write-failed', message: WRITE_FAILED_MESSAGE, ...failure };
+    }
+    // No sample will follow to close an open gap, so write it now.
+    if (s.gapStartedAt != null) {
+      this._line({ type: 'gap', from: new Date(s.gapStartedAt).toISOString(), to: new Date(Math.max(now, s.gapStartedAt)).toISOString() });
+      s.gapStartedAt = null;
+    }
     this.noteStopped(reason, now);
     return this._finish(s);
   }
@@ -146,21 +207,31 @@ export class Recorder {
     if (this.session === s) this.session = null;
     if (s.closed) return { ok: true, file: s.file, samples: s.samples };
     s.closed = true;
-    const drained = s.stream.closed ? Promise.resolve() : new Promise((res) => { s.stream.once('close', res); s.stream.once('error', res); });
-    s.gz.end();
-    await drained;
-    return { ok: true, file: s.file, samples: s.samples, startedAt: new Date(s.startedAt).toISOString() };
+    const p = (async () => {
+      const drained = s.stream.closed ? Promise.resolve() : new Promise((res) => { s.stream.once('close', res); s.stream.once('error', res); });
+      if (!s.failed) s.gz.end();
+      await drained;
+      if (s.failed) return { ok: false, code: 'write-failed', message: WRITE_FAILED_MESSAGE, ...failureInfo(s) };
+      return { ok: true, file: s.file, samples: s.samples, startedAt: new Date(s.startedAt).toISOString() };
+    })();
+    this._finishPromise = p;
+    try { return await p; }
+    finally { if (this._finishPromise === p) this._finishPromise = null; }
   }
 
-  /** Flush a valid end record when the plugin is disposed mid-recording. */
-  async dispose() {
+  /** Flush a valid end record when the plugin is disposed mid-recording.
+   *  @param {number} now stop time, from the same clock as the samples */
+  async dispose(now = Date.now()) {
     if (this._disposePromise) return this._disposePromise;
     this._disposed = true;
     this._disposePromise = (async () => {
       if (this._startPromise) {
         try { await this._startPromise; } catch { /* ignore */ }
       }
-      if (this.session) await this.stop('plugin-disposed');
+      if (this.session) await this.stop('plugin-disposed', now);
+      if (this._finishPromise) {
+        try { await this._finishPromise; } catch { /* ignore */ }
+      }
     })();
     return this._disposePromise;
   }
@@ -200,7 +271,7 @@ export class Recorder {
       return { ok: false, code: 'recording-active', message: 'Recording is still in progress. Stop the recording before generating a recap.' };
     }
     const st = await stat(target);
-    if (st.size === 0) return { ok: false, code: 'corrupt', message: 'Recording file is empty.' };
+    if (st.size === 0) return { ok: false, code: 'corrupt', reason: 'empty', message: 'Recording file is empty.' };
     if (st.size > MAX_RECAP_BYTES) return { ok: false, code: 'too-large', message: 'Recording is larger than the recap limit.' };
     return { ok: true, id: resolvedId, target };
   }
@@ -213,8 +284,8 @@ export class Recorder {
       maxUncompressedBytes: MAX_UNCOMPRESSED_BYTES,
       onLine: (raw) => {
         const ln = raw.trim();
-        const idx = lineIndex++;
         if (!ln) return;
+        const idx = lineIndex++;
         try {
           const o = JSON.parse(ln);
           if (idx === 0 && o.type === 'header') { header = o; onEvent({ kind: 'header', event: o }); }
@@ -285,6 +356,7 @@ function streamRecordLines(target, { maxUncompressedBytes = MAX_UNCOMPRESSED_BYT
     gz.on('end', () => finish(true));
     gz.on('error', () => {
       gunzipError = true;
+      src.destroy();
       finish(totalBytes > 0);
     });
     src.on('error', () => {
@@ -313,13 +385,15 @@ function createRecapAccumulator() {
   let header = null;
   let firstAt = null;
   let lastAt = null;
+  let stopAt = null;
+  let gapSinceSample = false;
   let sampleCount = 0;
   let gapCount = 0;
   let speedRange = null, speedSum = 0, speedN = 0;
   let gRange = null, gMaxRange = null, altRange = null;
   let minShield = null, minHull = null;
   let fuelRange = null, qfuelRange = null;
-  let usedHydrogenPp = 0, hasFuelDrop = false;
+  let usedHydrogenPp = 0, hasFuelDrop = false, fuelSamples = 0;
   let prevFuel = null, prevShipKey = null;
   let hasPilot = false, healthMin = null, hrRange = null;
 
@@ -327,12 +401,14 @@ function createRecapAccumulator() {
     pushHeader(h) { header = h; },
     pushEvent(e) {
       if (!e || typeof e !== 'object') return;
-      if (e.type === 'gap') { gapCount++; return; }
+      if (e.type === 'gap') { gapCount++; gapSinceSample = true; return; }
+      if (e.type === 'stop') { if (typeof e.at === 'string') stopAt = e.at; return; }
       if (e.type === 'alert') { alerts.push({ id: e.id, kind: e.kind, severity: e.severity, at: e.at ?? e.until ?? e.since ?? null }); return; }
       if (e.type !== 'sample' || !e.snapshot || typeof e.at !== 'string') return;
       sampleCount++;
       if (firstAt == null) firstAt = e.at;
       lastAt = e.at;
+      gapSinceSample = false;
       const ship = e.snapshot.ship;
       const fl = ship?.flight ?? null;
       const pilot = e.snapshot.pilot;
@@ -352,6 +428,7 @@ function createRecapAccumulator() {
           fuelRange = updateRange(fuelRange, fl.hydrogenPct);
           qfuelRange = updateRange(qfuelRange, fl.quantumPct);
           if (num(fl.hydrogenPct)) {
+            fuelSamples++;
             if (prevFuel != null && prevShipKey === shipKey && fl.hydrogenPct < prevFuel) {
               usedHydrogenPp += prevFuel - fl.hydrogenPct;
               hasFuelDrop = true;
@@ -371,12 +448,21 @@ function createRecapAccumulator() {
     finish({ id = null, file = null, skippedLines = 0, truncated = false } = {}) {
       const startIso = header?.startedAt ?? firstAt ?? null;
       const startMs = Date.parse(startIso ?? '');
-      const endMs = Date.parse(lastAt ?? '');
+      // The stop record marks the end; a file cut off by a crash only has its last sample. A stop
+      // written after the wall clock stepped back can be earlier than the last sample: keep the later.
+      const stopMs = Date.parse(stopAt ?? '');
+      const lastMs = Date.parse(lastAt ?? '');
+      const endIso = Number.isFinite(stopMs) && !(lastMs > stopMs) ? stopAt : lastAt;
+      const endMs = Date.parse(endIso ?? '');
+      // Silence before the stop that no gap record covers (an older file). Samples are up to one
+      // interval apart, so only silence longer than the staleness window plus that interval counts.
+      const silentGap = endIso === stopAt && stopAt != null && !gapSinceSample
+        && endMs - Date.parse(lastAt ?? startIso ?? '') > STALE_AFTER_MS + SAMPLE_INTERVAL_MS;
       const durationS = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? Math.round((endMs - startMs) / 1000) : null;
       return {
         schema: 1, id, file, truncated: truncated || skippedLines > 0,
-        skippedLines, start: startIso, end: lastAt,
-        durationS, samples: sampleCount, gaps: gapCount,
+        skippedLines, start: startIso, end: endIso,
+        durationS, samples: sampleCount, gaps: gapCount + (silentGap ? 1 : 0),
         alerts,
         ships: [...ships], crewRoles: [...roles],
         speedMps: speedRange, avgSpeedMps: speedN ? speedSum / speedN : null,
@@ -384,12 +470,12 @@ function createRecapAccumulator() {
         altitudeM: altRange,
         minShieldPct: minShield == null ? null : minShield * 100,
         hydrogenPct: fuelRange,
-        usedHydrogenPp: hasFuelDrop ? usedHydrogenPp : (sampleCount >= 2 && fuelRange ? 0 : null),
+        usedHydrogenPp: hasFuelDrop ? usedHydrogenPp : (fuelSamples >= 2 ? 0 : null),
         quantumPct: qfuelRange,
         minHullPct: minHull,
         warningSampleCounts: warnings,
         pilot: hasPilot ? { healthMin, heartRateBpm: hrRange } : null,
-        note: 'Derived only from the local recording of documented telemetry fields. No position, target, kill, death or hit inference (official API exposes some location/actor events, not read by this plugin).',
+        note: 'Derived only from the local recording of documented telemetry fields. No position, target, kill, death or hit inference (location is not read; actor events only clear seat and ship state and are not recorded).',
       };
     },
   };

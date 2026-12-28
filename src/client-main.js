@@ -26,6 +26,35 @@ export function createClient(React, DICT) {
   }
   const enumText = (v, t) => { if (!v || v === 'UNSPECIFIED') return DASH; const k = 'enum.' + v; const s = t(k); return s === k ? String(v) : DASH === s ? DASH : s; };
 
+  // The panel re-renders on every 500 ms snapshot poll, but the history points only change when
+  // /history is refetched (every 8th poll) and each fetch yields a new array. Cache the derived
+  // sparkline geometry per points array so a 900-3600 point window is not rebuilt on every poll.
+  const seriesCache = new WeakMap();
+  function cachedSeries(points, key, build) {
+    if (!points || typeof points !== 'object') return build();
+    let entry = seriesCache.get(points);
+    if (!entry) { entry = new Map(); seriesCache.set(points, entry); }
+    if (!entry.has(key)) entry.set(key, build());
+    return entry.get(key);
+  }
+
+  // Polling is single-flight, so one request the backend never answers (a stalled host, or a request
+  // lost while DSH reloads) used to stop every later poll and leave the last frame on screen marked
+  // as live. Every request now gets a deadline: an expired poll takes the normal error path and the
+  // next tick retries; an expired save/clear re-enables the form.
+  const POLL_TIMEOUT_MS = 4000;
+  const CREDENTIAL_TIMEOUT_MS = 10000;
+  function deadline(ms) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let id = ctl ? setTimeout(() => ctl.abort(), ms) : null;
+    return {
+      signal: ctl ? ctl.signal : undefined,
+      abort() { if (ctl) ctl.abort(); },
+      done() { if (id != null) { clearTimeout(id); id = null; } },
+      get aborted() { return !!(ctl && ctl.signal.aborted); },
+    };
+  }
+
   // ---------------- Shared MFD vector primitives ----------------
 
   function ChevronSvg(props) {
@@ -334,7 +363,7 @@ export function createClient(React, DICT) {
     const ratio = gG.ratio != null ? gG.ratio : null;
     const tone = gG.tone || '';
     const peak = gG.subKey ? t('gauge.' + gG.subKey, gG.subVars) : null;
-    const spark = sparkSeries(points, 'gCurrent', 260, 44, 0);
+    const spark = cachedSeries(points, 'gLoad', () => sparkSeries(points, 'gCurrent', 260, 44, 0));
     return h(MfdPanel, { title: t('mfd.gLoad'), tone: 'amber', className: 'sct-gPanel', aside: peak ? h('span', { className: 'sct-sub' }, peak) : null },
       h('div', { className: 'sct-gBody' },
         h(MfdArcGauge, { label: t('gauge.g'), valueText: gNow, unit: 'g', ratio, tone }),
@@ -474,7 +503,9 @@ export function createClient(React, DICT) {
   function QuantumModule(props) {
     const { t, qt } = props;
     if (!qt || !qt.visible) return null;
-    const stateLabel = qt.state ? t('qt.state.' + qt.state) : DASH;
+    const qtKey = qt.state ? 'qt.state.' + qt.state : null;
+    const qtText = qtKey ? t(qtKey) : DASH;
+    const stateLabel = qtKey ? (qtText === qtKey ? String(qt.state) : qtText) : DASH;
     const stateCls = qt.state === 'TRAVELING' ? ' sct-qtStateActive' : (qt.state === 'ALIGNING' || qt.state === 'COOLDOWN') ? ' sct-qtStateWarn' : '';
     return h(MfdPanel, {
       title: t('qt.title'), tone: 'emerald', className: 'sct-quantumPanel',
@@ -689,7 +720,8 @@ export function createClient(React, DICT) {
     function cardValue(v, digits, unit) { return isNum(v) ? num(v, digits) + unit : DASH; }
     const vitals = [];
     if (p.health && isNum(p.health.current) && isNum(p.health.max) && p.health.max > 0) {
-      vitals.push({ key: 'health', ratio: p.health.current / p.health.max, text: pct(p.health.current, 0), tone: p.health.current < 30 ? 'warn' : '' });
+      const hpRatio = clampRatio(p.health.current / p.health.max);
+      if (hpRatio != null) vitals.push({ key: 'health', ratio: hpRatio, text: pct(hpRatio * 100, 0), tone: hpRatio < 0.3 ? 'warn' : '' });
     }
     if (p.oxygen && isNum(p.oxygen.current)) vitals.push({ key: 'oxygen', ratio: p.oxygen.current, text: pct(p.oxygen.current * 100, 0), unverified: true });
     if (p.hunger && isNum(p.hunger.current)) vitals.push({ key: 'hunger', ratio: p.hunger.current / 100, text: pct(p.hunger.current, 0), sub: true });
@@ -722,11 +754,18 @@ export function createClient(React, DICT) {
               h('span', { className: 'sct-label' }, t('pilot.heartRate')),
               h('span', { className: 'sct-pulseBpm' }, bpmText),
             ),
-            pulse.valid ? h('svg', { className: 'sct-pulseSvg', viewBox: '0 0 600 64', preserveAspectRatio: 'none', role: 'img', 'aria-label': t('pilot.heartRate') + ' ' + bpmText },
-              h('g', {
+            // The waveform scrolls by moving an HTML element exactly one cycle wide by -100% of its own
+            // width and starting over (the path repeats every cycle, so the loop is seamless). Moving an
+            // HTML element lets the browser run the animation on the compositor; animating an SVG <g>
+            // forced a style recalc and layout on the main thread for every frame (60 per second).
+            pulse.valid ? h('div', { className: 'sct-pulseView', role: 'img', 'aria-label': t('pilot.heartRate') + ' ' + bpmText },
+              h('div', {
                 className: 'sct-pulseGroup' + (live ? ' sct-pulseLive' : ''),
-                style: { '--sct-pulse-shift': (-pulse.cycleWidth) + 'px', '--sct-pulse-period': pulse.periodMs + 'ms' },
-              }, h('path', { d: pulse.path, className: 'sct-pulsePath' })),
+                style: { width: (pulse.cycleWidth / pulse.width * 100) + '%', '--sct-pulse-period': pulse.periodMs + 'ms' },
+              },
+                h('svg', { className: 'sct-pulseSvg', viewBox: '0 0 ' + (pulse.cycles * pulse.cycleWidth) + ' ' + pulse.height, preserveAspectRatio: 'none', style: { width: (pulse.cycles * 100) + '%' }, 'aria-hidden': true },
+                  h('path', { d: pulse.path, className: 'sct-pulsePath' })),
+              ),
             ) : null,
             h('div', { className: 'sct-pulseNote' }, t('pilot.waveNote')),
           ),
@@ -748,7 +787,7 @@ export function createClient(React, DICT) {
 
   function TrendsPage(props) {
     const { t, points, minutes, historyError } = props;
-    const cards = trendCards(points);
+    const cards = cachedSeries(points, 'trends', () => trendCards(points));
     const unitOf = (k) => t('trend.unit.' + k);
     return h(MfdPanel, { title: t('trend.title', { minutes }), tone: 'emerald', className: 'sct-trendPanel', aside: historyError ? h('span', { className: 'sct-sub' }, t('trend.error')) : null },
       h('div', { className: 'sct-trends' }, cards.map((c) => h('div', { key: c.key, className: 'sct-trendCard' },
@@ -833,43 +872,58 @@ export function createClient(React, DICT) {
     useEffect(() => {
       let alive = true;
       let timer = null;
+      let inFlight = false;
+      let current = null; // deadline of the request in flight; aborted on cleanup
+      // History is fetched every 8th poll, and also on the first good poll after each start (mount,
+      // the refresh button, a passphrase save, or the panel becoming visible again), so trends are
+      // never shown from before the panel was hidden.
+      let historyDue = true;
       const load = async () => {
-        if (busy.current) return;
-        busy.current = true;
+        if (inFlight) return;
+        inFlight = true;
+        const req = deadline(POLL_TIMEOUT_MS);
+        current = req;
         try {
-          const r = await fetch(API + '/snapshot' + (debugRef.current ? '?debug=1' : ''), { cache: 'no-store', credentials: 'same-origin' });
+          const r = await fetch(API + '/snapshot' + (debugRef.current ? '?debug=1' : ''), { cache: 'no-store', credentials: 'same-origin', signal: req.signal });
           const j = await r.json();
+          req.done();
           if (!alive) return;
           if (!r.ok || !j || j.ok !== true) throw new Error('bad response');
           setData(j); setError(null); setFetchedAt(Date.now()); tickRef.current += 1;
-          if (tickRef.current === 1 || tickRef.current % 8 === 0) {
+          if (historyDue || tickRef.current % 8 === 0) {
+            historyDue = false;
+            const hreq = deadline(POLL_TIMEOUT_MS);
+            current = hreq;
             try {
-              const hr = await fetch(API + '/history', { cache: 'no-store', credentials: 'same-origin' });
+              const hr = await fetch(API + '/history', { cache: 'no-store', credentials: 'same-origin', signal: hreq.signal });
               const hj = await hr.json();
               if (alive && hr.ok && hj?.ok === true) { setPoints(Array.isArray(hj.points) ? hj.points : []); setHistoryError(null); }
               else if (alive) setHistoryError('history');
             } catch { if (alive) setHistoryError('history'); }
+            finally { hreq.done(); }
           }
         } catch (e) {
-          if (alive) { setError(String(e?.message ?? e)); setData((prev) => prev ? { ...prev, status: null, snapshot: null, alerts: { active: [], recent: [] } } : null); }
-        } finally { busy.current = false; }
+          if (alive) { setError(String(e?.message ?? e)); setData(null); }
+          historyDue = true; // refetch trends as soon as the interface answers again
+        } finally { req.done(); current = null; inFlight = false; }
       };
-      const start = () => { if (timer == null) { load(); timer = setInterval(load, 500); } };
+      const start = () => { if (timer == null) { historyDue = true; load(); timer = setInterval(load, 500); } };
       const stop = () => { if (timer != null) { clearInterval(timer); timer = null; } };
       const onVis = () => { if (document.visibilityState === 'hidden') stop(); else start(); };
       if (document.visibilityState !== 'hidden') start();
       document.addEventListener('visibilitychange', onVis);
-      return () => { alive = false; stop(); document.removeEventListener('visibilitychange', onVis); };
+      return () => { alive = false; stop(); if (current) current.abort(); document.removeEventListener('visibilitychange', onVis); };
     }, [nonce]);
 
     const conn = connectionOf(data);
     const snapshot = data?.snapshot ?? null;
     const status = data?.status ?? null;
+    const reason = reasonOf(status);
     const alerts = data?.alerts ?? { active: [], recent: [] };
     const live = conn.live;
     const loading = !data && !error;
     const showCode = loading ? 'connecting' : conn.code;
-    const banner = !loading && conn.code !== 'live' ? t('status.' + conn.code) : null;
+    const banner = !loading && conn.code !== 'live' ? t(statusLabelKey(conn.code, status)) : null;
     const ageMs = isNum(conn.ageMs) && fetchedAt ? conn.ageMs + Math.max(0, Date.now() - fetchedAt) : conn.ageMs;
     const pinfo = data?.passphrase ?? (status ? { configured: status.hasPassphrase === true, source: status.passphraseSource, canSave: false, canClear: false } : null);
     const problem = secret ? passphraseProblem(secret) : null;
@@ -882,30 +936,36 @@ export function createClient(React, DICT) {
     const goNext = useCallback(() => { setPage((p) => stepMfdPage(p, 1)); }, []);
     const toggleDebug = useCallback(() => { setDebugEnabled((v) => !v); setNonce((n) => n + 1); }, []);
 
+    const credErrKey = (code) => {
+      const k = 'credential.err.' + (code || 'unknown');
+      return (DICT.zh && k in DICT.zh) ? k : 'credential.err.unknown';
+    };
     const submit = async (event) => {
       if (event && event.preventDefault) event.preventDefault();
       const bad = passphraseProblem(secret);
       if (bad) { setNotice({ ok: false, key: 'credential.err.' + bad }); return; }
       if (saving) return;
       setSaving(true); setNotice(null);
+      const req = deadline(CREDENTIAL_TIMEOUT_MS);
       try {
-        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', passphrase: secret, remember: effectiveRemember }) });
+        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'save', passphrase: secret, remember: effectiveRemember }), signal: req.signal });
         const j = await r.json();
-        if (j && j.ok === true) { setSecret(''); setNotice({ ok: true, key: j.remembered ? 'credential.savedStored' : 'credential.savedMemory' }); setNonce((n) => n + 1); }
-        else setNotice({ ok: false, key: 'credential.err.' + ((j && j.code) || 'unknown') });
-      } catch (e) { setNotice({ ok: false, key: 'credential.err.network' }); }
-      finally { setSaving(false); }
+        if (r.ok && j && j.ok === true) { setSecret(''); setNotice({ ok: true, key: j.remembered ? 'credential.savedStored' : 'credential.savedMemory' }); setNonce((n) => n + 1); }
+        else setNotice({ ok: false, key: credErrKey(j && j.code) });
+      } catch (e) { setNotice({ ok: false, key: req.aborted ? 'credential.err.timeout' : 'credential.err.network' }); }
+      finally { req.done(); setSaving(false); }
     };
     const clearPass = async () => {
       if (saving) return;
       setSaving(true); setNotice(null);
+      const req = deadline(CREDENTIAL_TIMEOUT_MS);
       try {
-        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'clear' }) });
+        const r = await fetch(API + '/credential', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'clear' }), signal: req.signal });
         const j = await r.json();
-        if (j && j.ok === true) { setSecret(''); setNotice({ ok: true, key: j.cleared ? 'credential.cleared' : 'credential.nothingToClear' }); setNonce((n) => n + 1); }
-        else setNotice({ ok: false, key: 'credential.err.' + ((j && j.code) || 'unknown') });
-      } catch (e) { setNotice({ ok: false, key: 'credential.err.network' }); }
-      finally { setSaving(false); }
+        if (r.ok && j && j.ok === true) { setSecret(''); setNotice({ ok: true, key: j.cleared ? 'credential.cleared' : 'credential.nothingToClear' }); setNonce((n) => n + 1); }
+        else setNotice({ ok: false, key: credErrKey(j && j.code) });
+      } catch (e) { setNotice({ ok: false, key: req.aborted ? 'credential.err.timeout' : 'credential.err.network' }); }
+      finally { req.done(); setSaving(false); }
     };
 
     const credentialPanel = h('form', { className: 'sct-panel sct-cred', onSubmit: submit, autoComplete: 'off' },
@@ -956,7 +1016,7 @@ export function createClient(React, DICT) {
           h('div', { className: 'sct-subtitle' }, t('subtitle')),
         ),
         h('div', { className: 'sct-headerRight' },
-          h('span', { className: 'sct-statusDot sct-status-' + showCode }, h('span', { className: 'sct-dot' }), t('status.' + showCode)),
+          h('span', { className: 'sct-statusDot sct-status-' + showCode }, h('span', { className: 'sct-dot' }), t(statusLabelKey(showCode, status))),
           live ? h('span', { className: 'sct-age' }, t('updated', { age: ageText(ageMs), fps: conn.fps ?? 0 })) : null,
           h('button', { type: 'button', className: 'sct-btn', onClick: retry }, t('refresh')),
         ),
@@ -966,9 +1026,12 @@ export function createClient(React, DICT) {
           h('strong', null, banner),
           (conn.code === 'unauthorized' && page !== 'config') ? h('button', { type: 'button', className: 'sct-btn sct-btnPrimary', onClick: () => setPage('config') }, t('mfd.openConfig')) : null,
         ),
-        status?.reason && (conn.code === 'unauthorized' || conn.code === 'incompatible' || conn.code === 'stale') ? h('div', { className: 'sct-note' }, status.reason) : null,
+        reason && (conn.code === 'unauthorized' || conn.code === 'incompatible' || conn.code === 'stale') ? h('div', { className: 'sct-note' },
+          reason.key ? t(reason.key, reason.vars) : reason.text,
+          reason.detail ? h('div', { className: 'sct-sub' }, t('reason.detail', { detail: reason.detail })) : null,
+        ) : null,
       ) : null,
-      data ? h(AlertBanner, { t, alerts }) : null,
+      status ? h(AlertBanner, { t, alerts }) : null,
 
       h('div', { className: 'sct-mfdFrame' },
         h('div', { className: 'sct-mfdScroll sct-mfdScreen' + (page !== 'config' && data && !live ? ' sct-dimmed' : '') },

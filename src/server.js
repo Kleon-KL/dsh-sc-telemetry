@@ -8,10 +8,11 @@ export const MAX_CREDENTIAL_BODY_BYTES = 8192;
 
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 
-function json(res, status, body, extraHeaders) {
+function json(res, status, body, extraHeaders, method = 'GET') {
   const text = JSON.stringify(body);
-  res.writeHead(status, { ...JSON_HEADERS, ...(extraHeaders ?? {}) });
-  res.end(text);
+  res.writeHead(status, { ...JSON_HEADERS, 'content-length': Buffer.byteLength(text), ...(extraHeaders ?? {}) });
+  if (method === 'HEAD') res.end();
+  else res.end(text);
 }
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -58,14 +59,15 @@ function readJsonBody(req, limit = MAX_CREDENTIAL_BODY_BYTES) {
       }
       req.on('data', (chunk) => {
         if (done) return;
-        size += chunk.length;
+        const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        size += buf.length;
         if (size > limit) {
           chunks.length = 0;
           req.resume?.();
           finish({ ok: false, code: 'too-large' });
           return;
         }
-        chunks.push(chunk);
+        chunks.push(buf);
       });
       req.on('end', () => {
         if (done) return;
@@ -92,7 +94,7 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
       const path = localPath(url);
       const method = String(req.method ?? 'GET').toUpperCase();
       // Same-origin and loopback-host guard against CSRF and DNS rebinding.
-      if (!sameOrigin(req)) return json(res, 403, { ok: false, code: 'cross-origin', error: 'cross-origin or non-loopback requests are not allowed' });
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, code: 'cross-origin', error: 'cross-origin or non-loopback requests are not allowed' }, undefined, method);
 
       if (path === API_PREFIX + '/credential') {
         if (method !== 'POST') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'POST only' }, { allow: 'POST' });
@@ -102,8 +104,12 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
         const parsed = await readJsonBody(req);
         if (!parsed.ok) {
           if (parsed.code === 'too-large') {
+            // Keep reading and discarding the rest of the body (resume) and keep the connection open.
+            // Forcing `connection: close` here made Node destroy the socket while the client was still
+            // sending, so the kernel answered the unread bytes with a TCP reset and the client got
+            // ECONNRESET instead of this 413 (measured: 9 of 3000 one-megabyte requests).
             req.resume?.();
-            return json(res, 413, { ok: false, code: 'too-large', error: 'request body too large' }, { connection: 'close' });
+            return json(res, 413, { ok: false, code: 'too-large', error: 'request body too large' });
           }
           return json(res, 400, { ok: false, code: 'bad-json', error: 'invalid JSON body' });
         }
@@ -122,19 +128,20 @@ export function createTelemetryApi(service, { now = () => Date.now(), passphrase
         return json(res, 400, { ok: false, code: 'bad-action', error: 'action must be save or clear' });
       }
 
-      if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'read-only endpoint: GET only' });
+      if (method !== 'GET' && method !== 'HEAD') return json(res, 405, { ok: false, code: 'method-not-allowed', error: 'read-only endpoint: GET only' }, { allow: 'GET, HEAD' });
       if (path === API_PREFIX + '/snapshot') {
         service.ensureStarted();
+        const t = now();
         const includeDebug = url.searchParams.get('debug') === '1';
-        const snapshot = service.snapshot({ now: now(), includeDebug });
-        return json(res, 200, { ok: true, snapshot, status: service.status(now()), alerts: service.alerts(), ...(passphrase ? { passphrase: passphrase.info() } : {}) });
+        const snapshot = service.snapshot({ now: t, includeDebug });
+        return json(res, 200, { ok: true, snapshot, status: service.status(t), alerts: service.alerts(t), ...(passphrase ? { passphrase: passphrase.info() } : {}) }, undefined, method);
       }
       if (path === API_PREFIX + '/history') {
-        return json(res, 200, { ok: true, points: service.historyPoints(now()), windowMinutes: Math.round(service.history.windowMs / 60000) });
+        return json(res, 200, { ok: true, points: service.historyPoints(now()), windowMinutes: Math.round(service.history.windowMs / 60000) }, undefined, method);
       }
-      return json(res, 404, { ok: false, code: 'not-found', error: 'not found' });
+      return json(res, 404, { ok: false, code: 'not-found', error: 'not found' }, undefined, method);
     } catch (error) {
-      return json(res, 500, { ok: false, code: 'internal', error: 'internal error' });
+      return json(res, 500, { ok: false, code: 'internal', error: 'internal error' }, undefined, String(req.method ?? 'GET').toUpperCase());
     }
   };
 }

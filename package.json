@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-sc-telemetry",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Local, read-only Star Citizen telemetry for DeepSeek Harness: live snapshot tools and a sidebar panel. No game input, no uploads.",
   "type": "module",
@@ -42,7 +42,7 @@
     "README.zh-CN.md"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.4",
+    "dsh": "^0.3.0-rc.4 || ^0.4.0-rc.1",
     "node": ">=20"
   },
   "scripts": {

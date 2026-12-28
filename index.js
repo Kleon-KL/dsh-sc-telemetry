@@ -22,6 +22,7 @@ export function resolveDataDir(config, env = process.env, home = os.homedir()) {
 }
 
 function normalizeMinutes(v) {
+  if (v == null || typeof v === 'boolean' || (typeof v === 'string' && v.trim() === '')) return DEFAULT_HISTORY_MINUTES;
   const n = Number(v);
   if (!Number.isFinite(n)) return DEFAULT_HISTORY_MINUTES;
   return Math.min(60, Math.max(1, Math.round(n)));
@@ -91,20 +92,21 @@ export function apply(ctx, config = {}) {
   // ctx.inject() runs the callback when the named service is active and disposes that child fiber
   // with us. The two injections are independent: the panel API appears as soon as webServer is
   // active, and the passphrase refreshes as soon as credentials is active, each even without the
-  // other.
+  // other. (Reading ctx.get('webServer') once in apply() returned undefined before webServer
+  // activated and never retried — that is what left the panel with no data source.)
   if (typeof ctx.inject === 'function') {
     try { ctx.inject(['webServer'], (host) => { registerApi(host); }); }
     catch (error) { log('warn', 'panel API injection failed: ' + safe(error)); }
     try { ctx.inject(['credentials'], (host) => { attachCredentials(host); }); }
     catch (error) { log('warn', 'credential injection failed: ' + safe(error)); }
   } else {
-    // Plain contexts without ctx.inject: use services already available once.
+    // Plain contexts without ctx.inject: use whatever is already available once.
     registerApi(ctx);
     attachCredentials(ctx);
   }
 
   ctx.effect(() => {
     service.startTicking();
-    return () => { disposed = true; void service.dispose(); };
+    return () => { disposed = true; return service.dispose(); };
   }, 'dsh-sc-telemetry.lifecycle');
 }

@@ -99,13 +99,13 @@ function decodeMessage(data, spec) {
       case 'optu32': if (wt === 0) { out[name] = u32(raw); seen.add(name); } break;
       case 'string':
       case 'optstr': if (wt === 2) { out[name] = str(raw); seen.add(name); } break;
-      case 'enum': if (wt === 0) { out[name] = unknownEnum(extra, Number(raw)); seen.add(name); } break;
+      case 'enum': if (wt === 0) { out[name] = unknownEnum(extra, i32(raw)); seen.add(name); } break;
       case 'msg': if (wt === 2) { out[name] = decodeMessage(raw, extra); seen.add(name); } break;
       case 'repmsg': if (wt === 2) { (out[name] ??= []).push(decodeMessage(raw, extra)); seen.add(name); } break;
       case 'repf32':
         if (wt === 5) { out[name].push(f32(raw)); seen.add(name); }
         else if (wt === 1) { out[name].push(f64(raw)); seen.add(name); }
-        else if (wt === 2) { for (let j = 0; j + 4 <= raw.length; j += 4) out[name].push(f32(raw.subarray(j, j + 4))); seen.add(name); }
+        else if (wt === 2) { if (raw.length % 4 !== 0) throw new DecodeError('truncated packed fixed32'); for (let j = 0; j + 4 <= raw.length; j += 4) out[name].push(f32(raw.subarray(j, j + 4))); seen.add(name); }
         break;
     }
   }
