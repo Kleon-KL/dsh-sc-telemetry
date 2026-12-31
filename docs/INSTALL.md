@@ -1,14 +1,24 @@
 # 安装、配置与卸载
 
-安装前请先阅读 [COMPLIANCE.md](COMPLIANCE.md)。
+安装前请先阅读[风险提示](DISCLAIMER.md)和[数据与隐私说明](COMPLIANCE.md)。
 
 ## 1. 前置条件
 
-- Star Citizen（支持并已开启 Game Telemetry 的版本），已运行并进入游戏世界（非菜单界面）。
-- 游戏设置里开启 Game Telemetry，并取得当前口令。菜单路径：Options → Comms, FOIP, VR & Head Tracking → Game Telemetry。**不要把口令写进插件配置、仓库文件或日志。**
-- 本机 2942 端口由 `StarCitizen.exe` 监听在回环地址（只读排查：`Get-NetTCPConnection -LocalPort 2942 -State Listen`）。**不要设置 `GRPC_CLIENT_SERVER_EXTERNAL`**（它会把遥测暴露到局域网且没有口令保护）。
+- 在运行 DSH 的同一台电脑上安装支持 Game Telemetry 的 Star Citizen。安装插件不要求游戏正在运行，检查连接时启动游戏即可。
 - DSH `0.3.0-rc.4` 及以后的 0.3.x，或 `0.4.0-rc.1` 及以后的 0.4.x（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.4 || ^0.4.0-rc.1`）。在 DSH 0.4.x 上需要插件 v0.4.0 或更新版本。
 - Node.js >= 20。
+
+打开游戏的 **Options → Comms, FOIP, VR & Head Tracking**，按下表设置：
+
+| 游戏选项 | 建议设置 |
+|---|---|
+| Local Services Access | 保持 **Local Only**，只允许本机访问。 |
+| Game Telemetry | 设为 **Yes**，开启遥测服务。 |
+| Game Telemetry Actions | 保持关闭。插件只读取状态，不需要动作权限。 |
+| Game Telemetry Debug Info | 可选。仅在需要游戏性能、网络或分片信息时开启。 |
+| Game Telemetry Passphrase | 复制当前口令，在第 4 步粘贴到插件面板。不要发到聊天里或写入插件配置、仓库文件和日志。 |
+
+遥测服务需要口令，但连接本身**不加密**。请勿将服务开放到局域网或公网。默认地址是 `127.0.0.1:2942`，可用 `Get-NetTCPConnection -LocalPort 2942 -State Listen` 检查监听情况。参见 [RSI 官方遥测设置与认证说明](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/#enable-the-service)。
 
 ## 2. 获取插件
 
@@ -24,19 +34,24 @@ git clone https://github.com/Kleon-KL/dsh-sc-telemetry.git $HOME\dsh-plugins\dsh
 
 ### 方式 B：GitHub Release 附件
 
-每个 [Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附有 `dsh-sc-telemetry-<版本>.tgz`，并在说明里写了它的 SHA-256。把下面第一行的版本号改成你要装的版本：
+从 [Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 下载 `dsh-sc-telemetry-<版本>.tgz`，按发布说明核对 SHA-256。以下以 v0.4.1 为例：
 
 ```powershell
-$v = '<版本号>'
-mkdir $HOME\dsh-plugins\dsh-sc-telemetry-$v
-cd $HOME\dsh-plugins\dsh-sc-telemetry-$v
-Invoke-WebRequest https://github.com/Kleon-KL/dsh-sc-telemetry/releases/download/v$v/dsh-sc-telemetry-$v.tgz -OutFile dsh-sc-telemetry-$v.tgz
-Get-FileHash dsh-sc-telemetry-$v.tgz -Algorithm SHA256
-tar -xzf dsh-sc-telemetry-$v.tgz
+$v = '0.4.1'
+$dir = New-Item -ItemType Directory -Path "$HOME\dsh-plugins\dsh-sc-telemetry-$v" -ErrorAction Stop
+$file = "dsh-sc-telemetry-$v.tgz"
+$archive = Join-Path $dir.FullName $file
+Invoke-WebRequest "https://github.com/Kleon-KL/dsh-sc-telemetry/releases/download/v$v/$file" -OutFile $archive -ErrorAction Stop
+Get-FileHash -LiteralPath $archive -Algorithm SHA256
 ```
 
-- `Get-FileHash` 输出的值应与该 Release 说明里的 SHA-256 一致（PowerShell 显示为大写，比对时不区分大小写）；不一致就不要安装。
-- 解压后得到的 `package` 文件夹就是插件目录（例如 `$HOME\dsh-plugins\dsh-sc-telemetry-<版本号>\package`）。
+**确认校验值一致后**（不区分大小写），在同一 PowerShell 窗口运行以下命令。不一致请勿解压或安装。
+
+```powershell
+tar -xzf $archive -C $dir.FullName
+```
+
+解压后得到的 `package` 文件夹就是插件目录（例如 `$HOME\dsh-plugins\dsh-sc-telemetry-0.4.1\package`）。
 
 不管用哪种方式，插件目录可以放在任何位置，但安装后不要删除或移动它。
 
@@ -53,14 +68,14 @@ tar -xzf dsh-sc-telemetry-$v.tgz
 
 ## 4. 口令配置
 
-口令来源按以下优先级生效：
+推荐直接在面板中设置。仅本次运行的内存口令优先于 DSH 凭据；没有可用凭据时，插件回退到进程环境变量。
 
 1. **面板里保存的口令**（推荐）：打开左侧边栏「SC 遥测」→ 底部箭头切到 **设置 / 调试** 页（`unauthorized` 横幅也提供一键跳转按钮）→ **游戏遥测口令** → 粘贴从游戏里复制来的当前口令 → 点「保存口令」。
-   - 默认勾选「保存到 DSH 凭据」：面板向同源的 `POST /api/sc-telemetry/credential` 发送 `{ action: 'save', passphrase, remember: true }`，Host 校验后调用 **DSH 自己的** `ctx.credentials.set('SC_TELEMETRY_PASSPHRASE', 口令)`。口令由 DSH 存进它管理的凭据文件（`<DSH_HOME>/.credentials.yaml` 的 `refs:`），**插件不直接写该文件**，也不把口令写进 `cordis.patch.yml`、日志、录制或 HTTP 响应。保存新口令后即使当前处于 `live` 状态也会立即取消旧流并用新口令重连，**不需要重启 DSH**。
-   - 不勾选「保存到 DSH 凭据」：口令只留在进程内存，来源显示 `memory`，重启 DSH 后需要重新填写。
-   - 「清除已存口令」：调用 `ctx.credentials.unset('SC_TELEMETRY_PASSPHRASE')` 并停止使用已存口令；若还配置了环境变量，会回退到环境变量。面板只显示来源（`DSH 凭据` / `环境变量` / `仅本次运行` / `未配置`），不回显口令值。
-2. **DSH 凭据引用** `SC_TELEMETRY_PASSPHRASE`：也可以用 DSH 凭据界面/API 手动写入。插件通过 `ctx.inject(['credentials'])` 拿到凭据服务后调用 `resolve` 读取，并订阅 `credentials/reference-updated`：之后在 DSH 里修改或删除该引用（或凭据文件被 DSH 重载）会自动重新解析并生效，无需重启。
-3. **进程环境变量** `SC_TELEMETRY_PASSPHRASE`：作为没有 DSH 存储值时的后备。必须在启动 DSH 的进程环境里设置；DSH 启动之后才导出的变量不会被看到。没有可写的 DSH 凭据服务时，面板会取消勾选并禁用「保存到 DSH 凭据」复选框，但仍保留「保存口令」按钮可用——提交后仅将口令保存在本次运行的进程内存中（`remember: false`）；如需重启后保留，请改用环境变量。
+   - 默认勾选「保存到 DSH 凭据」：由 DSH 管理口令。插件不把它写进配置、日志、录制或 HTTP 响应。更换口令后，正在运行的连接会用新口令重新尝试，无需重启 DSH。**保存成功不代表游戏已接受口令。**
+   - 不勾选「保存到 DSH 凭据」：本次输入只留在进程内存，面板显示「仅本次运行（内存）」。重载插件后，原有凭据或环境变量会重新生效；如果都没有，需要重新填写。
+   - 「清除已存口令」：移除 DSH 中已存的口令和当前内存口令，不修改环境变量。若还配置了环境变量，插件会回退到它。面板只显示来源，不回显口令。
+2. **DSH 凭据引用** `SC_TELEMETRY_PASSPHRASE`：也可通过 DSH 凭据界面或 API 手动设置。插件会订阅凭据更新；若正在使用仅本次运行的口令，则优先保留该临时值。
+3. **进程环境变量** `SC_TELEMETRY_PASSPHRASE`：在启动 DSH 前设置；运行中修改环境变量需重启 DSH。若凭据服务不可写，面板会禁用持久化选项，但仍可提交仅本次运行的口令。
 
 补充：
 - Host 会 `trim()` 口令，只接受可打印 ASCII（中间可以有空格，与游戏规则一致；不接受中文、换行和制表符）、长度 1–1024（游戏自己的上限是 128）；校验不通过时候选值不会出现在响应或日志里。口令只作为 gRPC 的 `authorization: Bearer …` 元数据发送给 `127.0.0.1:<port>`。
@@ -70,10 +85,10 @@ tar -xzf dsh-sc-telemetry-$v.tgz
 ## 5. 启用后检查
 
 1. DSH 插件列表出现中文标题「星际公民遥测」及说明与图标。
-2. DSH 左侧边栏出现「SC 遥测」入口；点击后在主区域打开 6 页 MFD 风格只读面板（底部 `< / >` 箭头切换：`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`）。游戏在菜单或未运行时，面板仍会加载出页头与底栏，状态显示「等待游戏」或「未配置口令」。
-3. 切到 **设置 / 调试** 页（或点 `unauthorized` 横幅上的跳转按钮）→ **游戏遥测口令**：粘贴当前口令 → 保存口令。若可用 DSH 凭据服务，期望提示「已保存到 DSH 凭据，插件已立即重新连接」，来源显示「DSH 凭据」（否则仅内存保存并提示重启后需重填）。若游戏正在运行且口令正确，几秒内状态变为「实时」并显示数据。
-4. 在会话里调用 `sc_status`：游戏运行时应为 `live`；游戏在菜单时应为 `connecting`/`waiting`。
-5. 调用 `sc_live`：返回中文舰况摘要；可选 `sections` 为 `pilot` / `ship` / `systems` / `weapons` / `account` / `debug`。如需查看游戏会话与调试信息，在 **设置 / 调试** 页手动展开并开启调试显示（同时需在游戏内开启 “Game Telemetry Debug Info”，默认折叠且关闭）。
+2. 打开左侧边栏「SC 遥测」，用底部箭头切换六页面板。即使游戏未运行，也可以打开面板并设置口令。
+3. 在 **设置 / 调试** 页核对口令来源。显示「未配置口令」或「口令被拒」时，按第 4 节重新设置游戏中的当前口令。
+4. 调用 `sc_status`：`live` 表示插件正在持续接收游戏遥测数据，不代表角色已经进入游戏世界。主菜单和加载界面也可能显示为 `live`，此时角色、舰船及武备数据可能为空。若一直处于 `connecting` 或 `waiting`，检查游戏是否运行、遥测服务是否开启及端口是否正确。
+5. 进入驾驶座后调用 `sc_live` 查看中文舰况摘要。可选 `sections` 包括 `summary`、`pilot`、`ship`、`systems`、`weapons`、`account` 和 `debug`。选择 `debug` 可查看会话状态，额外的性能和分片信息需要在游戏内开启 **Game Telemetry Debug Info**。工具结果会进入 DSH 会话；也可在面板「设置 / 调试」页单独开启调试显示。
 6. 如需录制，让助手调用 `sc_record`（`action=start`，可带安全 ASCII 或中文标签）开始本地录制，数秒后 `action=stop`；`action=list` 取 id，再 `sc_recap` 生成复盘。
 7. 在游戏里切换座位或舰船：活动告警与趋势清空；退出游戏：面板切到等待/过期。
 
@@ -81,8 +96,8 @@ tar -xzf dsh-sc-telemetry-$v.tgz
 
 - 停用：DSH 插件列表关闭「星际公民遥测」；或在 DSH 会话用 `plugin_manager` 的 `set_plugin`（`enabled: false`）。
 - 卸载：插件列表移除该 bundle，或 `plugin_manager` 的 `remove_bundle`（目标 `@local/dsh-sc-telemetry`）。
-- 卸载后插件不再连接，定时器与 gRPC 流随 context 释放；已写入的录制文件仍在 `<DSH_HOME>/sc-telemetry/recordings/`，需要时手动删除。
-- 口令：在面板点「清除已存口令」（等价于 `ctx.credentials.unset('SC_TELEMETRY_PASSPHRASE')`，并清除仅本次运行的内存口令）；也可以在 DSH 凭据界面移除该引用。若设置了环境变量，停用插件后从环境移除。
+- 卸载后插件不再连接；录制文件仍保留在 `<dataDir>/recordings/`（默认 `<DSH_HOME>/sc-telemetry/recordings/`），需要时手动删除。
+- 如需清除口令，请在卸载前点面板上的「清除已存口令」，或在 DSH 凭据界面移除该引用。若设置过环境变量，还需单独移除。
 
 ## 7. 配置项（位于 `cordis.patch.yml` 的 `config`）
 
@@ -93,14 +108,14 @@ tar -xzf dsh-sc-telemetry-$v.tgz
 | `alerts.fuelLowPct` | `15` | 氢燃料告警阈值（%） |
 | `alerts.shieldLowPct` | `25` | 护盾告警阈值（%） |
 | `alerts.highG` | `8` | G 值告警阈值 |
-| `alerts.altitudeLowM` | `300` | 低空下降且起落架未收起时的雷达高度阈值（m） |
+| `alerts.altitudeLowM` | `300` | 低空下降且起落架未放下时的雷达高度阈值（m）。已放下或正在放下时不触发。 |
 | `dataDir` | 省略 | 录制根目录；省略时为 `<DSH_HOME>/sc-telemetry`（`DSH_HOME` 未设时 `~/.dsh/sc-telemetry`） |
 
 插件不提供 host、URL、上传地址、代理、动作开关、自动录制或云端同步选项。
 
 ## 8. 重建客户端包
 
-`client.js` 是生成产物，不要手改。如修改了 `src/client-main.js`、`src/client-helpers.js`、`src/client.css` 或 `locale/*.json`，请在插件目录运行：
+`client.js` 是生成产物，不要手改。仅开发时需要重建，请使用源码仓库（Release 附件不含构建脚本）。修改 `src/client-main.js`、`src/client-helpers.js`、`src/client.css` 或 `locale/*.json` 后，在仓库根目录运行：
 
 ```powershell
 node scripts/build-client.mjs

@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "星际公民遥测",
-    "description": "把 Star Citizen 自带的本地遥测接入 DSH：只读查询船况与角色状态，在侧边栏打开 MFD 风格实时舰况面板，并可显式开启本地录制与飞行复盘。只连接 127.0.0.1:2942，数据全部留在本机；不提供任何游戏动作、宏或自动操作，也不支持上传、组队或军团遥测汇总转播。非 CIG/RSI 官方插件。基于 Star Citizen 5.0 官方 Telemetry SDK schema 的只读子集实现，未调用其动作写接口，也尚未读取位置/任务等字段；角色事件仅用于清除座位与舰船状态。使用前请阅读 docs/COMPLIANCE.md 与 docs/INSTALL.md。"
+    "description": "在 DSH 中查看 Star Citizen 舰况、角色状态和告警，按需在本机录制并复盘飞行。非官方只读插件，仅连接本机遥测服务（默认 127.0.0.1:2942），不控制游戏、不主动上传数据。工具结果由 DSH 按其会话配置处理。"
   },
   "nav": "SC 遥测",
   "title": "星际公民 · 实时遥测",
-  "subtitle": "只读 · 本机 127.0.0.1 · 不上传 · 不含任何游戏动作或宏",
+  "subtitle": "只读 · 本机 127.0.0.1 · 无游戏输入或宏",
   "refresh": "刷新",
   "loading": "正在读取本地遥测…",
   "updated": "更新于 {age} 前 · {fps} 帧/秒",
@@ -23,7 +23,7 @@
   "reason.rejected": "游戏拒绝了遥测口令。请在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry，复制当前口令（可能已重新生成），在「设置 / 调试」页重新保存。",
   "reason.unimplemented": "当前游戏版本没有在本机回环地址提供遥测流（UNIMPLEMENTED），插件已停止尝试。",
   "reason.decode-failed": "游戏发来的帧无法按已知字段表解码（游戏可能已更新），已停止读取；此前显示的数据不再更新。",
-  "reason.unavailable": "还没有遥测流。可能是：游戏没有运行；游戏设置里没有开启 Game Telemetry（默认关闭）或还没有生成口令；角色尚未进入游戏世界；本地遥测仍在启动。",
+  "reason.unavailable": "还没有收到遥测数据。请确认游戏正在运行、已开启 Game Telemetry 并已生成口令。遥测服务也可能仍在启动。",
   "reason.stream-ended": "遥测流已结束，正在重试。",
   "reason.open-failed": "无法打开本地遥测流，正在重试。",
   "reason.no-frames": "超过 {seconds} 秒没有收到遥测帧，数据已过期。",
@@ -36,8 +36,8 @@
   "alerts.shieldLow": "护盾偏低 · {v}",
   "alerts.highG": "G 值偏高 · {v} g",
   "alerts.shieldHit": "受击警告灯非正常状态 · {v}",
-  "alerts.lowAltitudeNoGear": "低空下降且起落架未收起 · 雷达高度 {alt} m，垂直速度 {vs} m/s",
-  "ship.noShip": "当前没有舰船数据：可能在徒步、地面载具里、菜单中，或刚坐下尚在加载（约需数秒）。",
+  "alerts.lowAltitudeNoGear": "低空下降且起落架未放下 · 雷达高度 {alt} m，垂直速度 {vs} m/s",
+  "ship.noShip": "当前没有舰船数据。在主菜单、加载界面或未就座时，遥测连接仍可显示为「实时」。刚就座时请稍等几秒。",
   "ship.unnamed": "未命名舰船",
   "ship.masterMode": "主模式",
   "ship.spooled": "已蓄力",
@@ -133,8 +133,8 @@
   "details.recordingOn": "本地录制中",
   "details.recordingOff": "未开启",
   "details.recordingFailed": "上一次录制因写入失败提前结束",
-  "footer": "非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。只读取游戏本机遥测，不发送任何游戏输入，数据全部留在本机。",
-  "footerNote": "不提供：上传、云端、队友/军团遥测汇总或转播、自动操作与宏。遥测数据与历史只读，除在口令表单里保存本机口令外不写入任何东西；不可触发游戏动作。基于 Star Citizen 5.0 官方 Telemetry SDK schema 只读实现，不使用其动作写接口；位置/任务等字段官方提供但本插件尚未读取；角色事件仅用于清除座位与舰船状态，不显示、不记录；请遵守游戏条款。",
+  "footer": "非官方插件，与 Cloud Imperium Games / Roberts Space Industries 无关联。仅读取本机遥测，不控制游戏。",
+  "footerNote": "插件不主动上传、同步或转发遥测数据。录制文件保存在本机。助手调用工具时，结果进入当前 DSH 会话，由 DSH 按其配置处理。",
   "mfd.flight": "飞行",
   "mfd.systems": "系统",
   "mfd.weapons": "武备",
@@ -268,9 +268,9 @@
   "credential.saving": "正在保存…",
   "credential.clear": "清除已存口令",
   "credential.remember": "保存到 DSH 凭据（仅本机，由 DSH 管理 .credentials.yaml）",
-  "credential.hint": "在游戏里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry 复制当前口令。只保存在本机：DSH 凭据由 DSH 管理，插件不写配置、日志或录制；页面不会回显口令。",
+  "credential.hint": "在游戏的 Options → Comms, FOIP, VR & Head Tracking 中复制 Game Telemetry Passphrase。请只粘贴到此处，不要发到聊天中。面板不会回显已保存的口令。",
   "credential.noStore": "当前 Host 未提供可写的 DSH 凭据服务，点击保存将仅保留在本次运行内存中（重启失效），也可改用环境变量 SC_TELEMETRY_PASSPHRASE。",
-  "credential.savedStored": "已保存到 DSH 凭据，插件已立即重新连接。",
+  "credential.savedStored": "口令已保存到 DSH 凭据。插件将使用此口令连接游戏。",
   "credential.savedMemory": "已仅保存在本次运行的内存中；重启 DSH 后需要重新填写。",
   "credential.cleared": "已清除已存口令，插件已停止使用该口令。",
   "credential.nothingToClear": "没有可清除的已存口令。",
@@ -303,5 +303,5 @@
   "mfd.boostTitle": "加力",
   "mfd.vitals": "生命体征",
   "mfd.environment": "环境",
-  "pilot.waveNote": "示意波形，非心电数据"
+  "pilot.waveNote": "根据游戏角色心率绘制的示意波形，非心电数据"
 }

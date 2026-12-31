@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "Star Citizen telemetry",
-    "description": "Connects Star Citizen's built-in local telemetry to DSH: read-only ship and character lookups, a live MFD-style sidebar ship panel, and opt-in local recording with flight recaps. Connects only to 127.0.0.1:2942 and keeps all data on this machine. It provides no game actions, macros or automation, and no upload, squad or fleet telemetry relay. Unofficial fan plugin, not affiliated with or endorsed by CIG or RSI. Implements a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema; never calls action RPCs and does not yet read location or contract fields; actor events are used only to clear seat and ship state. Read docs/COMPLIANCE.md and docs/INSTALL.md before use."
+    "description": "View Star Citizen ship and character data, check alerts, and record flights locally for review in DSH. This unofficial, read-only plugin connects to local telemetry (default 127.0.0.1:2942). It sends no game input and does not upload data. DSH handles tool results according to your session settings."
   },
   "nav": "SC telemetry",
   "title": "Star Citizen · live telemetry",
-  "subtitle": "Read-only · local 127.0.0.1 · no upload · no game actions or macros",
+  "subtitle": "Read-only · local 127.0.0.1 · no game input or macros",
   "refresh": "Refresh",
   "loading": "Reading local telemetry…",
   "updated": "Updated {age} ago · {fps} fps",
@@ -23,7 +23,7 @@
   "reason.rejected": "The game rejected the telemetry passphrase. In Star Citizen open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry, copy the current passphrase (it may have been regenerated) and save it again on the CONFIG / DBG page.",
   "reason.unimplemented": "This game build does not expose the telemetry stream on loopback (UNIMPLEMENTED). The plugin stopped trying.",
   "reason.decode-failed": "Frames from the game could not be decoded with the documented field map (the game may have changed). Reading stopped; earlier data is no longer updated.",
-  "reason.unavailable": "No telemetry stream yet. Possible causes: the game is not running; Game Telemetry is not enabled in the game settings (it is off by default) or no passphrase has been generated yet; the character has not spawned; local telemetry is still starting.",
+  "reason.unavailable": "Waiting for telemetry. Check that Star Citizen is running, Game Telemetry is enabled and the game has generated a passphrase. The service may still be starting.",
   "reason.stream-ended": "The telemetry stream ended; retrying.",
   "reason.open-failed": "Could not open the local telemetry stream; retrying.",
   "reason.no-frames": "No telemetry frame for more than {seconds} seconds; the data is out of date.",
@@ -37,7 +37,7 @@
   "alerts.highG": "High G · {v} g",
   "alerts.shieldHit": "Hit warning light is non-normal · {v}",
   "alerts.lowAltitudeNoGear": "Low altitude descent with gear not deployed · radar alt {alt} m, vertical speed {vs} m/s",
-  "ship.noShip": "No ship data right now: you may be on foot, in a ground vehicle, in a menu, or still loading a seat (takes a few seconds).",
+  "ship.noShip": "No ship data yet. Telemetry can be live in the main menu, while loading or when you are not seated. Allow a few seconds after taking a seat.",
   "ship.unnamed": "Unnamed ship",
   "ship.masterMode": "Master mode",
   "ship.spooled": "spooled",
@@ -133,8 +133,8 @@
   "details.recordingOn": "recording locally",
   "details.recordingOff": "off",
   "details.recordingFailed": "last recording stopped early: writing the file failed",
-  "footer": "Unofficial fan plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It only reads the game's local telemetry, sends no game input, and keeps all data on this machine.",
-  "footerNote": "Not provided: uploads, cloud sync, squad/fleet telemetry aggregation or relay, automation or macros. Telemetry data and history are read-only; the only thing the panel writes is the locally saved passphrase from its form. It cannot trigger game actions. Implements a read-only subset of the official Star Citizen 5.0 Telemetry SDK schema; location and contract data exist in the official API but are not yet read by this plugin; actor events are used only to clear seat and ship state, never shown or recorded. Follow the game's terms.",
+  "footer": "Unofficial plugin, not affiliated with Cloud Imperium Games or Roberts Space Industries. It reads local telemetry only and cannot control the game.",
+  "footerNote": "The plugin does not upload, sync or relay telemetry. Recordings are saved locally. When the assistant calls a tool, DSH handles the result according to your session settings.",
   "mfd.flight": "FLIGHT",
   "mfd.systems": "SYSTEMS",
   "mfd.weapons": "WEAPONS",
@@ -268,9 +268,9 @@
   "credential.saving": "Saving…",
   "credential.clear": "Clear stored passphrase",
   "credential.remember": "Save in DSH credentials (local only, managed by DSH in .credentials.yaml)",
-  "credential.hint": "In the game open Options → Comms, FOIP, VR & Head Tracking → Game Telemetry and copy the current passphrase. It stays on this PC: DSH manages the stored credential, the plugin never writes it to config, logs or recordings, and this page never shows it again.",
+  "credential.hint": "Copy the Game Telemetry Passphrase from Options → Comms, FOIP, VR & Head Tracking. Paste it here, not in chat. The panel never displays a saved passphrase.",
   "credential.noStore": "This Host does not provide a writable DSH credential service. Saving will keep the passphrase in memory for this run only, or set SC_TELEMETRY_PASSPHRASE in the environment.",
-  "credential.savedStored": "Saved in DSH credentials. The plugin reconnected immediately.",
+  "credential.savedStored": "Saved to DSH credentials. The plugin will use this passphrase to connect to the game.",
   "credential.savedMemory": "Kept in memory for this run only; you will need to enter it again after DSH restarts.",
   "credential.cleared": "Stored passphrase removed. The plugin no longer uses it.",
   "credential.nothingToClear": "There is no stored passphrase to clear.",
@@ -303,5 +303,5 @@
   "mfd.boostTitle": "BOOST",
   "mfd.vitals": "VITALS",
   "mfd.environment": "ENVIRONMENT",
-  "pilot.waveNote": "Illustrative waveform, not ECG data"
+  "pilot.waveNote": "Illustrative waveform based on the character's heart rate, not ECG data"
 }

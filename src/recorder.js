@@ -9,10 +9,8 @@ import { publicSnapshot, STALE_AFTER_MS } from './normalize.js';
 export const RECORD_SCHEMA = 1;
 export const RECORD_EXT = '.jsonl.gz';
 const SAMPLE_INTERVAL_MS = 1000;
-// Without a flush, deflate keeps a whole recording in memory and only the 10-byte gzip header reaches
-// the disk until stop(): a crash or forced exit of DSH would lose everything. A sync flush keeps the
-// compression dictionary, so flushing every 5 s costs ~14% size (measured: 54 -> 62 bytes/sample) and
-// bounds what a crash can lose to the last ~5 s. The unterminated file still yields a partial recap.
+// Flush buffered gzip data periodically while samples arrive. This improves the chance of recovering
+// a partial recording after a crash; Z_SYNC_FLUSH does not guarantee durable storage.
 export const FLUSH_INTERVAL_MS = 5000;
 const MAX_RECAP_BYTES = 256 * 1024 * 1024;
 const MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
@@ -110,7 +108,7 @@ export class Recorder {
       this.lastFailure = null;
       this._line({ type: 'header', schema: RECORD_SCHEMA, app: 'dsh-sc-telemetry', startedAt: new Date(startedAt).toISOString(), sampleIntervalMs: SAMPLE_INTERVAL_MS, redaction: 'normalized; no balance, credentials or raw frames' });
       if (firstSnapshot) this.sample(firstSnapshot, now);
-      this._flush(session, now); // the header (and first sample) reach the disk right away
+      this._flush(session, now); // flush the header and any first sample without waiting for the next one
       return { ok: true, file, startedAt: new Date(startedAt).toISOString() };
     } catch (err) {
       // Disk/permission problems (mkdir or open failing) are reported as a result, not thrown into the tool pipeline.
@@ -171,7 +169,7 @@ export class Recorder {
     const s = this.session;
     if (s && !s.closed && s.gapStartedAt == null) {
       s.gapStartedAt = now;
-      this._flush(s, now); // alert clears written just before a gap reach the disk even if no sample follows
+      this._flush(s, now); // flush alert clears even if no sample follows the gap
     }
   }
   noteAlert(t) {

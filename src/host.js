@@ -19,7 +19,7 @@ const RECORD_ERROR_ZH = {
   'no-recordings': '还没有本地录制。用 sc_record action=start 开始一份（需用户明确要求）。',
   'not-found': '找不到这份录制（id 不对或文件已被删除）。可用 sc_record action=list 查看现有录制。',
   'recording-active': '这份录制还在进行中，请先用 sc_record action=stop 停止，再生成复盘。',
-  'too-large': '录制文件超过复盘上限（压缩后 256 MB）。',
+  'too-large': '录制文件超过复盘上限（压缩后 256 MiB）。',
 };
 function recordErrorText(r) {
   if (r?.code === 'corrupt') return r.reason === 'empty' ? '录制文件是空的（可能在写入第一条数据之前就失败了），没有可复盘的内容。' : '录制文件已损坏，无法按 gzip JSONL 读取。';
@@ -27,7 +27,7 @@ function recordErrorText(r) {
   return r?.message ?? '未知错误';
 }
 
-const COMPLIANCE_NOTE = '只读的 Star Citizen 本机遥测（非官方插件；基于官方 5.0 Telemetry SDK schema 的只读实现）。仅连 127.0.0.1，数据不上传；不触发任何游戏动作，尚未读取位置/任务等字段；角色事件（含死亡）仅用于清除座位与舰船状态，不显示、不记录。数据可能过期，问舰况时以返回的帧时间与状态为准。';
+const COMPLIANCE_NOTE = '非官方只读插件，仅连接本机游戏遥测服务，不触发游戏动作，不主动上传数据。工具结果进入当前 DSH 会话，由 DSH 按其配置处理。不读取角色位置或任务；角色事件只用于清理座位和舰船状态。请以返回的帧时间与状态为准。';
 
 /** @param {import('./service.js').TelemetryService} service
  *  @param {{ dataDir?: string }} extra */
@@ -35,7 +35,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
   return [
     {
       name: 'sc_status',
-      description: '查看 Star Citizen 本地遥测的连接是否正常：状态、原因、最后帧时间与帧率、口令是否已配置（不显示值）、是否在录制、活动告警数。' + COMPLIANCE_NOTE,
+      description: '查看 Star Citizen 本地遥测的连接状态、原因、最后帧时间、遥测帧率、口令配置状态（不显示值）、录制状态和活动告警数。live 表示正在接收遥测帧，不代表角色已进入游戏世界。' + COMPLIANCE_NOTE,
       parameters: { type: 'object', properties: {}, additionalProperties: false },
       output: TEXT_OUTPUT,
       execute: async () => {
@@ -45,7 +45,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
     },
     {
       name: 'sc_live',
-      description: '读取 Star Citizen 当前这一帧的只读遥测快照并格式化为中文：舰船、驾驶/着陆状态、燃料、护盾、警告灯、IFCS、角色生命与心率等。只在游戏运行且角色已进入世界时才有数据；返回包含连接状态与数据年龄。sections 里传 account 才会返回余额。' + COMPLIANCE_NOTE,
+      description: '读取 Star Citizen 当前遥测快照，返回中文舰况、角色状态、连接状态与数据年龄。主菜单和加载界面也可能收到会话帧，此时角色、舰船及武备数据可能为空。仅在 sections 里传 account 时返回余额。' + COMPLIANCE_NOTE,
       parameters: {
         type: 'object',
         properties: {
@@ -72,7 +72,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
     },
     {
       name: 'sc_alerts',
-      description: '列出 Star Citizen 遥测的当前活动告警（氢燃料偏低、护盾偏低、受击灯、G 值偏高、低空下降且起落架未收起）和最近解除的告警。阈值由插件配置；不主动推送消息。' + COMPLIANCE_NOTE,
+      description: '列出 Star Citizen 遥测的当前活动告警（氢燃料偏低、护盾偏低、受击灯、G 值偏高、低空下降且起落架未放下）和最近解除的告警。阈值由插件配置；不主动推送消息。' + COMPLIANCE_NOTE,
       parameters: {
         type: 'object',
         properties: {
@@ -115,7 +115,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
           const r = await service.startRecording({ label: args?.label ?? '' });
           if (!r.ok && r.code === 'start-failed') return '无法开始录制：无法创建录制文件' + (r.errorCode ? '（' + r.errorCode + '）' : '') + '。请检查录制目录的写入权限和磁盘空间。' + NL + '录制目录：' + (r.dir ?? dataDir);
           if (!r.ok) return '无法开始录制：' + recordErrorText(r) + (r.code === 'already-recording' && r.file ? NL + '当前正在录制：' + r.file : '');
-          return '已开始本地录制。' + NL + '文件：' + r.file + NL + '开始时间：' + r.startedAt + NL + '只记录脱敏后的归一化快照（1 次/秒），不含口令、余额或原始数据包。之后用 sc_record action=stop 结束，再用 sc_recap 复盘。';
+          return '已开始本地录制。' + NL + '文件：' + r.file + NL + '开始时间：' + r.startedAt + NL + '记录脱敏快照（最多每秒一次）、断流间隙与告警变化，不含口令、余额或原始数据包。之后用 sc_record action=stop 结束，再用 sc_recap 复盘。';
         }
         if (action === 'stop') {
           const r = await service.stopRecording();
@@ -130,7 +130,7 @@ export function createToolDefinitions(service, { dataDir = '' } = {}) {
     },
     {
       name: 'sc_recap',
-      description: '读取一份本地录制并给出飞行复盘统计（时长、采样、速度/G/高度范围、最低护盾与燃料、警告灯与告警时间线）。只读本地文件，不上传。不提供击杀或死亡统计。' + COMPLIANCE_NOTE,
+      description: '读取一份本地录制，汇总时长、采样数、峰值与平均速度、G 值及高度范围、最低护盾和船体、燃料范围与氢燃料累计消耗、警告灯异常采样数和最近 8 条告警变化。不提供击杀或死亡统计。' + COMPLIANCE_NOTE,
       parameters: {
         type: 'object',
         properties: {

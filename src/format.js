@@ -26,7 +26,7 @@ const REASON_ZH = {
   rejected: () => '游戏拒绝了遥测口令。请在 Star Citizen 里打开 Options → Comms, FOIP, VR & Head Tracking → Game Telemetry，复制当前口令（可能已重新生成），在 SC 遥测面板里重新保存。',
   unimplemented: () => '当前游戏版本没有在本机回环地址提供遥测流（UNIMPLEMENTED），插件已停止尝试。',
   'decode-failed': () => '游戏发来的帧无法按已知字段表解码（游戏可能已更新），已停止读取；此前显示的数据不再更新。',
-  unavailable: () => '还没有遥测流。可能是：游戏没有运行；游戏设置里没有开启 Game Telemetry（默认关闭）或还没有生成口令；角色尚未进入游戏世界；本地遥测仍在启动。',
+  unavailable: () => '还没有收到遥测数据。请确认游戏正在运行、已开启 Game Telemetry 并已生成口令。遥测服务也可能仍在启动。',
   'stream-ended': () => '遥测流已结束，正在重试。',
   'open-failed': () => '无法打开本地遥测流，正在重试。',
   'no-frames': (st) => '超过 ' + (Number.isFinite(st?.staleAfterMs) ? Math.round(st.staleAfterMs / 1000) : 3) + ' 秒没有收到遥测帧，数据已过期。',
@@ -48,7 +48,7 @@ export function headerLines(status, now = Date.now()) {
     const age = status.lastFrameAgeMs == null ? 0 : Math.round(status.lastFrameAgeMs);
     lines.push('遥测：实时（最后帧 ' + age + ' ms 前，约 ' + status.fps + ' 帧/秒）');
   } else if (status.state === 'waiting' || status.state === 'connecting' || status.state === 'idle') {
-    lines.push('遥测：' + (status.state === 'connecting' ? '连接中' : '等待游戏遥测') + '。' + (reasonText(status) || '需要游戏运行、角色已进入游戏世界，并开启游戏遥测。'));
+    lines.push('遥测：' + (status.state === 'connecting' ? '连接中' : '等待游戏遥测') + '。' + (reasonText(status) || '请确认游戏正在运行并已开启 Game Telemetry，无需先进入游戏世界。'));
   } else if (status.state === 'unauthorized') {
     lines.push('遥测：' + statusLabel(status) + '。' + reasonText(status));
   } else if (status.state === 'incompatible') {
@@ -69,7 +69,7 @@ export function formatPilot(snapshot) {
   if (p.thirst) out.push('- 口渴 ' + pct(p.thirst.current) + '（越高越不渴）');
   if (p.heartRateBpm != null) out.push('- 心率 ' + n(p.heartRateBpm, 0) + ' bpm');
   if (p.gravityG != null) out.push('- 重力 ' + n(p.gravityG, 2) + ' g');
-  if (p.pressureAtm != null) out.push('- 气压 ' + n(p.pressureAtm, 2) + ' atm（标度未文档化）');
+  if (p.pressureAtm != null) out.push('- 气压 ' + n(p.pressureAtm, 2) + ' atm');
   if (p.bodyTemperatureC != null) out.push('- 体温 ' + n(p.bodyTemperatureC, 1) + ' °C' + UN);
   if (p.locomotion || p.crewRole || p.operatorMode || p.seatName) {
     const parts = [];
@@ -91,7 +91,11 @@ export function formatPilot(snapshot) {
 }
 
 export function formatShip(snapshot) {
-  const s = snapshot?.ship; if (!s) return ['舰船：当前没有舰船数据（可能不在座位、在地面载具里，或数据尚在加载）。'];
+  const s = snapshot?.ship;
+  if (!s && ['FRONT_END', 'LOADING'].includes(snapshot?.game?.state)) {
+    return ['游戏状态：' + label(snapshot.game.state) + '。已收到会话帧，当前没有舰船数据。'];
+  }
+  if (!s) return ['舰船：当前没有舰船数据（可能不在座位、在地面载具里，或数据尚在加载）。'];
   const out = [];
   out.push('舰船：' + (s.name ? s.name.replace(/\n/g, ' / ') : DASH) + '（' + [s.manufacturer, s.className ?? DASH].filter(Boolean).join(' · ') + '）');
   const fl = s.flight;
@@ -211,12 +215,16 @@ export function formatRecap(rec) {
   if (r.gCurrent) out.push('- G 值：当期范围 ' + n(r.gCurrent.min, 2) + '–' + n(r.gCurrent.max, 2) + ' g；游戏自报峰值上限 ' + (r.gMaxReported ? n(r.gMaxReported.max, 2) : DASH) + ' g');
   if (r.altitudeM) out.push('- 高度范围：' + n(r.altitudeM.min) + '–' + n(r.altitudeM.max) + ' m');
   if (r.minShieldPct != null) out.push('- 最低护盾 ' + pct(r.minShieldPct) + '；最低船体 ' + (r.minHullPct == null ? DASH : pct(r.minHullPct)));
-  if (r.hydrogenPct) out.push('- 氢燃料范围 ' + pct(r.hydrogenPct.min) + '–' + pct(r.hydrogenPct.max) + (r.usedHydrogenPp == null ? '' : '；期间净消耗约 ' + n(r.usedHydrogenPp, 1) + ' 个百分点'));
+  if (r.hydrogenPct) out.push('- 氢燃料范围 ' + pct(r.hydrogenPct.min) + '–' + pct(r.hydrogenPct.max) + (r.usedHydrogenPp == null ? '' : '；期间累计消耗约 ' + n(r.usedHydrogenPp, 1) + ' 个百分点'));
   if (r.quantumPct) out.push('- 量子燃料范围（未验证字段）' + pct(r.quantumPct.min) + '–' + pct(r.quantumPct.max));
   const w = Object.entries(r.warningSampleCounts ?? {});
   if (w.length) out.push('- 出现过的非正常警告灯（按采样数）' + w.map(([k, v]) => ANN_ZH[k] + '×' + v).join('，'));
   if (r.pilot?.heartRateBpm) out.push('- 心率范围 ' + n(r.pilot.heartRateBpm.min, 0) + '–' + n(r.pilot.heartRateBpm.max, 0) + ' bpm' + (r.pilot.healthMin != null ? '；最低生命 ' + n(r.pilot.healthMin) : ''));
-  if (r.alerts?.length) out.push('- 告警记录 ' + r.alerts.length + ' 条：' + r.alerts.slice(-8).map((a) => (a.kind === 'cleared' ? '解除 ' : '触发 ') + (ALERT_ZH[a.id] ?? a.id)).join('；'));
+  if (r.alerts?.length) {
+    const recent = r.alerts.slice(-8);
+    const limit = recent.length < r.alerts.length ? '（仅列最近 ' + recent.length + ' 条）' : '';
+    out.push('- 告警记录 ' + r.alerts.length + ' 条' + limit + '：' + recent.map((a) => (a.kind === 'cleared' ? '解除 ' : '触发 ') + (ALERT_ZH[a.id] ?? a.id)).join('；'));
+  }
   if (r.skippedLines > 0) out.push('- 注意：录制文件不完整，跳过了 ' + r.skippedLines + ' 行无法解析的内容。');
   else if (r.truncated) out.push('- 注意：录制文件不完整（数据流被截断或达到读取上限）。');
   out.push('- 不统计位置、目标、击杀、死亡或命中：本插件不读取位置；角色事件只用于清除座位与舰船状态，不记录。');
@@ -243,7 +251,7 @@ export function recordingFailedText(f) {
 
 export function formatStatus(st, extra = {}) {
   const out = [];
-  out.push('Star Citizen 本地遥测状态（仅 ' + st.target + '，只读，零上传）：');
+  out.push('Star Citizen 本地遥测状态（只读，' + st.target + '）：');
   const why = reasonText(st);
   out.push('- 连接状态：' + statusLabel(st) + '（' + st.state + '）' + (why ? ' — ' + why : ''));
   out.push('- 最近帧：' + (st.lastFrameAt ? st.lastFrameAt + '（' + st.lastFrameAgeMs + ' ms 前）' : '尚未收到') + '；累计 ' + st.frames + ' 帧，约 ' + st.fps + ' 帧/秒；解码错误 ' + st.decodeErrors);
@@ -278,7 +286,7 @@ export function formatLive(snapshot, status, sections, now = Date.now()) {
       const st = snapshot.ship;
       if (st && (st.shields || st.hull != null || st.flight?.hydrogenPct != null || st.landed === true)) lines.push('- 护盾 ' + pct(st.shields?.level != null ? st.shields.level * 100 : null) + '；船体 ' + pct(st.hull != null ? st.hull * 100 : null) + '；氢燃料 ' + pct(st.flight?.hydrogenPct) + (st.landed === true ? '；着陆中' : ''));
       const lit = st?.annunciators ? Object.entries(st.annunciators).filter(([, v]) => typeof v === 'string' && !['NOMINAL', 'OFF', 'UNSPECIFIED'].includes(v)) : [];
-      lines.push('- 非正常警告灯：' + (lit.length ? lit.map(([k, v]) => ANN_ZH[k] + '=' + label(v)).join('，') : '无'));
+      if (st?.annunciators) lines.push('- 非正常警告灯：' + (lit.length ? lit.map(([k, v]) => ANN_ZH[k] + '=' + label(v)).join('，') : '无'));
       lines.push('（需要更多字段可用 sections：pilot / ship / systems / weapons / debug / account）');
     }
   }

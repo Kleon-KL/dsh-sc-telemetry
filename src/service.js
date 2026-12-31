@@ -61,7 +61,7 @@ export function describeRpc(code, details, secret, extraSecret = '') {
     return { state: 'incompatible', reasonCode: 'unimplemented', detail: d, reason: 'This game build does not expose the telemetry stream on loopback (UNIMPLEMENTED). Nothing else is attempted.' + (d ? ' (gRPC: ' + d + ')' : '') };
   }
   if (code === grpc.status.UNAVAILABLE) {
-    return { state: 'waiting', reasonCode: 'unavailable', detail: null, reason: 'No telemetry stream yet. Possible causes: the game is not running; Game Telemetry is not enabled in the game settings (it is off by default) or no passphrase has been generated yet; the character has not spawned; local telemetry is still starting.' };
+    return { state: 'waiting', reasonCode: 'unavailable', detail: null, reason: 'Waiting for telemetry. Check that Star Citizen is running, Game Telemetry is enabled and the game has generated a passphrase. The service may still be starting.' };
   }
   return { state: 'waiting', reasonCode: 'stream-ended', detail: d, reason: 'Telemetry stream ended; retrying.' + (d ? ' (gRPC: ' + d + ')' : '') };
 }

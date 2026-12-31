@@ -2,62 +2,37 @@
 
 [English](README.md) | **简体中文**
 
-Star Citizen 本机遥测的 **DeepSeek Harness (DSH) 只读插件**：中文实时查询工具、只读侧边栏面板、告警、可选的本地录制与飞行复盘。**只连接 `127.0.0.1:2942`，数据全部留在本机，不提供任何游戏输入、宏或自动操作，也不提供上传、组队或军团遥测汇总与转播。**
+在 **DeepSeek Harness（DSH）** 中查看 Star Citizen 的实时舰况、角色状态和告警，也可以在本机录制飞行，结束后生成复盘。插件只读取游戏遥测，不发送游戏输入，不提供宏或自动操作。
 
-非官方项目，与 Cloud Imperium Games、Roberts Space Industries 无关联。Star Citizen 5.0 起 CIG 已正式发布 Telemetry API、SDK 与官方 StarDeck，见[官方公告](https://robertsspaceindustries.com/en/comm-link/transmission/21500-Introducing-Telemetry-StarDeck)与 [developers.robertsspaceindustries.com](https://developers.robertsspaceindustries.com/)；本插件按 Star Citizen 5.0 官方 Telemetry SDK schema 实现只读子集（不分发 `.proto` 或生成桩），遇到版本变化仍可能失效。
+本项目为非官方插件，与 Cloud Imperium Games、Roberts Space Industries 无关联。使用前请阅读[风险提示](docs/DISCLAIMER.md)和[数据与隐私说明](docs/COMPLIANCE.md)。
 
-> **使用前必读：** 请先阅读 [免责声明、风险提示与责任边界](docs/DISCLAIMER.md)。它不替代你对当前服务条款、Rules of Conduct、组织政策和适用法律的审查。
+## 快速开始
 
-## 能做什么
+支持 DSH 0.3.x（从 `0.3.0-rc.4` 起）和 0.4.x（从 `0.4.0-rc.1` 起），需要 Node.js 20 或更高版本。无需运行 `npm install`。
 
-| 能力 | 入口 |
+1. 下载并解压[最新 Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases/latest) 中的 `.tgz` 附件，或克隆本仓库。在 DSH 的 **Plugins → Add plugin** 中选择含 `package.json` 的目录，按提示重载。
+2. 在游戏的 **Options → Comms, FOIP, VR & Head Tracking** 中，将 **Local Services Access** 保持为 **Local Only**，开启 **Game Telemetry**。无需开启 **Game Telemetry Actions**。
+3. 打开 DSH 侧边栏的 **SC 遥测 → 设置 / 调试**，粘贴游戏中的 **Game Telemetry Passphrase** 并保存。**不要把口令发到聊天里。**
+4. 面板显示「实时」或 `sc_status` 返回 `live`，即表示正在接收遥测。主菜单或加载时也可能是 `live`；进入驾驶座后再查看舰况。
+
+[详细安装、口令配置与卸载](docs/INSTALL.md) · [字段说明与常见问题](docs/LIMITATIONS.md)
+
+## 面板与工具
+
+中英文面板提供飞行、系统、武备、角色、趋势和设置 / 调试六页。角色页波形根据游戏角色心率绘制，并非真实心电数据。以下工具用中文返回结果。
+
+| 工具 | 用途 |
 |---|---|
-| 连接诊断 | 工具 `sc_status`：连接状态与原因（区分「未配置口令」和「口令被拒」）、帧率、口令是否配置（不显示值）、是否录制或录制失败、活动告警数 |
-| 口令配置 | 面板「设置 / 调试」页「游戏遥测口令」表单（`unauthorized` 横幅提供一键跳转）：粘贴当前口令 → 保存到 DSH 凭据（默认）或仅本次运行内存（无可用凭据服务时仍可提交内存口令）；口令接受中间带空格的可打印 ASCII（与游戏规则一致）。更换新口令即使在 `live` 状态下也会立即重连。也可清除已存口令。不显示、不记录口令值 |
-| 实时读数 | 工具 `sc_live`：默认中文摘要；可选 `sections`：`pilot` / `ship` / `systems` / `weapons` / `account` / `debug`；`ship` 含仅 NAV 模式显示的量子航行状态，`pilot` 含座位操作模式 `operator_mode`；带数据年龄与过期标记 |
-| 告警 | 工具 `sc_alerts` + 面板告警条：氢燃料、护盾、受击灯、G 值、低空下降未放起落架；0.5 秒去抖、解除带回差、断流/舰船数据过期/换座/同型号换船重置 |
-| 本地录制（显式开启） | 工具 `sc_record`：`start` / `stop` / `list`（标签支持安全 ASCII 与中文字符），写 gzip JSONL 到 `<DSH_HOME>/sc-telemetry/recordings/`，每 5 秒落盘，写入失败会报告 |
-| 飞行复盘 | 工具 `sc_recap`：时长、采样、速度/G/高度范围、最低护盾/船体/燃料、氢燃料消耗、警告灯与告警时间线；支持中文标签按 ID 复盘、单趟流式解压与准确截断提示，拒绝复盘正在录制中的文件；不统计位置、目标或击杀 |
-| 实时面板 | DSH 左侧边栏「SC 遥测」：MFD 驾驶舱风格 6 页（`飞行` / `系统` / `武备` / `角色` / `趋势` / `设置 / 调试`），底部 `< / >` 箭头切页；按面板宽度（`@container`）在分栏看板 / 双列 / 磁贴之间切换。包含航向刻度带、高度标尺、270° 过载弧表与迷你曲线、氢/量子 LED 矩阵与分段条、护盾/船体/加力分段 LED、9 项供电圆点阵、4 个生命环、按真实心率节律绘制的示意波形（注明非心电数据）、环境 2×2；保留仅 NAV 模式显示的量子航行、武器与诱饵/噪声、制造商/变形/舱门、座位 `operator_mode`、口令表单，以及默认折叠且关闭的 `GameFrame` / `GameDebugInfo` 调试区（手动开启后才以 `?debug=1` 拉取） |
+| `sc_status` | 检查连接、遥测帧率、口令配置和录制状态。 |
+| `sc_live` | 默认返回舰况摘要。查看余额或调试信息时，需在 `sections` 中指定 `account` 或 `debug`。 |
+| `sc_alerts` | 查看燃料、护盾、受击、过载及低空下降且起落架未放下等告警。 |
+| `sc_record` | 用 `start` 开始本地录制，`stop` 停止，`list` 查看录制 ID。 |
+| `sc_recap` | 复盘已停止的录制：峰值与平均速度、G 值和高度范围、氢燃料累计消耗、警告灯异常采样数及最近 8 条告警变化。 |
 
-## 明确不做
+## 数据与实测
 
-- **不做任何游戏控制**：没有任何战斗或非战斗动作（不调用 `TriggerGameAction` / `ListTriggerableActions`，无键鼠模拟、无宏、无自动飞行/瞄准/开火/诱饵/起落架控制），不读游戏内存、不注入、不绕过反作弊。
-- **零上传**：没有云端同步、上传、转播、队友/军团遥测汇总或远程访问；唯一网络对端是回环地址 `127.0.0.1`。面板接口挂在 DSH 既有本机 Web 服务上，不开新端口、不加 CORS；数据接口（`/snapshot`、`/history`）只读 GET/HEAD，唯一写入是同源面板提交的口令表单（`POST /api/sc-telemetry/credential`），只把用户输入的口令存入 DSH 凭据服务或进程内存，不写游戏、不开始录制、不写插件配置/日志/响应。
-- **不擅自录制**：只有用户明确要求后才调用 `sc_record start`。录制不含口令、余额、`game.debug`/分片信息、原始 protobuf 或未知字段；默认 `/snapshot` 响应也不含 `game.debug` 与分片信息，仅在面板手动开启调试视图时按 `?debug=1` 请求。
-- **与官方接口的关系**：官方 Telemetry API 有读取（实时游戏状态）与写（`TriggerGameAction`：发出与玩家按键等价的游戏内动作，官方称排除战斗动作）两部分；官方与 Elgato/Corsair 合作的 StarDeck 就是用写接口做玩家发起的 Stream Deck 输入。本插件**只实现读取的一半**，对齐 Star Citizen 5.0 官方 Telemetry SDK schema（不分发 `.proto` 或生成桩），不调用 `TriggerGameAction`/`ListTriggerableActions`；官方写通道不等于允许自动化（RSI Terms of Service 禁止 auto/macro/cheat utility）。位置与任务在官方接口中存在但本插件尚未读取；角色事件只解码事件类型，仅用于在离座/死亡时清除座位与舰船状态；自由三维坐标、目标与命中/击杀统计不在官方接口提供范围内。
+游戏连接仅限本机（默认 `127.0.0.1:2942`）。插件不主动上传、同步或转发遥测数据。录制需手动开启，文件默认保存在 `<DSH_HOME>/sc-telemetry/recordings/`。通过助手调用工具时，结果会进入当前 DSH 会话，由 DSH 按其配置处理。
 
-详见 [docs/COMPLIANCE.md](docs/COMPLIANCE.md) 与 [docs/LIMITATIONS.md](docs/LIMITATIONS.md)。
+已完成 Star Citizen 实机游戏测试，测试期间插件工作正常，未发现影响插件正常使用的问题。游戏客户端自身仍可能存在异常，实际遥测数据的可用性和准确性受游戏版本及运行状态影响。
 
-## 安装与配置
-
-插件**没有第三方运行时依赖**：gRPC 客户端基于 Node.js 内置的 `node:http2`（`src/grpc-client.js`）。克隆仓库（或下载 Release 附件 `.tgz`）后把目录添加到 DSH 即可，不需要 `npm install`，也不需要批准构建脚本。
-
-支持的 DSH 版本：`0.3.0-rc.4` 起的 0.3.x 和 `0.4.0-rc.1` 起的 0.4.x。已在网页端配合模拟游戏测试；DSH 桌面版窗口和真实游戏尚未验证。v0.2.1 及更早版本仍依赖 `@grpc/grpc-js`，这些版本请用对应 [GitHub Release](https://github.com/Kleon-KL/dsh-sc-telemetry/releases) 附带的预构建 `.tgz`。
-
-详见 [docs/INSTALL.md](docs/INSTALL.md)：获取插件目录、添加到 DSH、口令配置（面板表单、DSH 凭据或环境变量 `SC_TELEMETRY_PASSPHRASE`）、配置项、启用后检查与卸载。
-
-版本更新记录见 [docs/CHANGELOG.md](docs/CHANGELOG.md)。
-
-## 构建与目录结构
-
-```powershell
-cd <插件目录>
-node --check index.js; node --check client.js; node --check src/grpc-client.js
-node scripts/build-client.mjs      # 修改 src/client-main.js / src/client-helpers.js / src/client.css / locale/*.json 后重建 client.js
-```
-
-- `index.js`：Host 入口（注册 5 个工具；通过 `ctx.inject(['webServer'])` 注册 API `/api/sc-telemetry/snapshot`、`/history` 与 `POST /credential`；通过 `ctx.inject(['credentials'])` 接入口令并订阅凭据更新）
-- `src/passphrase.js`：口令校验、环境变量后备、DSH 凭据保存/清除与无值状态
-- `src/codec.js`：对齐 Star Citizen 5.0 官方 Telemetry SDK schema 的 protobuf wire 解码（只读子集，不分发 `.proto` 或生成桩，丢弃未映射字段）
-- `src/normalize.js`：归一化快照、脱敏视图 `publicSnapshot`（剥离 `account` 与 `game.debug`）及用于换船检测的内存座位实例标识
-- `src/grpc-client.js`：基于 Node 内置 `node:http2` 的最小只读 gRPC 服务器流客户端，只连 `127.0.0.1`
-- `src/service.js`：唯一 gRPC 流持有者、连接状态机、退避重连与模块编排
-- `src/alerts.js`：告警规则与状态追踪；`src/sampler.js`：内存趋势历史；`src/recorder.js`：本地录制与复盘统计
-- `src/host.js` + `src/format.js`：DSH 工具定义与中文文本渲染
-- `src/server.js`：挂在 DSH 本机 `webServer` 上的 HTTP 路由
-- `src/client-main.js`、`src/client-helpers.js`、`src/client.css`、`locale/*.json` → 由 `scripts/build-client.mjs` 生成 `client.js`
-
-## 许可与来源
-
-MIT（见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)）。`src/codec.js` 字段号、线类型与枚举名对齐 Star Citizen 5.0 官方 Telemetry SDK schema（只读子集，不分发 CIG `.proto` 或生成桩）。早期原型曾参照 `Wild-Knight-Squadron/sc-telemetry` 的 MIT 许可 `wire.py`，未复制其业务代码；未使用 GPL 许可代码。没有第三方运行时依赖。
+[更新日志](docs/CHANGELOG.md) · [官方 Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) · [MIT 许可](LICENSE) · [第三方来源](NOTICE.md)
